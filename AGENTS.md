@@ -60,10 +60,10 @@ Footnotes are also shown as margin notes on a wide screen
 (`src/utils/rehype-sidenotes.ts`). A footnote holding a list or code block is
 left out of the margin and appears only in the list at the end.
 
-## Voice and tone
+## Posts are Ben's writing
 
-Write in a conversational, academic style that's accessible without being dumbed
-down. Use first person ("I") freely.
+Ben writes blog posts by hand. Plan and review them with `ben:writing-arc`;
+don't draft or reword a post's prose unless he asks.
 
 ## Custom containers
 
