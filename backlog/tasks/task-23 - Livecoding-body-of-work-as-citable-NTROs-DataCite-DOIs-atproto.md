@@ -1,10 +1,10 @@
 ---
 id: TASK-23
 title: Livecoding body of work as citable NTROs (DataCite DOIs + atproto)
-status: In Progress
+status: Done
 assignee: []
-created_date: '2026-06-18 00:54'
-updated_date: '2026-06-18 09:51'
+created_date: '2026-06-18T00:54:00Z'
+updated_date: '2026-12-05T12:14:37Z'
 labels:
   - epic
   - livecoding-ntro
@@ -192,4 +192,6 @@ arrives (.16).
 UPDATE 2026-06-18 (atproto live + AT-URI carry-back): the atproto track is now DONE. 27+27 records live on the PDS; each gig's Zenodo record links back to its atproto document via isVariantFormOf at:// (commit 857a599b). Full cross-check across frontmatter/Zenodo/atproto/doi.org all green (see .10 notes). OPEN FINDING (Ben's call): the gig->umbrella isPartOf points at the VERSION DOI (10.5281/zenodo.20743615) on Zenodo but the CONCEPT DOI (.20743614) on atproto (ntro.partOf). src/data/livecoding-collection.ts says 'cite the conceptDoi — stable as gigs are appended', so Zenodo's isPartOf arguably should be the concept DOI too (durable when the umbrella re-versions on append). Pre-existing, not introduced this session. One-line fix: zenodo-deposit buildRelated use COLLECTION.conceptDoi for isPartOf, then re-run 'zenodo:deposit --prod --update --write'.
 
 FINDING RESOLVED 2026-06-18: aligned Zenodo gig isPartOf to the umbrella CONCEPT DOI (10.5281/zenodo.20743614) to match atproto ntro.partOf + the cite-the-conceptDoi intent (commit cc1f1417). Re-verified 27/27 via Python: isPartOf=concept and at:// backlink both present; lint/format/typecheck green. The atproto+Zenodo tie-in is now fully consistent across both systems.
+
+Closed by audit 2026-12-05: the epic shipped. Production DOIs, Zenodo community, atproto records, site UI and BibTeX widget are live; subtasks .01-.15 are done or archived (.12 absorbed into TASK-36), .17 is done and .18 archived. TASK-23.16 (Ushini's ORCID, waiting on her) stays open as the only remainder; the NTRO work continues in TASK-35 and TASK-36.
 <!-- SECTION:NOTES:END -->

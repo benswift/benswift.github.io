@@ -3,7 +3,8 @@ id: TASK-26
 title: Evaluate migrating Markdown pipeline from unified to Sätteri
 status: To Do
 assignee: []
-created_date: '2026-06-22 23:20'
+created_date: '2026-06-22T23:20:00Z'
+updated_date: '2026-12-05T12:14:37Z'
 labels:
   - astro
   - markdown
@@ -28,3 +29,9 @@ Note: astro-theme-anu is the bigger lift (more custom plugins); both repos must 
 - [ ] #2 Assess effort and risk per repo (benswift-me and astro-theme-anu)
 - [ ] #3 Produce a go/no-go recommendation with a visual-diff verification plan if 'go'
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archived by audit 2026-12-05: never started; the repo has since gone the other way. @astrojs/markdown-satteri was dropped as unused in d1d6ece7, AGENTS.md records the decision to stay on the unified pipeline, and rehype-sidenotes (8165f038) adds another plugin a port would need. Reopen if build speed becomes a problem.
+<!-- SECTION:NOTES:END -->

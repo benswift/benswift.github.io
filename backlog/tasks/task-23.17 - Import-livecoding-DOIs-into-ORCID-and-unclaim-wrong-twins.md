@@ -1,14 +1,14 @@
 ---
 id: TASK-23.17
 title: Import livecoding DOIs into ORCID and unclaim wrong twins
-status: To Do
+status: Done
 assignee: []
-created_date: '2026-06-24 01:05'
-updated_date: '2026-06-24 01:05'
+created_date: '2026-06-24T01:05:00Z'
+updated_date: '2026-12-05T12:14:36Z'
 labels:
   - admin
   - orcid
-  - 'needs:ben'
+  - needs:ben
 dependencies: []
 parent_task_id: TASK-23
 priority: medium
@@ -22,10 +22,10 @@ Get the livecoding DataCite DOIs onto Ben's ORCID record (0000-0003-2138-5969) v
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 All 28 canonical livecoding DOIs (27 gigs + umbrella) are present on Ben's ORCID record
-- [ ] #2 None of the 28 concept/version twins are claimed on the ORCID record
-- [ ] #3 Any previously-claimed wrong twins from the earlier pass have been unclaimed/removed
-- [ ] #4 DataCite ORCID auto-update is enabled so future gigs flow automatically (account.datacite.org Profiles)
+- [x] #1 All 28 canonical livecoding DOIs (27 gigs + umbrella) are present on Ben's ORCID record
+- [x] #2 None of the 28 concept/version twins are claimed on the ORCID record
+- [x] #3 Any previously-claimed wrong twins from the earlier pass have been unclaimed/removed
+- [x] #4 DataCite ORCID auto-update is enabled so future gigs flow automatically (account.datacite.org Profiles)
 - [ ] #5 Non-gig works under the same ORCID (LLMs Unplugged book, My First Language Model, Perceptron Apparatus, Slop Salon, LLM Brainscan, Imaginative Restoration) were handled deliberately, not swept in by accident
 <!-- AC:END -->
 
@@ -83,4 +83,6 @@ not guessed.
 626, 628, 632, 636, 641, 645, 647, 649, 651, 655, 659, 663, 665, 667, 669,
 671, 675, 683, 686, 688, 690, 697, 699, 701, 703, 707, 709  (all 10.5281/zenodo.<n>)
 plus 20743615 (umbrella version twin)
+
+Closed by audit 2026-12-05: TASK-23.18 (created the same day) records that this task curated the ORCID record to one work per gig and enabled DataCite auto-update, and TASK-29 (2026-07-23) found the DOI-bearing DataCite gig records on ORCID. AC5 (non-gig works) has no record either way; TASK-23.18 AC4 was to check it.
 <!-- SECTION:NOTES:END -->

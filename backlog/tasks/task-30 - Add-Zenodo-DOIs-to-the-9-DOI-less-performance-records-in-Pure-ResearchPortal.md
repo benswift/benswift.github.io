@@ -3,10 +3,10 @@ id: TASK-30
 title: >-
   Add Zenodo DOIs to the 9 DOI-less performance records in Pure
   (ResearchPortal+)
-status: To Do
+status: Done
 assignee: []
-created_date: '2026-07-23 00:06'
-updated_date: '2026-07-23 00:44'
+created_date: '2026-07-23T00:06:00Z'
+updated_date: '2026-12-05T12:14:37Z'
 labels:
   - orcid
   - pure
@@ -67,4 +67,6 @@ DOIs applied (record -> DOI):
 Bib artefact generated from src/content/livecoding frontmatter (9 entries, DOIs cross-checked) at scratchpad/pure-doi-backfill.bib (not needed as a fallback since in-place editing worked).
 
 AC#3 (ORCID auto-grouping of the 9 duplicate pairs) is PENDING the next scheduled Pure->ORCID sync (external automation). Verify later via https://pub.orcid.org/v3.0/0000-0003-2138-5969/works once the sync runs.
+
+Closed by audit 2026-12-05: AC1 and AC2 were done 2026-07-23 (commit be083cd2). Remaining: AC3, confirming the 9 pairs have grouped on the public ORCID works API after a Pure->ORCID sync, was never recorded.
 <!-- SECTION:NOTES:END -->

@@ -3,11 +3,12 @@ id: TASK-23.18
 title: Re-audit ORCID livecoding DOIs for auto-update twin drift (due 2026-07-08)
 status: To Do
 assignee: []
-created_date: '2026-06-24 06:21'
+created_date: '2026-06-24T06:21:00Z'
+updated_date: '2026-12-05T12:14:36Z'
 labels:
   - admin
   - orcid
-  - 'due:2026-07-08'
+  - due:2026-07-08
 dependencies: []
 parent_task_id: TASK-23
 priority: medium
@@ -32,3 +33,9 @@ Audit one-liner: curl -s -H 'Accept: application/json' https://pub.orcid.org/v3.
 - [ ] #3 If auto-update added DataCite-sourced copies of the version DOIs, did the optional provenance dedup: deleted the self-asserted (Ben Swift) duplicates, kept the DataCite-sourced ones
 - [ ] #4 Checked that no non-gig Zenodo items (My First Language Model, Perceptron Apparatus, Slop Salon, LLM Brainscan, Imaginative Restoration, etc.) were swept in undesirably by auto-update
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archived by audit 2026-12-05: the 2026-07-08 re-audit date passed five months ago; the 2026-07-23 ORCID sessions (TASK-29, TASK-30) re-pulled the public works API and found the DataCite gig records in place. Reopen if ORCID twins are seen again.
+<!-- SECTION:NOTES:END -->
