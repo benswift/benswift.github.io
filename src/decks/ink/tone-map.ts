@@ -307,3 +307,83 @@ export function gridRowsHtml(codes: string, stream: string): string[] {
   }
   return rows;
 }
+
+/** One row of the grid being typed, or deleted, across some of its cells. */
+export interface RowTyping {
+  row: number;
+  // From column `from` up to, not including, `to`.
+  from: number;
+  to: number;
+  delay: number;
+  duration: number;
+}
+
+interface Pace {
+  // The whole pass takes about this long.
+  total: number;
+  msPerCell: number;
+  rowMin: number;
+  rowMax: number;
+}
+
+// Deleting the old picture is quick, so the new slide's text is clear of it
+// almost at once; typing the new one is slow enough to watch.
+export const ERASE: Pace = { total: 420, msPerCell: 1.1, rowMin: 70, rowMax: 200 };
+export const TYPE: Pace = { total: 1500, msPerCell: 3.2, rowMin: 140, rowMax: 460 };
+
+// Several typists work at once, each taking a band of rows from the top down.
+const TYPISTS = 5;
+// A typist starts the next row when this much of the current one is done.
+const ROW_OVERLAP = 0.45;
+// How far into the pass the last typist may start.
+const START_SPREAD = 0.18;
+
+/** The inked rows of a tone map, each with the span of cells its ink covers. */
+function inkedRows(codes: string): Pick<RowTyping, "row" | "from" | "to">[] {
+  const rows = [];
+  for (let row = 0; row < GRID_ROWS; row++) {
+    const cells = codes.slice(row * GRID_COLS, (row + 1) * GRID_COLS);
+    const from = cells.search(/[^a]/);
+    if (from === -1) continue;
+    rows.push({ row, from, to: cells.search(/a*$/) });
+  }
+  return rows;
+}
+
+/** When each inked row of `codes` is typed. `random` returns [0, 1). */
+function schedule(codes: string, pace: Pace, random: () => number): RowTyping[] {
+  const rows = inkedRows(codes).map((row) => ({
+    ...row,
+    duration: Math.min(pace.rowMax, Math.max(pace.rowMin, (row.to - row.from) * pace.msPerCell)),
+  }));
+  if (rows.length === 0) return [];
+
+  // Cut the rows into bands of uneven size, one per typist.
+  const cuts = new Set<number>([0]);
+  for (let i = 0; cuts.size < Math.min(TYPISTS, rows.length) && i < TYPISTS * 8; i++) {
+    cuts.add(Math.floor(random() * rows.length));
+  }
+  const starts = [...cuts].toSorted((a, b) => a - b);
+  const plan: RowTyping[] = [];
+  starts.forEach((start, band) => {
+    let delay = random() * START_SPREAD * pace.total;
+    for (const row of rows.slice(start, starts[band + 1] ?? rows.length)) {
+      plan.push({ ...row, delay });
+      delay += row.duration * ROW_OVERLAP * (0.7 + random() * 0.6);
+    }
+  });
+
+  // Squeeze the starts so the last row finishes on time.
+  const latest = Math.max(...plan.map((row) => row.delay));
+  const room = pace.total - Math.max(...plan.map((row) => row.duration));
+  const squeeze = latest > room ? Math.max(0, room) / latest : 1;
+  return plan.map((row) => ({ ...row, delay: row.delay * squeeze }));
+}
+
+/**
+ * A schedule for retyping the grid from one tone map to another: the old
+ * picture's rows to delete and the new one's to type, both under way at once.
+ */
+export function typingPlan(before: string, after: string, random: () => number) {
+  return { erase: schedule(before, ERASE, random), type: schedule(after, TYPE, random) };
+}

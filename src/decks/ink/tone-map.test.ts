@@ -9,6 +9,7 @@ import {
   clearBoxes,
   decodeRuns,
   encodeRuns,
+  ERASE,
   GRID_COLS,
   GRID_ROWS,
   gridRowsHtml,
@@ -16,6 +17,8 @@ import {
   placeCodes,
   SAMPLES_X,
   SAMPLES_Y,
+  TYPE,
+  typingPlan,
 } from "./tone-map";
 
 const COLS = 12;
@@ -144,5 +147,44 @@ describe("gridRowsHtml", () => {
   it("escapes markup in the stream", () => {
     const [row] = gridRowsHtml("e".repeat(GRID_COLS), "<&>");
     expect(row.startsWith('<span class="tb-e">&lt;&amp;&gt;')).toBe(true);
+  });
+});
+
+const rowsOf = (plan: { row: number }[]) => plan.map((row) => row.row).toSorted((a, b) => a - b);
+
+describe("typingPlan", () => {
+  // A picture in rows 10..19, columns 100..139.
+  const picture10 = placeCodes(
+    blankCodes(),
+    (BLANK.repeat(40 * 10) + "e".repeat(40 * 10)).padEnd(40 * GRID_ROWS, BLANK),
+    100,
+    40,
+  );
+  let seed = 1;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const inked = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+
+  it("types only the rows with ink, across only the cells that have it", () => {
+    const { erase, type } = typingPlan(blankCodes(), picture10, random);
+    expect(erase).toEqual([]);
+    expect(rowsOf(type)).toEqual(inked);
+    for (const row of type) {
+      expect(row).toMatchObject({ from: 100, to: 140 });
+      expect(row.delay + row.duration).toBeLessThanOrEqual(TYPE.total + 1);
+    }
+  });
+
+  it("deletes the old picture's rows, and sooner than the new ones are typed", () => {
+    const { erase, type } = typingPlan(picture10, blankCodes(), random);
+    expect(type).toEqual([]);
+    expect(rowsOf(erase)).toEqual(inked);
+    for (const row of erase) expect(row.delay + row.duration).toBeLessThanOrEqual(ERASE.total + 1);
+  });
+
+  it("has nothing to do between two empty slides", () => {
+    expect(typingPlan(blankCodes(), blankCodes(), random)).toEqual({ erase: [], type: [] });
   });
 });
