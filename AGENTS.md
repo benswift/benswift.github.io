@@ -140,44 +140,70 @@ Validate with `svg-validate` (a personal utility in `~/.dotfiles/bin/`, on Ben's
 PATH):
 `svg-validate --fix --palette "#be2edd,#3b82f6,#f59e0b,#1a1a1a,#e0e0e0,#9b1fb8"`.
 
+## Decks
+
+A deck with `theme: ink` in its frontmatter (and optionally `ink:`, one of the
+inks in `src/decks/ink/ink.css`) gets the site's paper, ink and typefaces, and
+each `![bg]` illustration is typed as a grid of text behind the slides
+(`src/decks/ink/`). Decks without it keep the ANU theme in
+`src/decks/theme.css`: the LLMs Unplugged decks and `phd-offsite-2026` stay that
+way.
+
+`astro.config.ts` imports the plugin that reads the artwork, so restart the dev
+server after changing `remark-text-bg.ts` or `tone-map.ts`, and after replacing
+an image at the same path.
+
+CSS imported from a deck file is bundled into every deck's page, so scope its
+selectors to classes only that deck uses.
+
 ## Image generation style
 
-Model: **gpt** (`openai/gpt-image-2.5-sunburst`), with **no reference
-images** --- the house style lives entirely in the prompt suffix below. Keep it
-that way: shared references would cross-contaminate this site's decks with the
-llms-unplugged house style.
+For ink-theme deck backgrounds. The text grid holds a solid shape and loses a
+fine line, so the artwork is flat black shapes on white; the grid supplies the
+colour.
 
-Prompt suffix: drawn with a few confident scratchy pen strokes in white ink
-only, plus exactly one loose splash of gold-amber watercolour, on an entirely
-matte black field. The ONLY colours in the image are black, white, and
-gold-amber --- no red, no blue, no other hues. Maximal black negative space,
-spontaneous and deliberately unfinished, the hand of the artist visible in every
-stroke. Full-bleed edge-to-edge composition --- no border, no frame, no mat, the
-black field extends to every edge. No human figures or hands. STRICTLY NO TEXT,
-NO WORDS, NO LETTERS, NO NUMBERS, NO NUMERALS, NO LABELS, NO SIGNATURES, NO
-GLYPHS OR SYMBOLS RESEMBLING LETTERS OR DIGITS anywhere in the image.
+Model: **banana-3** at `--resolution 1K`, with **no reference images** --- the
+house style lives entirely in the prompt suffix below.
 
-Aspect ratio: `16:9` for full-bleed `![bg](...)` slides; `3:4` for split-layout
+Prompt suffix: A flat papercut stencil illustration in solid black on a pure
+white ground, cut by hand with scissors so the edges are slightly irregular and
+angular. The subject is built from a few bold, simple, solid black shapes, and
+interior detail is shown only as broad white cut-outs. Strictly two tones, pure
+black and pure white: no greys, no gradients, no shading, no hatching, no
+texture, no outline drawing, no thin lines. Every shape and every gap is thick
+and chunky, like a rubber stamp or a road-sign pictogram. Plain empty white
+background with nothing else in it: no ground line, no shadow, no border, no
+frame. No human figures or hands. STRICTLY NO TEXT, NO WORDS, NO LETTERS, NO
+NUMBERS, NO NUMERALS, NO LABELS, NO SIGNATURES, NO GLYPHS OR SYMBOLS RESEMBLING
+LETTERS OR DIGITS anywhere in the image. The picture will be reproduced very
+small and coarse, so no shape and no gap in it is narrower than about
+one-fortieth of the image width.
+
+Aspect ratio: `16:9` for full-bleed `![bg](...)` slides; `4:5` for split-layout
 side panels (`![bg right:45%](...)` and similar).
 
-Prompting tips (each of these clauses earned its place --- keep them intact):
+Prompting tips:
 
 - the subject is a visual metaphor, tangentially inspired by the slide
   content --- not a literal diagram
-- one subject, described concretely; the style thrives on economy (a few
-  strokes, one gold splash)
+- one subject, few and big: three dice survive the grid, five small ones turn
+  into blobs
+- say which parts are solid and which are cut out ("the base is solid black,
+  and the globe is a white window holding a dozen large solid black balls")
+- on a `hero` slide the title sits low on the left and the grid is cleared
+  under it, so place the subject "in the right half of the frame only; the
+  whole left half is left empty white"
 - dice must be "ordinary six-sided dice with round dot pips only, never
   digits" --- the model otherwise draws numbered d20s, violating the no-text
   rule
 - measurement and document subjects (rulers, gauges, metronomes, weathervanes,
-  report pages) drag numerals and pseudo-text in through their priors, and
-  document scenes drift to white paper --- reword the subject itself ("a plain
-  empty disc with a single needle", "solid featureless bars", "black pages drawn
-  in white outline") rather than piling on corrective clauses
-- without the black-field and palette-allowlist wording the model drifts to
-  white paper and primary colours
+  report pages) drag numerals and pseudo-text in through their priors ---
+  reword the subject itself ("a plain empty disc with a single needle", "solid
+  featureless bars") rather than piling on corrective clauses
 - describe what's drawn, not what it represents: "small blank rectangles" (not
   "tokens"), "empty speech bubbles" (not "dialogue exchange")
+- judge the result on the slide, not as an image: the grid is what the
+  audience sees
 
 ## Publishing and the atproto state file
 
