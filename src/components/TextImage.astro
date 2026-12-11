@@ -12,10 +12,20 @@ interface Props {
   cols?: number;
   // For light-on-dark sources, so their light strokes become the ink.
   invert?: boolean;
+  // For sources drawn one flat block per cell, which smoothing would blur
+  // into the cells beside each mark.
+  crisp?: boolean;
   phrases?: readonly string[];
 }
 
-const { file, alt, cols = 128, invert = false, phrases = SITE_BASELINE_PHRASES } = Astro.props;
+const {
+  file,
+  alt,
+  cols = 128,
+  invert = false,
+  crisp = false,
+  phrases = SITE_BASELINE_PHRASES,
+} = Astro.props;
 
 // The glob checks the file exists and makes the build watch it.
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
@@ -33,7 +43,7 @@ const rows = gridRows(cols, width, height);
 // Area averaging, so fine detail (hair, a patterned shirt) becomes a tone.
 const pixels = await sharp(source)
   .greyscale()
-  .resize(cols, rows, { fit: "fill", kernel: "mitchell" })
+  .resize(cols, rows, { fit: "fill", kernel: crisp ? "nearest" : "mitchell" })
   .extractChannel(0)
   .raw()
   .toBuffer();
