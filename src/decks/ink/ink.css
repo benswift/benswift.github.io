@@ -218,7 +218,7 @@ html .reveal .slides section.hero {
   }
 
   h1::after {
-    background: var(--spot);
+    background: var(--accent);
   }
 
   &.present h1,

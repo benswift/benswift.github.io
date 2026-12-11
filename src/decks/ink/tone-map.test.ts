@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  artKind,
   BLANK,
   blankCodes,
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
-  cellCodes,
+  chalkCodes,
   clearBoxes,
   decodeRuns,
   encodeRuns,
   GRID_COLS,
   GRID_ROWS,
   gridRowsHtml,
-  isLineArt,
+  inkCodes,
   placeCodes,
   SAMPLES_X,
   SAMPLES_Y,
@@ -34,10 +35,10 @@ function picture(paint: (x: number, y: number) => [number, number, number] | nul
 const WHITE: [number, number, number] = [255, 255, 255];
 const cell = (codes: string, col: number, row: number) => codes[row * COLS + col];
 
-describe("cellCodes", () => {
+describe("chalkCodes", () => {
   it("leaves a black picture as paper", () => {
     expect(
-      cellCodes(
+      chalkCodes(
         picture(() => null),
         COLS,
         ROWS,
@@ -52,7 +53,7 @@ describe("cellCodes", () => {
       const onEdge = x === x0 || x === x1 || y === y0 || y === y1;
       return onEdge && x >= x0 && x <= x1 && y >= y0 && y <= y1 ? WHITE : null;
     });
-    const codes = cellCodes(outline, COLS, ROWS);
+    const codes = chalkCodes(outline, COLS, ROWS);
     expect(cell(codes, 5, 3)).toBe("e");
     expect(cell(codes, 0, 0)).toBe(BLANK);
     expect(cell(codes, 10, 7)).toBe(BLANK);
@@ -65,7 +66,7 @@ describe("cellCodes", () => {
         ? WHITE
         : null,
     );
-    expect(cell(cellCodes(block, COLS, ROWS), 6, 4)).toBe(BLANK);
+    expect(cell(chalkCodes(block, COLS, ROWS), 6, 4)).toBe(BLANK);
   });
 
   it("gives a splash the spot colour", () => {
@@ -74,14 +75,31 @@ describe("cellCodes", () => {
         ? [230, 160, 30]
         : null,
     );
-    expect(cell(cellCodes(splash, COLS, ROWS), 5, 3)).toBe("y");
+    expect(cell(chalkCodes(splash, COLS, ROWS), 5, 3)).toBe("y");
   });
 });
 
-describe("isLineArt", () => {
-  it("takes a mostly dark picture and turns down a mostly light one", () => {
-    expect(isLineArt(picture((x) => (x < 4 ? WHITE : null)))).toBe(true);
-    expect(isLineArt(picture((x) => (x < WIDTH - 4 ? [180, 170, 160] : null)))).toBe(false);
+describe("inkCodes", () => {
+  it("inks dark shapes on white, with the level following how much of a cell is dark", () => {
+    // Solid from column 4 across, and half of column 3.
+    const shape = picture((x) => (x >= 3 * SAMPLES_X + SAMPLES_X / 2 ? [0, 0, 0] : WHITE));
+    const codes = inkCodes(shape, COLS, ROWS);
+    expect(cell(codes, 0, 0)).toBe(BLANK);
+    expect(cell(codes, 3, 4)).toBe("d");
+    expect(cell(codes, 8, 4)).toBe("e");
+  });
+});
+
+describe("artKind", () => {
+  it("tells flat dark shapes on white from a light drawing on black", () => {
+    expect(artKind(picture((x) => (x < 12 ? [0, 0, 0] : WHITE)))).toBe("ink");
+    expect(artKind(picture((x) => (x < 4 ? WHITE : null)))).toBe("chalk");
+  });
+
+  it("turns down a photograph", () => {
+    expect(artKind(picture((x, y) => [80 + ((x * 7) % 120), 90 + ((y * 5) % 100), 110]))).toBe(
+      null,
+    );
   });
 });
 

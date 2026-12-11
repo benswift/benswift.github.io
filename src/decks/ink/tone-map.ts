@@ -34,6 +34,11 @@ const SPOT_STRONG_FROM = 0.4;
 const PAPER_RADIUS = 4;
 const PAPER_SHARE = 0.6;
 
+// Dark-on-light artwork is paper from this luminance up and solid ink from
+// INK_SOLID down.
+const INK_PAPER = 0.8;
+const INK_SOLID = 0.25;
+
 const luminance = (r: number, g: number, b: number) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 
 // The warm splash the deck illustrations carry: red over green over blue,
@@ -41,17 +46,56 @@ const luminance = (r: number, g: number, b: number) => (0.2126 * r + 0.7152 * g 
 const isSpot = (r: number, g: number, b: number) =>
   r > 70 && g < r * 0.92 && b < g && (r - b) / r > 0.4;
 
+export type ArtKind = "ink" | "chalk";
+
 /**
- * Whether these pixels are a light drawing on a dark ground, the only kind of
- * artwork the grid draws; a photograph stays an image.
+ * The kind of artwork these pixels are: "ink" for flat dark shapes on a white
+ * ground, "chalk" for a light drawing on a dark one, or null for anything
+ * else (a photograph, a screenshot), which stays an image.
  */
-export function isLineArt(rgb: ArrayLike<number>): boolean {
+export function artKind(rgb: ArrayLike<number>): ArtKind | null {
   let dark = 0;
+  let light = 0;
+  let black = 0;
   const total = rgb.length / 3;
   for (let i = 0; i < rgb.length; i += 3) {
-    if (luminance(rgb[i], rgb[i + 1], rgb[i + 2]) < 0.15) dark++;
+    const l = luminance(rgb[i], rgb[i + 1], rgb[i + 2]);
+    if (l < 0.15) dark++;
+    if (l < 0.3) black++;
+    if (l > 0.85) light++;
   }
-  return dark / total > 0.5;
+  if (light / total > 0.25 && (light + black) / total > 0.8) return "ink";
+  return dark / total > 0.5 ? "chalk" : null;
+}
+
+const cellLevel = (inked: number) => {
+  const level = INK_FROM.findLastIndex((from) => inked >= from);
+  return level === -1 ? BLANK : INK[level];
+};
+
+/**
+ * One code per cell for flat dark shapes on a white ground, sampled at
+ * SAMPLES_X by SAMPLES_Y pixels a cell: the ink level is how dark the cell is
+ * on average, so a shape's edge steps down through the lighter levels.
+ */
+export function inkCodes(rgb: ArrayLike<number>, cols: number, rows: number): string {
+  const width = cols * SAMPLES_X;
+  const samples = SAMPLES_X * SAMPLES_Y;
+  let codes = "";
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      let inked = 0;
+      for (let y = 0; y < SAMPLES_Y; y++) {
+        for (let x = 0; x < SAMPLES_X; x++) {
+          const i = ((row * SAMPLES_Y + y) * width + col * SAMPLES_X + x) * 3;
+          const l = luminance(rgb[i], rgb[i + 1], rgb[i + 2]);
+          inked += Math.min(1, Math.max(0, (INK_PAPER - l) / (INK_PAPER - INK_SOLID)));
+        }
+      }
+      codes += cellLevel(inked / samples);
+    }
+  }
+  return codes;
 }
 
 /** Every sample within one sample of a set one. */
@@ -133,14 +177,14 @@ function reachable(wall: Uint8Array, width: number): Uint8Array {
 }
 
 /**
- * One code per cell for a light-on-dark drawing sampled at SAMPLES_X by
+ * One code per cell for a light drawing on a dark ground, sampled at SAMPLES_X by
  * SAMPLES_Y pixels a cell. Typed text holds a solid shape far better than an
  * outline, so the drawing is cut like a stencil: whatever its lines enclose
  * is inked solid, its lines are inked wherever they run, and only its broad
  * light areas (a page, a screen) are left as paper inside a shape. A cell
  * that is mostly splash takes the spot colour.
  */
-export function cellCodes(rgb: ArrayLike<number>, cols: number, rows: number): string {
+export function chalkCodes(rgb: ArrayLike<number>, cols: number, rows: number): string {
   const width = cols * SAMPLES_X;
   const count = width * rows * SAMPLES_Y;
   const drawn = new Uint8Array(count);
@@ -167,10 +211,9 @@ export function cellCodes(rgb: ArrayLike<number>, cols: number, rows: number): s
         }
       }
       const samples = SAMPLES_X * SAMPLES_Y;
-      const level = INK_FROM.findLastIndex((from) => inked / samples >= from);
       if (spot > inked && spot / samples >= INK_FROM[0]) {
         codes += SPOT[spot / samples < SPOT_STRONG_FROM ? 0 : 1];
-      } else codes += level === -1 ? BLANK : INK[level];
+      } else codes += cellLevel(inked / samples);
     }
   }
   return codes;

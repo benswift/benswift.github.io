@@ -9,14 +9,15 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { textStream } from "../../components/text-image";
 import {
+  artKind,
   blankCodes,
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
-  cellCodes,
+  chalkCodes,
   encodeRuns,
   GRID_COLS,
   GRID_ROWS,
-  isLineArt,
+  inkCodes,
   placeCodes,
   SAMPLES_X,
   SAMPLES_Y,
@@ -67,13 +68,26 @@ async function pictureCodes(
   const key = `${path}|${cols}|${fit}|${statSync(path).mtimeMs}`;
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
+  const kind = artKind(
+    await sharp(path)
+      .flatten({ background: "#fff" })
+      .resize(480, 480, { fit: "inside" })
+      .removeAlpha()
+      .raw()
+      .toBuffer(),
+  );
+  if (!kind) {
+    cache.set(key, null);
+    return null;
+  }
   // Fitted at the size the picture has on the slide, then averaged down to
   // the sample grid, whose pixels aren't square.
+  const ground = kind === "ink" ? "#fff" : "#000";
   const fitted = await sharp(path)
-    .flatten({ background: "#000" })
+    .flatten({ background: ground })
     .resize(Math.round((cols * CANVAS_WIDTH) / GRID_COLS), CANVAS_HEIGHT, {
       fit,
-      background: "#000",
+      background: ground,
     })
     .png()
     .toBuffer();
@@ -82,7 +96,7 @@ async function pictureCodes(
     .removeAlpha()
     .raw()
     .toBuffer();
-  const codes = isLineArt(rgb) ? cellCodes(rgb, cols, GRID_ROWS) : null;
+  const codes = (kind === "ink" ? inkCodes : chalkCodes)(rgb, cols, GRID_ROWS);
   cache.set(key, codes);
   return codes;
 }
