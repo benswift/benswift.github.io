@@ -100,6 +100,14 @@ describe.skipIf(!existsSync(distDir))("social card alt text", () => {
     expect(html).toMatch(/<meta[^>]+name="twitter:image:alt"/);
   });
 
+  test("every page with a card has alt text for it", () => {
+    const missing = globSync("dist/**/index.html").filter((file) => {
+      const html = readFileSync(file, "utf8");
+      return html.includes('property="og:image"') && !html.includes('property="og:image:alt"');
+    });
+    expect(missing).toEqual([]);
+  });
+
   test("the home page's card describes the site-wide hero", () => {
     const html = readPage("/");
     expect(html).toContain(

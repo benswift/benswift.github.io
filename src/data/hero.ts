@@ -22,3 +22,7 @@ export const SITE_BASELINE_PHRASES = [
   "human-computer interaction",
   "Ben Swift",
 ] as const;
+
+// What the site-wide social card shows: a screenshot of the wall typing these
+// phrases (scripts/generate-hero-images.ts --default).
+export const DEFAULT_HERO_ALT = "Phrases from benswift.me typed in fragments across a dark screen";

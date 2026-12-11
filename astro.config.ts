@@ -18,6 +18,7 @@ import {
   remarkCallout,
 } from "astro-theme-university/markdown";
 import { type HastNode, rehypeSidenotes } from "./src/utils/rehype-sidenotes";
+import { DEFAULT_HERO_ALT } from "./src/data/hero";
 import plausible from "./src/plausible";
 import { remarkDeckTextBg } from "./src/decks/ink/remark-text-bg";
 import xtlangGrammar from "./src/grammars/xtlang.tmLanguage.json";
@@ -189,6 +190,7 @@ export default defineConfig({
       fontVariables: ["--font-public-sans"],
       favicon: "/favicon.svg",
       ogImage: "/og-default.webp",
+      ogImageAlt: DEFAULT_HERO_ALT,
       head: "./src/decks/ink/DeckHeadExtra.astro",
     }),
   ],

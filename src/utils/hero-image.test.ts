@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_HERO_ALT, getHeroImage, heroImageAlt, resolveHeroImage } from "./hero-image";
+import { DEFAULT_HERO_ALT } from "../data/hero";
+import { getHeroImage, heroImageAlt, resolveHeroImage } from "./hero-image";
 import type { ImageMetadata } from "astro";
 
 const fakeImage: ImageMetadata = { src: "/fake.png", width: 100, height: 100, format: "png" };
