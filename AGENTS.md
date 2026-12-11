@@ -177,8 +177,9 @@ Prompting tips (each of these clauses earned its place --- keep them intact):
 
 ## Publishing and the atproto state file
 
-After any push that adds or edits a published post, the deploy workflow syncs
-the post to the atproto network and pushes a follow-up
+After any push that adds or edits a published post, the deploy workflow builds
+and tests the site, then (only if those pass) syncs the post to the atproto
+network, announces it on Bluesky, and pushes a follow-up
 `[skip ci] update atproto state` commit, so the remote moves on its own shortly
 after you push.
 

@@ -68,19 +68,6 @@ jobs:
       - name: Run tests
         run: pnpm test
 
-      - name: Publish to AT Protocol
-        # Syndication failure (PDS/Bluesky outage) shouldn't block the site
-        # deploy: the last-known-good .well-known publication file is tracked,
-        # so the build still ships it, and the next run re-syncs from scratch.
-        continue-on-error: true
-        run: pnpm run atproto:publish
-        env:
-          ATP_IDENTIFIER: ${{ secrets.ATP_IDENTIFIER }}
-          ATP_APP_PASSWORD: ${{ secrets.ATP_APP_PASSWORD }}
-          # Announce newly-published posts to Bluesky. The back catalogue is
-          # seeded in atproto-syndication.json, so only new posts are sent.
-          BLUESKY_CROSSPOST: "1"
-
       - name: Build with Astro
         run: pnpm run build
 
@@ -95,6 +82,22 @@ jobs:
           # .well-known/ directory from the artifact and 404s the Standard.site
           # publication verification. Keep hidden files.
           include-hidden-files: true
+
+      - name: Publish to AT Protocol
+        # Runs only once the build and integration tests have passed, so a
+        # broken post is never published or announced. The build reads only
+        # the tracked atproto-state.json (did, publicationAtUri) and
+        # .well-known publication file, both stable, so it needs nothing from
+        # this step. Syndication failure (PDS/Bluesky outage) shouldn't block
+        # the site deploy: the next run re-syncs from scratch.
+        continue-on-error: true
+        run: pnpm run atproto:publish
+        env:
+          ATP_IDENTIFIER: ${{ secrets.ATP_IDENTIFIER }}
+          ATP_APP_PASSWORD: ${{ secrets.ATP_APP_PASSWORD }}
+          # Announce newly-published posts to Bluesky. The back catalogue is
+          # seeded in atproto-syndication.json, so only new posts are sent.
+          BLUESKY_CROSSPOST: "1"
 
       - name: Commit state changes
         run: |
