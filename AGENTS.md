@@ -147,11 +147,13 @@ inks in `src/decks/ink/ink.css`) gets the site's paper, ink and typefaces, and
 each `![bg]` illustration is typed as a grid of text behind the slides
 (`src/decks/ink/`). Decks without it keep the ANU theme in
 `src/decks/theme.css`: the LLMs Unplugged decks and `phd-offsite-2026` stay that
-way. An ink deck has no ANU or School of Cybernetics logo slide.
+way. An ink deck's logo slide is `{/* @include ../shared/anu-logo.mdx */}` or
+`socy-logo.mdx`, the ANU crest typed in the grid, never the animated `AnuLogo`
+or `SocyLogo` component.
 
 `astro.config.ts` imports the plugin that reads the artwork, so restart the dev
-server after changing `remark-text-bg.ts` or `tone-map.ts`, and after replacing
-an image at the same path.
+server after changing `remark-text-bg.ts` or `tone-map.ts`. After replacing an
+image at the same path, `touch` the deck file and reload the page.
 
 CSS imported from a deck file is bundled into every deck's page, so scope its
 selectors to classes only that deck uses.

@@ -282,6 +282,33 @@ html .reveal .slides section.quote {
   }
 }
 
+/* The ANU crest typed in the grid, with the University's name beside it, one
+   word to a line (src/decks/shared/anu-logo.mdx and socy-logo.mdx). */
+html .reveal .slides section.logo {
+  .split-content {
+    justify-content: center;
+  }
+
+  p {
+    inline-size: min-content;
+    margin-block-end: 0;
+    font-size: 5rem;
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+
+  p + p {
+    inline-size: auto;
+    margin-block-start: 1.75rem;
+    color: var(--text-2);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+}
+
 @media print {
   html.reveal-print .reveal .slides section .text-bg {
     display: block;
