@@ -1,8 +1,8 @@
 // Types a deck's backgrounds. One grid of text sits behind every slide, and
 // each slide change deletes the old picture and types the next slide's, row
-// by row, in one of several ways (TYPING_STYLES in tone-map.ts). Reveal's print view has every
-// slide on its own page, so there each slide gets a grid of its own, already
-// typed.
+// by row, in one of several ways (TYPING_STYLES in tone-map.ts). Reveal's
+// print view has every slide on its own page, so there each slide gets a grid
+// of its own, already typed.
 
 import {
   blankCodes,
@@ -190,8 +190,19 @@ export function mountTextBg() {
     void Promise.all(typing.map((animation) => animation.finished)).then(finish, nothing);
   }
 
-  document.addEventListener("astromotion:slidechange", () => {
+  let current: Element | null = null;
+  const follow = () => {
     const slide = slides.querySelector("section.present");
-    if (slide) show(slide);
+    if (!slide || slide === current) return;
+    current = slide;
+    show(slide);
+  };
+  document.addEventListener("astromotion:slidechange", follow);
+  // The export view and the speaker view's previews dispatch no slide events,
+  // so the slide's own class is watched too, and read once it is laid out.
+  new MutationObserver(() => requestAnimationFrame(follow)).observe(slides, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["class"],
   });
 }
