@@ -1,6 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
-import { execSync } from "node:child_process";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 
@@ -19,10 +18,7 @@ function readPage(route: string): string {
 function findBlogPostHtmls(): string[] {
   if (!existsSync(distDir)) return [];
   return (
-    execSync("find dist/blog -path '*/20*/index.html' -type f", { encoding: "utf8" })
-      .trim()
-      .split("\n")
-      .filter(Boolean)
+    globSync("dist/blog/20*/**/index.html")
       // Skip the meta-refresh stubs Astro writes for `redirects` in astro.config.ts.
       .filter((file) => !/http-equiv="refresh"/.test(readFileSync(file, "utf8")))
   );
@@ -55,9 +51,7 @@ describe.skipIf(!existsSync(distDir))("Content Security Policy (security guide)"
   });
 
   test("every inline script on every page is hashed into that page's script-src", () => {
-    const pages = execSync("find dist -name index.html -type f", { encoding: "utf8" })
-      .trim()
-      .split("\n");
+    const pages = globSync("dist/**/index.html");
     const blocked: string[] = [];
     for (const page of pages) {
       const html = readFileSync(page, "utf8");
