@@ -20,8 +20,9 @@ const lastYear = gigs.at(0)?.dateStr.slice(0, 4);
 
 <PageLayout title="Livecoding" relativePath="src/pages/livecoding/index.astro">
   <TextImage
-    file="pages/theremin-75-crop.avif"
-    alt="Ben performing live as a musical livecoder, drawn in typed text"
+    file="pages/extempore-live-set.webp"
+    alt="The screen of one of Ben's live sets, with Extempore code beside a display of the music as it plays, drawn in typed text"
+    crisp
     phrases={[
       ...new Set(gigs.flatMap((gig) => (gig.venue ? [gig.title, gig.venue] : [gig.title]))),
     ]}
