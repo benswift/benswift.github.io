@@ -1,3 +1,7 @@
+# astromotion is a direct git dependency, but pnpm 12 also resolves it as the
+# theme's optional peer and then rejects it as an exotic subdependency.
+blockExoticSubdeps: false
+
 allowBuilds:
   esbuild: true
   sharp: false

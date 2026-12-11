@@ -223,6 +223,8 @@ export async function createClient(
       }
 
       const rt = new RichText({ text: input.text });
+      // detectFacets is typed for AtpBaseClient; AtpAgent satisfies it structurally.
+      // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
       await rt.detectFacets(agent);
 
       const res = await agent.com.atproto.repo.createRecord({
