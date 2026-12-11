@@ -918,6 +918,12 @@ pre.dark-stage {
     display: block;
     block-size: 0.5em;
   }
+
+  /* A table or code block runs past the measure into the margin, so it starts
+     below any note still beside it. */
+  .prose > :is(.at-table-wrap, pre) {
+    clear: inline-end;
+  }
 }
 
 @media print {
