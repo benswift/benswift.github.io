@@ -6,12 +6,15 @@ import Head from "../components/Head.astro";
 import Nav from "../components/Nav.astro";
 import Wall from "../components/Wall.astro";
 import { SITE_BASELINE_PHRASES } from "../data/hero";
+import { DEFAULT_HERO_ALT } from "../utils/hero-image";
 import defaultHero from "../assets/og-default.avif";
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
+  // Alt text for the social card: required with `image` or `heroImage`.
+  imageAlt?: string;
   isPost?: boolean;
   date?: string;
   atUri?: string;
@@ -25,6 +28,7 @@ const {
   title,
   description,
   image,
+  imageAlt = DEFAULT_HERO_ALT,
   isPost,
   date,
   atUri,
@@ -32,6 +36,10 @@ const {
   heroImage = defaultHero,
   home = false,
 } = Astro.props;
+
+if ((Astro.props.image || Astro.props.heroImage) && !Astro.props.imageAlt) {
+  throw new Error(`${Astro.url.pathname}: a page with its own social card needs an imageAlt`);
+}
 
 // The first path segment picks the page's accent hue (see global.css).
 const section = Astro.url.pathname.split("/").find(Boolean) ?? "home";
@@ -55,6 +63,7 @@ const ogImage = await getImage({ src: heroImage, format: "webp", width: 1200, qu
       title={title}
       description={description}
       image={image ?? ogImage.src}
+      imageAlt={imageAlt}
       isPost={isPost}
       date={date}
       atUri={atUri}

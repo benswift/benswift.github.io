@@ -9,18 +9,25 @@ const blog = defineCollection({
     base: "src/content/blog",
   }),
   schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      tags: z.array(z.string()).default([]),
-      published: z.boolean().default(true),
-      description: z.string(),
-      // Optional hero image override. When present, takes precedence over the
-      // auto-discovered src/assets/heroes/<date-slug>.avif. Path is resolved
-      // relative to the post file via Astro's image() helper.
-      image: image().optional(),
-      // Opt out of automatic Bluesky cross-posting for this post (default: on).
-      crosspost: z.boolean().optional(),
-    }),
+    z
+      .object({
+        title: z.string(),
+        tags: z.array(z.string()).default([]),
+        published: z.boolean().default(true),
+        description: z.string(),
+        // Optional hero image override. When present, takes precedence over the
+        // auto-discovered src/assets/heroes/<date-slug>.avif. Path is resolved
+        // relative to the post file via Astro's image() helper.
+        image: image().optional(),
+        // What the override shows, for the social card's alt text.
+        imageAlt: z.string().min(1).optional(),
+        // Opt out of automatic Bluesky cross-posting for this post (default: on).
+        crosspost: z.boolean().optional(),
+      })
+      .refine((post) => !post.image || post.imageAlt, {
+        message: "imageAlt is required when image is set",
+        path: ["imageAlt"],
+      }),
 });
 
 // The live-coding body of work is NTRO #1 (a portfolio, Major): the collection

@@ -109,9 +109,11 @@ injection). Files in `public/` are served as-is --- don't put new images in
 The blog post route auto-discovers a hero by slug from
 `src/assets/heroes/<YYYY-MM-DD-slug>.avif`. To override per-post, set
 `image: ./my-image.svg` in frontmatter (path relative to the post file, resolved
-via the `image()` schema helper); make a hand-made override wide, since social
-cards crop to about 2:1. The resolved hero is only the `og:image` and
-`twitter:image` (emitted as WebP); it isn't shown on the page.
+via the `image()` schema helper) with an `imageAlt:` saying what it shows; make
+a hand-made override wide, since social cards crop to about 2:1. The resolved
+hero is only the `og:image` and `twitter:image` (emitted as WebP); it isn't
+shown on the page. A generated hero's alt text is derived from the post's title
+(`heroImageAlt` in `src/utils/hero-image.ts`).
 `pnpm gen:hero-images` screenshots each post's typed wall (`Wall.astro`) to
 produce the per-post AVIFs --- posts missing a hero by default, all of them with
 `--force`.

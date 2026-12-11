@@ -95,7 +95,13 @@ const phrases = [
 ];
 ---
 
-<BaseLayout title={title} description={description} phrases={phrases} image={socialImage}>
+<BaseLayout
+  title={title}
+  description={description}
+  phrases={phrases}
+  image={socialImage}
+  imageAlt={socialImage ? `Still from the video of ${title}` : undefined}
+>
   <Fragment slot="masthead">
     <h1 class="page-title">{title}</h1>
     {gigDate && <time class="post-date" datetime={date}>{gigDate}</time>}

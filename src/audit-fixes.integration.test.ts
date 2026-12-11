@@ -92,6 +92,22 @@ describe.skipIf(!existsSync(distDir))("homepage og:image (Head fix)", () => {
   });
 });
 
+describe.skipIf(!existsSync(distDir))("social card alt text", () => {
+  test("a post's card names the post whose phrases it shows", () => {
+    const html = readPage("/blog/2026/08/19/fifty-five-billion-tokens/");
+    const alt = html.match(/<meta[^>]+property="og:image:alt"[^>]+content="([^"]+)"/i)?.[1];
+    expect(alt).toMatch(/^Phrases from .Fifty-five billion tokens. typed in fragments/);
+    expect(html).toMatch(/<meta[^>]+name="twitter:image:alt"/);
+  });
+
+  test("the home page's card describes the site-wide hero", () => {
+    const html = readPage("/");
+    expect(html).toContain(
+      '<meta property="og:image:alt" content="Phrases from benswift.me typed in fragments across a dark screen"',
+    );
+  });
+});
+
 describe.skipIf(!existsSync(distDir))(
   "landmarks and skip-link target (accessibility guide)",
   () => {
