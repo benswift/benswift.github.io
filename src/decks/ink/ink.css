@@ -19,8 +19,6 @@ html:root {
   --ink-teal: oklch(48% 0.09 200deg);
   --accent: var(--ink-indigo);
 
-  /* A second ink, for the splash in each picture. */
-  --spot: var(--ink-rust);
   --paper: oklch(from var(--accent) 98.7% 0.006 h);
   --text: oklch(from var(--accent) 25% 0.075 h);
   --text-2: oklch(from var(--accent) 45% 0.05 h);
@@ -74,16 +72,14 @@ html:has(meta[name="deck-ink"][content="teal"]) {
 
 html:has(meta[name="deck-ink"][content="rust"]) {
   --accent: var(--ink-rust);
-  --spot: var(--ink-teal);
 }
 
 html:has(meta[name="deck-ink"][content="oxblood"]) {
   --accent: var(--ink-oxblood);
-  --spot: var(--ink-teal);
 }
 
-/* The typed background: one layer behind every slide, a cell 8px wide and a
-   54th of the canvas tall (tone-map.ts). */
+/* The typed background: one layer behind every slide, in the grid of cells
+   tone-map.ts sets out. */
 html .reveal .slides .text-bg {
   position: absolute;
   inset: 0;
@@ -136,23 +132,6 @@ html .reveal .slides .tb-d {
 html .reveal .slides .tb-e {
   color: oklch(from var(--accent) 27% calc(c * 0.85) h);
   font-weight: 800;
-}
-
-/* The splash arrives once the picture is typed. */
-html .reveal .slides :is(.tb-x, .tb-y) {
-  color: oklch(from var(--spot) 62% c h);
-  font-weight: 700;
-  opacity: 0;
-}
-
-html .reveal .slides .tb-y {
-  color: oklch(from var(--spot) 50% calc(c * 1.1) h);
-  font-weight: 800;
-}
-
-html .reveal .slides .text-bg-grid[data-settled] :is(.tb-x, .tb-y) {
-  opacity: 1;
-  transition: opacity 0.35s ease-out;
 }
 
 /* The grid draws the artwork, so the image itself is never fetched. */
@@ -245,6 +224,12 @@ html .reveal .slides section.hero {
     color: var(--text-2);
     opacity: 1;
   }
+
+  /* Over a full-bleed picture the title keeps to the left, wrapping sooner,
+     so the right of the slide is always the picture's. */
+  &[data-tb-full] :is(h1, h2, p) {
+    max-inline-size: 40rem;
+  }
 }
 
 /* A line or two of very large type, like the wall at the top of each page of
@@ -271,6 +256,24 @@ html .reveal .slides section.impact {
 
   a {
     color: var(--accent-ink);
+  }
+}
+
+/* A discussion break (`impact talk`): the same large type on the soft tint,
+   under its heading as a small label in the accent. */
+html .reveal .slides section.impact.talk {
+  background: var(--bg-soft);
+
+  h2 {
+    margin-block-end: 1.5rem;
+    color: var(--accent);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  :is(p, li) {
+    font-size: 3.4rem;
   }
 }
 
@@ -307,6 +310,18 @@ html .reveal .slides section.logo {
     line-height: 1.2;
     letter-spacing: -0.01em;
   }
+}
+
+/* astromotion draws a QR code for a dark slide, in white with gold corners
+   that pulse between two shades: here it is ink, with the corners in the
+   deck's accent, and only the modules' shape moves. */
+html .reveal .slides .qr-code rect {
+  fill: var(--text);
+  animation-name: qr-morph, none !important;
+}
+
+html .reveal .slides .qr-code rect[fill="#be830e"] {
+  fill: var(--accent);
 }
 
 @media print {

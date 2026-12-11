@@ -1,5 +1,6 @@
 // For decks with `theme: ink` in their frontmatter: read each slide's `![bg]`
-// artwork and leave its tone map on the slide, for text-bg.ts to type. Runs
+// artwork and leave its tone map on the slide, for text-bg.ts to type. A
+// `![bg contain]` picture, and one that isn't stencil art, stays an image. Runs
 // after astromotion's deck plugins, on the `.slide-bg` and `.split-image`
 // elements remarkDeckBg builds; those keep their image URL, which ink.css
 // stops the browser fetching.
@@ -9,15 +10,14 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { textStream } from "../../components/text-image";
 import {
-  artKind,
   blankCodes,
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
-  chalkCodes,
   encodeRuns,
   GRID_COLS,
   GRID_ROWS,
   inkCodes,
+  isStencil,
   placeCodes,
   SAMPLES_X,
   SAMPLES_Y,
@@ -59,36 +59,26 @@ function artworkPath(node: Element, deckPath: string): string | null {
 
 const cache = new Map<string, string | null>();
 
-/** The picture's cell codes at `cols` wide, or null for a photograph. */
-async function pictureCodes(
-  path: string,
-  cols: number,
-  fit: "cover" | "contain",
-): Promise<string | null> {
-  const key = `${path}|${cols}|${fit}|${statSync(path).mtimeMs}`;
+/** The picture's cell codes at `cols` wide, or null if it isn't stencil art. */
+async function pictureCodes(path: string, cols: number): Promise<string | null> {
+  const key = `${path}|${cols}|${statSync(path).mtimeMs}`;
   const cached = cache.get(key);
   if (cached !== undefined) return cached;
-  const kind = artKind(
-    await sharp(path)
-      .flatten({ background: "#fff" })
-      .resize(480, 480, { fit: "inside" })
-      .removeAlpha()
-      .raw()
-      .toBuffer(),
-  );
-  if (!kind) {
+  const probe = await sharp(path)
+    .flatten({ background: "#fff" })
+    .resize(480, 480, { fit: "inside" })
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  if (!isStencil(probe)) {
     cache.set(key, null);
     return null;
   }
   // Fitted at the size the picture has on the slide, then averaged down to
   // the sample grid, whose pixels aren't square.
-  const ground = kind === "ink" ? "#fff" : "#000";
   const fitted = await sharp(path)
-    .flatten({ background: ground })
-    .resize(Math.round((cols * CANVAS_WIDTH) / GRID_COLS), CANVAS_HEIGHT, {
-      fit,
-      background: ground,
-    })
+    .flatten({ background: "#fff" })
+    .resize(Math.round((cols * CANVAS_WIDTH) / GRID_COLS), CANVAS_HEIGHT, { fit: "cover" })
     .png()
     .toBuffer();
   const rgb = await sharp(fitted)
@@ -96,7 +86,7 @@ async function pictureCodes(
     .removeAlpha()
     .raw()
     .toBuffer();
-  const codes = (kind === "ink" ? inkCodes : chalkCodes)(rgb, cols, GRID_ROWS);
+  const codes = inkCodes(rgb, cols, GRID_ROWS);
   cache.set(key, codes);
   return codes;
 }
@@ -150,11 +140,10 @@ export function remarkDeckTextBg() {
       for (const child of section.children) {
         if (!isElement(child)) continue;
         if (hasClass(child, "slide-bg")) {
+          // `![bg contain]` is a picture to be seen whole, as it is.
+          if (attribute(child, "style").includes("background-size: contain")) continue;
           const path = artworkPath(child, deckPath);
-          const fit = attribute(child, "style").includes("background-size: contain")
-            ? "contain"
-            : "cover";
-          const picture = path && (await pictureCodes(path, GRID_COLS, fit));
+          const picture = path && (await pictureCodes(path, GRID_COLS));
           if (!picture) continue;
           codes = picture;
           drawn = fullBleed = true;
@@ -167,7 +156,7 @@ export function remarkDeckTextBg() {
           const path = artworkPath(pane, deckPath);
           const percent = Number(/width: ([\d.]+)%/.exec(attribute(pane, "style"))?.[1] ?? 50);
           const cols = Math.round((GRID_COLS * percent) / 100);
-          const picture = path && (await pictureCodes(path, cols, "cover"));
+          const picture = path && (await pictureCodes(path, cols));
           if (!picture) continue;
           codes = placeCodes(codes, picture, index === 0 ? 0 : GRID_COLS - cols, cols);
           drawn = true;

@@ -125,7 +125,6 @@ export function mountTextBg() {
           layer.className = "text-bg";
           layer.setAttribute("aria-hidden", "true");
           const grid = gridElement(slideCodes(slide), slideWords(slide));
-          grid.dataset.settled = "";
           layer.append(grid);
           slide.prepend(layer);
         }
@@ -170,7 +169,6 @@ export function mountTextBg() {
       for (const animation of typing) animation.cancel();
       typing = [];
       for (const caret of grid.querySelectorAll(".text-bg-caret")) caret.remove();
-      grid.dataset.settled = "";
       while (layer.firstElementChild && layer.firstElementChild !== grid) {
         layer.firstElementChild.remove();
       }

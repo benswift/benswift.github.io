@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  artKind,
   BLANK,
   blankCodes,
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
-  chalkCodes,
   clearBoxes,
   decodeRuns,
   encodeRuns,
@@ -14,6 +12,7 @@ import {
   GRID_ROWS,
   gridRowsHtml,
   inkCodes,
+  isStencil,
   placeCodes,
   SAMPLES_X,
   SAMPLES_Y,
@@ -39,50 +38,6 @@ function picture(paint: (x: number, y: number) => [number, number, number] | nul
 const WHITE: [number, number, number] = [255, 255, 255];
 const cell = (codes: string, col: number, row: number) => codes[row * COLS + col];
 
-describe("chalkCodes", () => {
-  it("leaves a black picture as paper", () => {
-    expect(
-      chalkCodes(
-        picture(() => null),
-        COLS,
-        ROWS,
-      ),
-    ).toBe(BLANK.repeat(COLS * ROWS));
-  });
-
-  it("inks what an outline encloses, and leaves what is outside it as paper", () => {
-    // A one-sample outline around cells 3..8 across and 2..5 down.
-    const [x0, x1, y0, y1] = [3 * SAMPLES_X, 9 * SAMPLES_X - 1, 2 * SAMPLES_Y, 6 * SAMPLES_Y - 1];
-    const outline = picture((x, y) => {
-      const onEdge = x === x0 || x === x1 || y === y0 || y === y1;
-      return onEdge && x >= x0 && x <= x1 && y >= y0 && y <= y1 ? WHITE : null;
-    });
-    const codes = chalkCodes(outline, COLS, ROWS);
-    expect(cell(codes, 5, 3)).toBe("e");
-    expect(cell(codes, 0, 0)).toBe(BLANK);
-    expect(cell(codes, 10, 7)).toBe(BLANK);
-  });
-
-  it("leaves a broad light area inside a shape as paper", () => {
-    // A solid light block, like a page: light all through, so no ink.
-    const block = picture((x, y) =>
-      x >= 2 * SAMPLES_X && x < 10 * SAMPLES_X && y >= 1 * SAMPLES_Y && y < 7 * SAMPLES_Y
-        ? WHITE
-        : null,
-    );
-    expect(cell(chalkCodes(block, COLS, ROWS), 6, 4)).toBe(BLANK);
-  });
-
-  it("gives a splash the spot colour", () => {
-    const splash = picture((x, y) =>
-      x >= 4 * SAMPLES_X && x < 8 * SAMPLES_X && y >= 2 * SAMPLES_Y && y < 6 * SAMPLES_Y
-        ? [230, 160, 30]
-        : null,
-    );
-    expect(cell(chalkCodes(splash, COLS, ROWS), 5, 3)).toBe("y");
-  });
-});
-
 describe("inkCodes", () => {
   it("inks dark shapes on white, with the level following how much of a cell is dark", () => {
     // Solid from column 4 across, and half of column 3.
@@ -94,23 +49,23 @@ describe("inkCodes", () => {
   });
 });
 
-describe("artKind", () => {
-  it("tells flat dark shapes on white from a light drawing on black", () => {
-    expect(artKind(picture((x) => (x < 12 ? [0, 0, 0] : WHITE)))).toBe("ink");
-    expect(artKind(picture((x) => (x < 4 ? WHITE : null)))).toBe("chalk");
+describe("isStencil", () => {
+  it("takes flat dark shapes on white", () => {
+    expect(isStencil(picture((x) => (x < 12 ? [0, 0, 0] : WHITE)))).toBe(true);
   });
 
-  it("turns down a photograph", () => {
-    expect(artKind(picture((x, y) => [80 + ((x * 7) % 120), 90 + ((y * 5) % 100), 110]))).toBe(
-      null,
+  it("turns down a light drawing on black, and a photograph", () => {
+    expect(isStencil(picture((x) => (x < 4 ? WHITE : null)))).toBe(false);
+    expect(isStencil(picture((x, y) => [80 + ((x * 7) % 120), 90 + ((y * 5) % 100), 110]))).toBe(
+      false,
     );
   });
 });
 
 describe("encodeRuns", () => {
   it("round-trips a tone map", () => {
-    const codes = "aaaacdeexyaaaaaaaaaaaa";
-    expect(encodeRuns(codes)).toBe("a4cde2xya12");
+    const codes = "aaaacdeecdaaaaaaaaaaaa";
+    expect(encodeRuns(codes)).toBe("a4cde2cda12");
     expect(decodeRuns(encodeRuns(codes))).toBe(codes);
   });
 });

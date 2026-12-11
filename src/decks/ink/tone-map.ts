@@ -7,65 +7,45 @@
 export const CANVAS_WIDTH = 1280;
 export const CANVAS_HEIGHT = 720;
 
-// A cell is 0.6em wide (Recursive's advance), so 160 of them span the canvas
-// at 8px each and the 54 rows come out a whole number of pixels apart.
+// A cell is 0.6em wide (Recursive's advance), so 240 of them span the canvas
+// and the 81 rows give cells close to the face's own proportions.
 export const GRID_COLS = 240;
 export const GRID_ROWS = 81;
 
-// The artwork is read at this many samples per cell, so a line thinner than a
-// cell still counts for the share of the cell it crosses.
+// The artwork is read at this many samples per cell, so a shape's edge counts
+// for the share of the cell it covers.
 export const SAMPLES_X = 4;
 export const SAMPLES_Y = 6;
 
 // Cell codes. Letters, so a run-length count can follow one as digits.
 export const BLANK = "a";
 const INK = ["c", "d", "e"] as const;
-const SPOT = ["x", "y"] as const;
 
-// A sample counts as drawn from this luminance up.
-const DRAWN_FROM = 0.3;
 // The share of a cell inked at which each ink level starts; below the first,
 // the cell stays paper.
 const INK_FROM = [0.1, 0.4, 0.72] as const;
-const SPOT_STRONG_FROM = 0.4;
-// Inside a shape, a sample is left as paper where more than PAPER_SHARE of
-// the samples within PAPER_RADIUS of it are drawn: a page, a lit screen or
-// dense hatching, but not a line on its own.
-const PAPER_RADIUS = 4;
-const PAPER_SHARE = 0.6;
 
-// Dark-on-light artwork is paper from this luminance up and solid ink from
-// INK_SOLID down.
+// The artwork is paper from this luminance up and solid ink from INK_SOLID
+// down.
 const INK_PAPER = 0.8;
 const INK_SOLID = 0.25;
 
 const luminance = (r: number, g: number, b: number) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 
-// The warm splash the deck illustrations carry: red over green over blue,
-// with blue well short of red.
-const isSpot = (r: number, g: number, b: number) =>
-  r > 70 && g < r * 0.92 && b < g && (r - b) / r > 0.4;
-
-export type ArtKind = "ink" | "chalk";
-
 /**
- * The kind of artwork these pixels are: "ink" for flat dark shapes on a white
- * ground, "chalk" for a light drawing on a dark one, or null for anything
- * else (a photograph, a screenshot), which stays an image.
+ * Whether these pixels are artwork for the grid: flat dark shapes on a white
+ * ground. Anything else (a photograph, a screenshot) stays an image.
  */
-export function artKind(rgb: ArrayLike<number>): ArtKind | null {
-  let dark = 0;
+export function isStencil(rgb: ArrayLike<number>): boolean {
   let light = 0;
   let black = 0;
   const total = rgb.length / 3;
   for (let i = 0; i < rgb.length; i += 3) {
     const l = luminance(rgb[i], rgb[i + 1], rgb[i + 2]);
-    if (l < 0.15) dark++;
     if (l < 0.3) black++;
     if (l > 0.85) light++;
   }
-  if (light / total > 0.25 && (light + black) / total > 0.8) return "ink";
-  return dark / total > 0.5 ? "chalk" : null;
+  return light / total > 0.25 && (light + black) / total > 0.8;
 }
 
 const cellLevel = (inked: number) => {
@@ -93,127 +73,6 @@ export function inkCodes(rgb: ArrayLike<number>, cols: number, rows: number): st
         }
       }
       codes += cellLevel(inked / samples);
-    }
-  }
-  return codes;
-}
-
-/** Every sample within one sample of a set one. */
-function thicken(mask: Uint8Array, width: number): Uint8Array {
-  const height = mask.length / width;
-  const out = new Uint8Array(mask.length);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (!mask[y * width + x]) continue;
-      for (let ny = Math.max(0, y - 1); ny <= Math.min(height - 1, y + 1); ny++) {
-        for (let nx = Math.max(0, x - 1); nx <= Math.min(width - 1, x + 1); nx++) {
-          out[ny * width + nx] = 1;
-        }
-      }
-    }
-  }
-  return out;
-}
-
-/** The samples with more than `share` of their neighbourhood set. */
-function dense(mask: Uint8Array, width: number, radius: number, share: number): Uint8Array {
-  const height = mask.length / width;
-  // Summed-area table, one row and column larger than the mask.
-  const sums = new Uint32Array((width + 1) * (height + 1));
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      sums[(y + 1) * (width + 1) + x + 1] =
-        mask[y * width + x] +
-        sums[y * (width + 1) + x + 1] +
-        sums[(y + 1) * (width + 1) + x] -
-        sums[y * (width + 1) + x];
-    }
-  }
-  const out = new Uint8Array(mask.length);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const x0 = Math.max(0, x - radius);
-      const x1 = Math.min(width, x + radius + 1);
-      const y0 = Math.max(0, y - radius);
-      const y1 = Math.min(height, y + radius + 1);
-      const set =
-        sums[y1 * (width + 1) + x1] -
-        sums[y0 * (width + 1) + x1] -
-        sums[y1 * (width + 1) + x0] +
-        sums[y0 * (width + 1) + x0];
-      if (set > share * (x1 - x0) * (y1 - y0)) out[y * width + x] = 1;
-    }
-  }
-  return out;
-}
-
-/** The samples the picture's edge can reach without crossing `wall`. */
-function reachable(wall: Uint8Array, width: number): Uint8Array {
-  const height = wall.length / width;
-  const seen = new Uint8Array(wall.length);
-  const stack: number[] = [];
-  const visit = (i: number) => {
-    if (!wall[i] && !seen[i]) {
-      seen[i] = 1;
-      stack.push(i);
-    }
-  };
-  for (let x = 0; x < width; x++) {
-    visit(x);
-    visit((height - 1) * width + x);
-  }
-  for (let y = 0; y < height; y++) {
-    visit(y * width);
-    visit(y * width + width - 1);
-  }
-  for (let i = stack.pop(); i !== undefined; i = stack.pop()) {
-    const x = i % width;
-    if (x > 0) visit(i - 1);
-    if (x < width - 1) visit(i + 1);
-    if (i >= width) visit(i - width);
-    if (i < wall.length - width) visit(i + width);
-  }
-  return seen;
-}
-
-/**
- * One code per cell for a light drawing on a dark ground, sampled at SAMPLES_X by
- * SAMPLES_Y pixels a cell. Typed text holds a solid shape far better than an
- * outline, so the drawing is cut like a stencil: whatever its lines enclose
- * is inked solid, its lines are inked wherever they run, and only its broad
- * light areas (a page, a screen) are left as paper inside a shape. A cell
- * that is mostly splash takes the spot colour.
- */
-export function chalkCodes(rgb: ArrayLike<number>, cols: number, rows: number): string {
-  const width = cols * SAMPLES_X;
-  const count = width * rows * SAMPLES_Y;
-  const drawn = new Uint8Array(count);
-  const splash = new Uint8Array(count);
-  for (let i = 0; i < count; i++) {
-    const [r, g, b] = [rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]];
-    if (luminance(r, g, b) >= DRAWN_FROM) drawn[i] = 1;
-    if (drawn[i] && isSpot(r, g, b)) splash[i] = 1;
-  }
-  const lines = thicken(drawn, width);
-  const outside = reachable(lines, width);
-  const paper = dense(drawn, width, PAPER_RADIUS, PAPER_SHARE);
-
-  let codes = "";
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < cols; col++) {
-      let inked = 0;
-      let spot = 0;
-      for (let y = 0; y < SAMPLES_Y; y++) {
-        for (let x = 0; x < SAMPLES_X; x++) {
-          const i = (row * SAMPLES_Y + y) * width + col * SAMPLES_X + x;
-          if (splash[i]) spot++;
-          else if (!outside[i] && !paper[i]) inked++;
-        }
-      }
-      const samples = SAMPLES_X * SAMPLES_Y;
-      if (spot > inked && spot / samples >= INK_FROM[0]) {
-        codes += SPOT[spot / samples < SPOT_STRONG_FROM ? 0 : 1];
-      } else codes += cellLevel(inked / samples);
     }
   }
   return codes;
