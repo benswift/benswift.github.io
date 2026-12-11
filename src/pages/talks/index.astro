@@ -1,8 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import fs from "node:fs";
-import { deckSlugFromPath } from "astromotion/src/deck-slug.ts";
-import { parse as parseYaml } from "yaml";
+import { DECKS_DIR, deckSlugFromPath, parseDeckFrontmatter } from "astromotion";
 import PageLayout from "../../layouts/PageLayout.astro";
 import { formatDate } from "../../utils/date";
 
@@ -19,12 +18,12 @@ const allTalks = await getCollection("talks");
 // talk stub required. A matching src/content/talks/<slug>.md (if present) still
 // supplies date/event.
 const deckMeta = fs
-  .globSync("src/decks/**/*.deck.mdx")
+  .globSync(`${DECKS_DIR}/**/*.deck.mdx`)
   .map((file) => {
     const slug = deckSlugFromPath(`/${file}`)!;
-    const src = fs.readFileSync(file, "utf8");
-    const fm = src.match(/^---\n([\s\S]*?)\n---/);
-    return { slug, fm: fm ? (parseYaml(fm[1]) ?? {}) : {} };
+    // `date` and `event` aren't in DeckFrontmatter's type but pass through at runtime.
+    const { data } = parseDeckFrontmatter(fs.readFileSync(file, "utf8"), slug);
+    return { slug, fm: data as Record<string, unknown> };
   })
   // astromotion drops `published: false` decks from the build and keeps
   // `unlisted: true` ones at their URL only, so neither belongs in this list.
