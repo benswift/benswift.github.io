@@ -1,22 +1,26 @@
-# benswift.me source repo
+# benswift.me
 
-This is the source code for my blog - <https://benswift.me>. For more info on
-how it's put together, see
-[this blog post](https://benswift.me/2019/01/02/the-annual-benswift-me-re-write-2019-edition.html).
+Source for [benswift.me](https://benswift.me): Ben Swift's blog, research,
+teaching and talks. Built with Astro, Svelte, MDX and plain CSS; slide decks use
+[astromotion](https://github.com/ANUcybernetics/astromotion) and the layout comes
+from `astro-theme-university` and `astro-theme-anu`. Search is Pagefind, and
+posts are also published to atproto. Deployed to GitHub Pages on push to `main`.
 
-## using hljs with xtlang
+```sh
+pnpm install
+pnpm dev     # dev server
+pnpm build   # production build plus search index
+pnpm test    # unit tests
+```
 
-highlight.js [now has xtlang support](https://benswift.me) (woo-hoo!), but it's
-provided as a language 'plugin' and isn't included in the standard ball of hljs
-languages. This is just a heads up if you want to include the xtlang
-highlighting on your own site---have a look in the `hljs-with-xtlang` branch to
-see how it works.
+See `AGENTS.md` for conventions, the checks run in CI and the publishing
+workflow.
 
 ## Licence
 
 This project is dual-licensed:
 
-- **Code** (scripts, configuration, templates, CSS, JS, TS, Vue components):
+- **Code** (scripts, configuration, templates, CSS, JS, TS, Svelte components):
   [MIT](LICENSE)
 - **Content** (blog posts, articles, images):
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
