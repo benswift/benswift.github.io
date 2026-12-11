@@ -145,7 +145,8 @@ PATH):
 A deck with `theme: ink` in its frontmatter (and optionally `ink:`, one of the
 inks in `src/decks/ink/ink.css`) gets the site's paper, ink and typefaces, and
 each `![bg]` illustration is typed as a grid of text behind the slides
-(`src/decks/ink/`). Decks without it keep the ANU theme in
+(`src/decks/ink/`). A photograph, and any `![bg contain]` picture (a diagram, a
+screenshot), is shown as the image it is. Decks without it keep the ANU theme in
 `src/decks/theme.css`: the LLMs Unplugged decks and `phd-offsite-2026` stay that
 way. An ink deck's logo slide is `{/* @include ../shared/anu-logo.mdx */}` or
 `socy-logo.mdx`, the ANU crest typed in the grid, never the animated `AnuLogo`
@@ -192,9 +193,16 @@ Prompting tips:
   into blobs
 - say which parts are solid and which are cut out ("the base is solid black,
   and the globe is a white window holding a dozen large solid black balls")
-- on a `hero` slide the title sits low on the left and the grid is cleared
-  under it, so place the subject "in the right half of the frame only; the
-  whole left half is left empty white"
+- on a `hero` slide the title keeps to the left half and the grid is cleared
+  under it, so place the subject "in the right two-fifths of the frame only,
+  with a clear margin from every edge; the rest of the frame is left empty
+  white"
+- under an ordinary content slide the text sits top-left: put the subject on
+  the right or lower right. Under a long quote, use a compact subject in the
+  free corner, never a wide band
+- ask for "solid black masses with white cut-outs": a subject drawn as an
+  outline (an open book, a laptop's screen) reads weakly, and a detail smaller
+  than a third of the subject vanishes
 - dice must be "ordinary six-sided dice with round dot pips only, never
   digits" --- the model otherwise draws numbered d20s, violating the no-text
   rule
