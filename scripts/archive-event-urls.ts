@@ -12,12 +12,21 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { z } from "astro/zod";
 import { parseFrontmatter } from "./lib/frontmatter.ts";
 
-const WRITE = process.argv.includes("--write");
-const FORCE = process.argv.includes("--force");
-const NO_SPN = process.argv.includes("--no-spn");
+const { values: args } = parseArgs({
+  options: {
+    write: { type: "boolean", default: false },
+    force: { type: "boolean", default: false },
+    "no-spn": { type: "boolean", default: false },
+  },
+});
+
+const WRITE = args.write;
+const FORCE = args.force;
+const NO_SPN = args["no-spn"];
 const LIVECODING_DIR = path.resolve(process.cwd(), "src/content/livecoding");
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

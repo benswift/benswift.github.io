@@ -20,6 +20,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { AtpAgent } from "@atproto/api";
 import { PUBLICATION_RKEY } from "./lib/atproto.ts";
 import {
@@ -30,16 +31,17 @@ import {
   type PutFn,
 } from "./lib/atproto-livecoding.ts";
 
-const argv = process.argv.slice(2);
-const has = (f: string) => argv.includes(f);
-const argOf = (f: string) => {
-  const i = argv.indexOf(f);
-  return i >= 0 ? argv[i + 1] : undefined;
-};
+const { values: args } = parseArgs({
+  options: {
+    write: { type: "boolean", default: false },
+    only: { type: "string" },
+    service: { type: "string", default: "https://bsky.social" },
+  },
+});
 
-const WRITE = has("--write");
-const ONLY = argOf("--only");
-const SERVICE = argOf("--service") ?? "https://bsky.social";
+const WRITE = args.write;
+const ONLY = args.only;
+const SERVICE = args.service;
 
 const LIVECODING_DIR = path.resolve(process.cwd(), "src/content/livecoding");
 const ATPROTO_STATE_PATH = path.resolve(process.cwd(), "atproto-state.json");

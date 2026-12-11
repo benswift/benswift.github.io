@@ -29,6 +29,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { parseFrontmatter } from "./lib/frontmatter.ts";
 import {
   type CollectionState,
@@ -38,29 +39,31 @@ import {
 import { acceptInclusionRequests, ZENODO_USER_AGENT } from "./lib/zenodo-community.ts";
 import { errorMessage } from "./lib/errors.ts";
 
-const argv = process.argv.slice(2);
-const has = (f: string) => argv.includes(f);
-const argOf = (f: string) => {
-  const i = argv.indexOf(f);
-  return i >= 0 ? argv[i + 1] : undefined;
-};
+const { values: args } = parseArgs({
+  options: {
+    write: { type: "boolean", default: false },
+    prod: { type: "boolean", default: false },
+    publish: { type: "boolean", default: false },
+    "create-community": { type: "boolean", default: false },
+    "no-files": { type: "boolean", default: false },
+    "community-slug": { type: "string", default: "ben-swift-livecoding" },
+    statement: { type: "string", default: "src/data/livecoding-research-statement.md" },
+  },
+});
 
-const WRITE = has("--write");
-const PROD = has("--prod");
-const PUBLISH = has("--publish");
-const CREATE_COMMUNITY = has("--create-community");
-const NO_FILES = has("--no-files");
-const COMMUNITY_SLUG = argOf("--community-slug") ?? "ben-swift-livecoding";
+const WRITE = args.write;
+const PROD = args.prod;
+const PUBLISH = args.publish;
+const CREATE_COMMUNITY = args["create-community"];
+const NO_FILES = args["no-files"];
+const COMMUNITY_SLUG = args["community-slug"];
 
 const TARGET = PROD ? "prod" : "sandbox";
 const BASE = PROD ? "https://zenodo.org" : "https://sandbox.zenodo.org";
 const TOKEN = PROD ? process.env.ZENODO_ACCESS_TOKEN : process.env.ZENODO_SANDBOX_TOKEN;
 
 const LIVECODING_DIR = path.resolve(process.cwd(), "src/content/livecoding");
-const STATEMENT_PATH = path.resolve(
-  process.cwd(),
-  argOf("--statement") ?? "src/data/livecoding-research-statement.md",
-);
+const STATEMENT_PATH = path.resolve(process.cwd(), args.statement);
 const SITE_DATA_PATH = path.resolve(process.cwd(), "src/data/livecoding-collection.ts");
 const BEN_ORCID = "0000-0003-2138-5969";
 const ANU = "Australian National University";

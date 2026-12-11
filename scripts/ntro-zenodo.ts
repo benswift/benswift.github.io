@@ -21,6 +21,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import type { z } from "astro/zod";
 import { ntroSchema } from "../src/utils/content-schemas.ts";
 import { parseFrontmatter } from "./lib/frontmatter.ts";
@@ -41,21 +42,24 @@ import { errorMessage } from "./lib/errors.ts";
 
 type Ntro = z.infer<typeof ntroSchema>;
 
-const argv = process.argv.slice(2);
-const has = (f: string) => argv.includes(f);
-const onlyAt = argv.indexOf("--only");
-const ONLY = onlyAt >= 0 ? argv[onlyAt + 1] : undefined;
-const PUBLISH = has("--publish");
-const UPDATE = has("--update") || PUBLISH;
-
-const known = new Set(["--update", "--publish", "--only", ONLY]);
-const unknown = argv.filter((a) => !known.has(a));
-if (unknown.length || (onlyAt >= 0 && !ONLY)) {
+let args;
+try {
+  args = parseArgs({
+    options: {
+      update: { type: "boolean", default: false },
+      publish: { type: "boolean", default: false },
+      only: { type: "string" },
+    },
+  }).values;
+} catch (error) {
   console.error(
-    `usage: ntro:zenodo [--update] [--publish] [--only <slug>] (got ${argv.join(" ")})`,
+    `usage: ntro:zenodo [--update] [--publish] [--only <slug>] (${errorMessage(error)})`,
   );
   process.exit(2);
 }
+const ONLY = args.only;
+const PUBLISH = args.publish;
+const UPDATE = args.update || PUBLISH;
 if (PUBLISH && !ONLY) {
   console.error("--publish publishes one draft: name it with --only <slug>");
   process.exit(2);

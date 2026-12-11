@@ -22,6 +22,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { gigRkey } from "./lib/atproto-livecoding.ts";
 import { parseFrontmatter } from "./lib/frontmatter.ts";
 import { loadCollectionState } from "./lib/zenodo-collection-state.ts";
@@ -34,19 +35,23 @@ import {
 import { acceptInclusionRequests, ZENODO_USER_AGENT } from "./lib/zenodo-community.ts";
 import { errorMessage } from "./lib/errors.ts";
 
-const argv = process.argv.slice(2);
-const has = (f: string) => argv.includes(f);
-const argOf = (f: string) => {
-  const i = argv.indexOf(f);
-  return i >= 0 ? argv[i + 1] : undefined;
-};
+const { values: args } = parseArgs({
+  options: {
+    write: { type: "boolean", default: false },
+    prod: { type: "boolean", default: false },
+    publish: { type: "boolean", default: false },
+    update: { type: "boolean", default: false },
+    "no-files": { type: "boolean", default: false },
+    only: { type: "string" },
+  },
+});
 
-const WRITE = has("--write");
-const PROD = has("--prod");
-const PUBLISH = has("--publish");
-const UPDATE = has("--update");
-const NO_FILES = has("--no-files");
-const ONLY = argOf("--only");
+const WRITE = args.write;
+const PROD = args.prod;
+const PUBLISH = args.publish;
+const UPDATE = args.update;
+const NO_FILES = args["no-files"];
+const ONLY = args.only;
 
 const TARGET = PROD ? "prod" : "sandbox";
 const BASE = PROD ? "https://zenodo.org" : "https://sandbox.zenodo.org";

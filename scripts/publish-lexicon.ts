@@ -18,12 +18,18 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { AtpAgent } from "@atproto/api";
 
-const WRITE = process.argv.includes("--write");
-const SERVICE = process.argv.includes("--service")
-  ? process.argv[process.argv.indexOf("--service") + 1]
-  : "https://bsky.social";
+const { values: args } = parseArgs({
+  options: {
+    write: { type: "boolean", default: false },
+    service: { type: "string", default: "https://bsky.social" },
+  },
+});
+
+const WRITE = args.write;
+const SERVICE = args.service;
 
 const LEXICON_DIR = path.resolve(process.cwd(), "lexicons");
 const SCHEMA_NSID = "com.atproto.lexicon.schema";

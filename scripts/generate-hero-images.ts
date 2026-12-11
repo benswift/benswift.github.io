@@ -3,10 +3,18 @@ import fs from "node:fs";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { parseArgs, promisify } from "node:util";
 import { discoverPosts, pathToSlugKey } from "./lib/posts.ts";
 
 const execFileP = promisify(execFile);
+
+const { values: flags } = parseArgs({
+  options: {
+    force: { type: "boolean", default: false },
+    all: { type: "boolean", default: false },
+    default: { type: "boolean", default: false },
+  },
+});
 
 const PREVIEW_PORT = 4399;
 const PREVIEW_BASE = `http://localhost:${PREVIEW_PORT}`;
@@ -45,9 +53,9 @@ async function main() {
   // posts get a hero without clobbering existing art on unrelated content edits.
   // Pass --force to regenerate every post (e.g. after changing the wall), or
   // --default to regenerate the site-wide fallback hero from the home page.
-  const force = process.argv.includes("--force") || process.argv.includes("--all");
+  const force = flags.force || flags.all;
   const workList: { path: string; out: string }[] = [];
-  if (process.argv.includes("--default")) {
+  if (flags.default) {
     workList.push({ path: "", out: DEFAULT_HERO });
   } else {
     const posts = discoverPosts(BLOG_DIR).map((p) => ({
