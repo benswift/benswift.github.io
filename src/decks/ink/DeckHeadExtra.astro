@@ -1,0 +1,34 @@
+---
+// Rendered at the end of every deck's <head> (astromotion's `head` option).
+// A deck with `theme: ink` in its frontmatter gets the ink theme and its
+// fonts; every other deck is left on src/decks/theme.css alone.
+import { Font } from "astro:assets";
+import { deckSlugFromPath } from "astromotion";
+import inkTheme from "./ink.css?url";
+
+const frontmatters = import.meta.glob<Record<string, unknown>>("/src/decks/**/*.deck.mdx", {
+  eager: true,
+  import: "frontmatter",
+});
+const slug = Astro.url.pathname.replace(/^\/decks\//, "").replace(/\/$/, "");
+const frontmatter =
+  Object.entries(frontmatters).find(([path]) => deckSlugFromPath(path) === slug)?.[1] ?? {};
+const isInk = frontmatter.theme === "ink";
+const ink = typeof frontmatter.ink === "string" ? frontmatter.ink : "indigo";
+---
+
+{isInk && (
+  <>
+    <meta name="deck-theme" content="ink" />
+    <meta name="deck-ink" content={ink} />
+    <Font cssVariable="--font-allo" preload />
+    <Font cssVariable="--font-recursive" preload />
+    <link rel="stylesheet" href={inkTheme} />
+  </>
+)}
+
+<script>
+  import { mountTextBg } from "./text-bg";
+
+  mountTextBg();
+</script>

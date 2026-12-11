@@ -19,6 +19,7 @@ import {
 } from "astro-theme-university/markdown";
 import { type HastNode, rehypeSidenotes } from "./src/utils/rehype-sidenotes";
 import plausible from "./src/plausible";
+import { remarkDeckTextBg } from "./src/decks/ink/remark-text-bg";
 import xtlangGrammar from "./src/grammars/xtlang.tmLanguage.json";
 import armasmGrammar from "./src/grammars/armasm.tmLanguage.json";
 
@@ -188,6 +189,7 @@ export default defineConfig({
       fontVariables: ["--font-public-sans"],
       favicon: "/favicon.svg",
       ogImage: "/og-default.webp",
+      head: "./src/decks/ink/DeckHeadExtra.astro",
     }),
   ],
   vite: {
@@ -204,7 +206,7 @@ export default defineConfig({
     syntaxHighlight: false,
     processor: unified({
       smartypants: false,
-      remarkPlugins: [...siteRemarkPlugins, ...deckRemarkPlugins],
+      remarkPlugins: [...siteRemarkPlugins, ...deckRemarkPlugins, remarkDeckTextBg],
       rehypePlugins: [
         [
           rehypeShiki,

@@ -1,0 +1,280 @@
+/* The ink deck theme: the website's paper and ink on a slide, with each
+   `![bg]` picture typed as text (text-bg.ts). DeckHeadExtra.astro links this
+   file into decks with `theme: ink` in their frontmatter only, after
+   src/decks/theme.css, whose layout rules it keeps and whose ANU colours and
+   type it replaces. Selectors carry `html` or `.reveal .slides` so they win
+   whichever order the two stylesheets load in. */
+
+html:root {
+  color-scheme: only light;
+
+  /* The site's inks (src/styles/global.css). A deck takes one with `ink:` in
+     its frontmatter. */
+  --ink-navy: oklch(42% 0.15 255deg);
+  --ink-forest: oklch(46% 0.12 152deg);
+  --ink-plum: oklch(42% 0.18 325deg);
+  --ink-rust: oklch(54% 0.15 50deg);
+  --ink-oxblood: oklch(43% 0.16 25deg);
+  --ink-indigo: oklch(40% 0.19 285deg);
+  --ink-teal: oklch(48% 0.09 200deg);
+  --accent: var(--ink-indigo);
+
+  /* A second ink, for the splash in each picture. */
+  --spot: var(--ink-rust);
+  --paper: oklch(from var(--accent) 98.7% 0.006 h);
+  --text: oklch(from var(--accent) 25% 0.075 h);
+  --text-2: oklch(from var(--accent) 45% 0.05 h);
+  --bg-soft: oklch(from var(--accent) 95.7% 0.012 h);
+  --divider: oklch(from var(--accent) 88.5% 0.02 h);
+  --accent-ink: oklch(from var(--accent) min(l, 0.48) c h);
+  --font-deck: var(--font-allo, "Allo"), system-ui, sans-serif;
+  --font-deck-mono: var(--font-recursive, "Recursive"), ui-monospace, consolas, monospace;
+
+  --at-primary: var(--accent);
+  --at-on-primary: var(--paper);
+  --at-on-primary-alt: var(--paper);
+  --at-accent: var(--accent);
+  --at-light-grey: var(--text-2);
+  --at-white: var(--text);
+  --at-divider: var(--divider);
+  --at-text-secondary: var(--text-2);
+  --at-border-radius: 0.3rem;
+  --at-deck-table-header-rule: var(--text);
+  --at-deck-hero-scrim: none;
+  --at-deck-hero-scrim-print: none;
+
+  --r-background-color: var(--paper);
+  --r-main-color: var(--text);
+  --r-main-font: var(--font-deck);
+  --r-heading-color: var(--text);
+  --r-heading-font: var(--font-deck);
+  --r-heading-font-weight: 650;
+  --r-link-color: var(--accent-ink);
+  --r-link-color-hover: var(--accent-ink);
+  --r-code-font: var(--font-deck-mono);
+  --r-heading1-size: 5.25rem;
+  --r-heading2-size: 3rem;
+}
+
+html:has(meta[name="deck-ink"][content="navy"]) {
+  --accent: var(--ink-navy);
+}
+
+html:has(meta[name="deck-ink"][content="forest"]) {
+  --accent: var(--ink-forest);
+}
+
+html:has(meta[name="deck-ink"][content="plum"]) {
+  --accent: var(--ink-plum);
+}
+
+html:has(meta[name="deck-ink"][content="teal"]) {
+  --accent: var(--ink-teal);
+}
+
+html:has(meta[name="deck-ink"][content="rust"]) {
+  --accent: var(--ink-rust);
+  --spot: var(--ink-teal);
+}
+
+html:has(meta[name="deck-ink"][content="oxblood"]) {
+  --accent: var(--ink-oxblood);
+  --spot: var(--ink-teal);
+}
+
+/* The typed background: one layer behind every slide, a cell 8px wide and a
+   54th of the canvas tall (tone-map.ts). */
+html .reveal .slides .text-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+html .reveal .slides .text-bg-grid {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  font-family: var(--font-deck-mono);
+  font-size: calc(1280px / var(--tb-cols) / 0.6);
+  line-height: calc(720px / var(--tb-rows));
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+html .reveal .slides .text-bg-row {
+  display: block;
+  block-size: calc(720px / var(--tb-rows));
+}
+
+html .reveal .slides .tb-c {
+  color: oklch(from var(--accent) 60% calc(c * 0.75) h);
+  font-weight: 600;
+}
+
+html .reveal .slides .tb-d {
+  color: oklch(from var(--accent) 43% c h);
+  font-weight: 700;
+}
+
+html .reveal .slides .tb-e {
+  color: oklch(from var(--accent) 27% calc(c * 0.85) h);
+  font-weight: 800;
+}
+
+/* The splash arrives once the picture is typed. */
+html .reveal .slides :is(.tb-x, .tb-y) {
+  color: oklch(from var(--spot) 62% c h);
+  font-weight: 700;
+  opacity: 0;
+}
+
+html .reveal .slides .tb-y {
+  color: oklch(from var(--spot) 50% calc(c * 1.1) h);
+  font-weight: 800;
+}
+
+html .reveal .slides .text-bg-grid[data-settled] :is(.tb-x, .tb-y) {
+  opacity: 1;
+  transition: opacity 0.35s ease-out;
+}
+
+/* The grid draws the artwork, so the image itself is never fetched. */
+html .reveal .slides [data-text-bg] {
+  background-image: none !important;
+}
+
+/* Type. */
+html .reveal .slides section {
+  h1 {
+    display: block;
+    padding: 0;
+    background: none;
+    color: var(--text);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-transform: none;
+    text-wrap: balance;
+  }
+
+  :is(h2, h3, h4) {
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  h1 + h2 {
+    color: var(--text-2);
+  }
+
+  :is(p, li) {
+    text-wrap: pretty;
+  }
+
+  strong {
+    font-weight: 700;
+  }
+
+  code {
+    border: 0;
+    background: var(--bg-soft);
+    color: var(--text);
+  }
+
+  pre {
+    background: var(--bg-soft);
+  }
+
+  pre code {
+    background: none;
+  }
+
+  .image-credit,
+  .image-credit a {
+    color: var(--text-2);
+  }
+}
+
+html .reveal .astro-code {
+  background-color: var(--bg-soft);
+}
+
+html .reveal .astro-code,
+html .reveal .astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+
+/* A title slide: the heading sits low on the left, on paper the picture is
+   cleared from. */
+html .reveal .slides section.hero {
+  h1 {
+    color: var(--text);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  h1::after {
+    background: var(--spot);
+  }
+
+  &.present h1,
+  &.present h1::after {
+    animation: none;
+  }
+
+  p,
+  h1 + p {
+    color: var(--text-2);
+    opacity: 1;
+  }
+}
+
+/* A line or two of very large type, like the wall at the top of each page of
+   the site. */
+html .reveal .slides section.impact {
+  place-content: center start;
+  background: none;
+  color: var(--text);
+  text-align: start;
+
+  :is(p, li) {
+    max-inline-size: 16em;
+    font-size: 4.6rem;
+    font-weight: 650;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  :is(strong, em) {
+    color: var(--accent);
+    font-weight: 800;
+  }
+
+  a {
+    color: var(--accent-ink);
+  }
+}
+
+html .reveal .slides section.quote {
+  text-shadow: none;
+
+  blockquote {
+    color: var(--text);
+  }
+}
+
+/* The ANU and School lockups are drawn for a dark slide. */
+html .reveal .slides section:is(.anu-logo, .socy-logo) {
+  background: #0d0d0d;
+}
+
+@media print {
+  html.reveal-print .reveal .slides section .text-bg {
+    display: block;
+  }
+}
