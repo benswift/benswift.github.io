@@ -709,9 +709,9 @@ a.post-item-title {
   color: var(--text-3);
 }
 
-/* Tables. Markdown tables arrive wrapped in .table-scroll (a rehype plugin in
-   astro.config.ts), so a wide one scrolls inside its own box on a phone. */
-.table-scroll {
+/* Tables. Markdown tables arrive wrapped in .at-table-wrap (rehypeTableWrap from
+   astro-theme-university, configured in astro.config.ts), so a wide one scrolls inside its own box on a phone. */
+.at-table-wrap {
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: thin;

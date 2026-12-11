@@ -12,7 +12,11 @@ import brokenLinksChecker from "astro-broken-links-checker";
 import { astromotion, deckRemarkPlugins } from "astromotion";
 import remarkSmartypants from "remark-smartypants";
 import remarkDirective from "remark-directive";
-import { headingAnchorPlugins, remarkCallout } from "astro-theme-university/markdown";
+import {
+  headingAnchorPlugins,
+  rehypeTableWrap,
+  remarkCallout,
+} from "astro-theme-university/markdown";
 import { rehypeSidenotes } from "./src/utils/rehype-sidenotes";
 import plausible from "./src/plausible";
 import xtlangGrammar from "./src/grammars/xtlang.tmLanguage.json";
@@ -29,42 +33,15 @@ interface HastNode {
 }
 
 // Shiki transformer: make scrollable code blocks keyboard-reachable. Chrome
-// auto-focuses scrollable containers now, but Firefox and Safari don't, so
-// the explicit tabindex/role is still load-bearing for keyboard users.
+// and Firefox focus scroll containers without focusable children on their own;
+// Safari doesn't, so the explicit tabindex stays.
 const a11yCodeBlock = {
   name: "a11y-code-block",
   pre(node: HastNode) {
     node.properties ||= {};
     node.properties.tabindex = "0";
-    node.properties.role = "region";
-    node.properties["aria-label"] = "Code sample";
   },
 };
-
-// Rehype plugin: wrap each table in a keyboard-reachable scroll box, so a wide
-// one scrolls inside the column instead of widening the page on a phone.
-function rehypeTableScroll() {
-  const wrap = (node: HastNode) => {
-    node.children = node.children?.map((child) => {
-      if (child.type === "element" && child.tagName === "table") {
-        return {
-          type: "element",
-          tagName: "div",
-          properties: {
-            className: ["table-scroll"],
-            tabindex: "0",
-            role: "region",
-            ariaLabel: "Table",
-          },
-          children: [child],
-        };
-      }
-      wrap(child);
-      return child;
-    });
-  };
-  return wrap;
-}
 
 // Site remark plugins shared between .md (markdown.remarkPlugins) and .mdx
 // (via the mdx() integration). Astro's MDX integration replaces rather than
@@ -251,7 +228,7 @@ export default defineConfig({
           },
         ],
         ...headingAnchorPlugins,
-        rehypeTableScroll,
+        rehypeTableWrap,
         rehypeSidenotes,
       ],
     }),
