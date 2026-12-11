@@ -18,6 +18,7 @@ import {
   SAMPLES_X,
   SAMPLES_Y,
   TYPE,
+  TYPING_STYLES,
   typingPlan,
 } from "./tone-map";
 
@@ -167,24 +168,41 @@ describe("typingPlan", () => {
   };
   const inked = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 
-  it("types only the rows with ink, across only the cells that have it", () => {
-    const { erase, type } = typingPlan(blankCodes(), picture10, random);
+  it.each(TYPING_STYLES)("%s types only the rows with ink, on time", (style) => {
+    const { erase, type } = typingPlan(blankCodes(), picture10, style, random);
     expect(erase).toEqual([]);
     expect(rowsOf(type)).toEqual(inked);
     for (const row of type) {
       expect(row).toMatchObject({ from: 100, to: 140 });
+      expect(row.delay).toBeGreaterThanOrEqual(0);
       expect(row.delay + row.duration).toBeLessThanOrEqual(TYPE.total + 1);
     }
   });
 
+  it("types a bloom from the middle row outwards, each row from its middle", () => {
+    const { type } = typingPlan(blankCodes(), picture10, "bloom", random);
+    const delay = (row: number) => type.find((typing) => typing.row === row)?.delay ?? 0;
+    expect(delay(14)).toBeLessThan(delay(10));
+    expect(delay(15)).toBeLessThan(delay(19));
+    expect(type.every((row) => row.origin === "centre")).toBe(true);
+  });
+
+  it("alternates direction row by row on a shuttle", () => {
+    const { type } = typingPlan(blankCodes(), picture10, "shuttle", random);
+    expect(new Set(type.map((row) => row.origin))).toEqual(new Set(["left", "right"]));
+  });
+
   it("deletes the old picture's rows, and sooner than the new ones are typed", () => {
-    const { erase, type } = typingPlan(picture10, blankCodes(), random);
+    const { erase, type } = typingPlan(picture10, blankCodes(), "typists", random);
     expect(type).toEqual([]);
     expect(rowsOf(erase)).toEqual(inked);
     for (const row of erase) expect(row.delay + row.duration).toBeLessThanOrEqual(ERASE.total + 1);
   });
 
   it("has nothing to do between two empty slides", () => {
-    expect(typingPlan(blankCodes(), blankCodes(), random)).toEqual({ erase: [], type: [] });
+    expect(typingPlan(blankCodes(), blankCodes(), "scatter", random)).toEqual({
+      erase: [],
+      type: [],
+    });
   });
 });

@@ -1,6 +1,6 @@
 // Types a deck's backgrounds. One grid of text sits behind every slide, and
 // each slide change deletes the old picture and types the next slide's, row
-// by row (typingPlan in tone-map.ts has the schedule). Reveal's print view has every
+// by row, in one of several ways (TYPING_STYLES in tone-map.ts). Reveal's print view has every
 // slide on its own page, so there each slide gets a grid of its own, already
 // typed.
 
@@ -15,7 +15,9 @@ import {
   GRID_ROWS,
   gridRowsHtml,
   type RowTyping,
+  TYPING_STYLES,
   typingPlan,
+  type TypingStyle,
 } from "./tone-map";
 
 const CELL_WIDTH = CANVAS_WIDTH / GRID_COLS;
@@ -61,6 +63,10 @@ function gridElement(codes: string, words: string): HTMLElement {
   return grid;
 }
 
+// A clip showing a row's cells from column `left` up to `right`.
+const inset = (left: number, right: number) =>
+  `inset(0 ${100 - (right / GRID_COLS) * 100}% 0 ${(left / GRID_COLS) * 100}%)`;
+
 const caretAt = (col: number) => ({
   transform: `translateX(${col * CELL_WIDTH}px)`,
   opacity: 1,
@@ -71,35 +77,35 @@ const nothing = () => {};
 const slideWords = (slide: Element) => slide.getAttribute("data-tb-words") ?? "·";
 
 /**
- * Type one row of `grid` behind a caret, a few characters at a time: left to
- * right to uncover it, or right to left to delete it.
+ * Type one row of `grid` behind a caret, a few characters at a time, out from
+ * where the plan says it starts; or delete it, by running that backwards.
  */
 function typeRow(grid: Element, typing: RowTyping, erase: boolean): Animation[] {
   const row = grid.children[typing.row];
   if (!(row instanceof HTMLElement)) return [];
-  const left = (typing.from / GRID_COLS) * 100;
-  const right = 100 - (typing.to / GRID_COLS) * 100;
+  const { from, to } = typing;
+  const start =
+    typing.origin === "left" ? from : typing.origin === "right" ? to : Math.round((from + to) / 2);
+  const clips = [{ clipPath: inset(start, start) }, { clipPath: inset(from, to) }];
   const timing: KeyframeAnimationOptions = {
     delay: typing.delay,
     duration: typing.duration,
-    easing: `steps(${Math.max(4, Math.round((typing.to - typing.from) / 3))})`,
+    easing: `steps(${Math.max(4, Math.round((to - from) / 3))})`,
   };
-  const none = `inset(0 ${100 - left}% 0 ${left}%)`;
-  const all = `inset(0 ${right}% 0 ${left}%)`;
 
-  const caret = document.createElement("span");
-  caret.className = "text-bg-caret";
-  caret.style.top = `${typing.row * ROW_HEIGHT}px`;
-  grid.append(caret);
-  const ends = [caretAt(typing.from), caretAt(typing.to)];
+  // One caret for each end the typing runs towards.
+  const carets = [from, to]
+    .filter((end) => end !== start)
+    .map((end) => {
+      const caret = document.createElement("span");
+      caret.className = "text-bg-caret";
+      caret.style.top = `${typing.row * ROW_HEIGHT}px`;
+      grid.append(caret);
+      const path = [caretAt(start), caretAt(end)];
+      return caret.animate(erase ? path.toReversed() : path, timing);
+    });
 
-  return [
-    row.animate([{ clipPath: erase ? all : none }, { clipPath: erase ? none : all }], {
-      ...timing,
-      fill: "both",
-    }),
-    caret.animate(erase ? ends.toReversed() : ends, timing),
-  ];
+  return [row.animate(erase ? clips.toReversed() : clips, { ...timing, fill: "both" }), ...carets];
 }
 
 export function mountTextBg() {
@@ -138,6 +144,9 @@ export function mountTextBg() {
   const still =
     params.has("astromotion-export") || matchMedia("(prefers-reduced-motion: reduce)").matches;
   let shown = blankCodes();
+  let style: TypingStyle | undefined;
+  // `?typing=bloom` keeps to one way of typing, for looking at it.
+  const forced = TYPING_STYLES.find((name) => name === params.get("typing"));
   let typing: Animation[] = [];
   let settle = nothing;
 
@@ -145,7 +154,10 @@ export function mountTextBg() {
     // A picture still being typed is finished at once, and retyped from there.
     settle();
     const codes = slideCodes(slide);
-    const plan = typingPlan(shown, codes, Math.random);
+    // A different way of typing from the last slide's.
+    const others = TYPING_STYLES.filter((other) => other !== style);
+    style = forced ?? others[Math.floor(Math.random() * others.length)];
+    const plan = typingPlan(shown, codes, style, Math.random);
     shown = codes;
     // A run of slides with no picture has nothing to retype.
     if (plan.erase.length === 0 && plan.type.length === 0) return;
