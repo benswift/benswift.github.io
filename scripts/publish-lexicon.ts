@@ -1,4 +1,4 @@
-#!/usr/bin/env pnpm exec tsx
+#!/usr/bin/env node
 // Publish our own atproto lexicon schemas (TASK-23.10 follow-up).
 //
 // Each JSON file under lexicons/ is put into the repo as a
@@ -10,8 +10,8 @@
 //   me.benswift.researchOutput  ->  DNS: _lexicon.benswift.me  TXT  "did=<did>"
 //
 // Run via `mise exec --` so the atproto creds are in the env:
-//   mise exec -- pnpm exec tsx scripts/publish-lexicon.ts            # dry run
-//   mise exec -- pnpm exec tsx scripts/publish-lexicon.ts --write
+//   mise exec -- node scripts/publish-lexicon.ts            # dry run
+//   mise exec -- node scripts/publish-lexicon.ts --write
 //
 // Idempotent: putRecord overwrites in place, so re-running with an edited
 // lexicon just updates the schema record.

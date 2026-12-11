@@ -1,13 +1,13 @@
-#!/usr/bin/env pnpm exec tsx
+#!/usr/bin/env node
 // Publish per-gig atproto records for the live-coding body of work (TASK-23.10):
 // a site.standard.document (the page) + a companion me.benswift.researchOutput
 // record holding the DataCite DOI and a strongRef to the document. The document
 // AT-URI is exposed for use as a DataCite relatedIdentifier (Zenodo accepts at://).
 //
 // Run via `mise exec --` so the atproto creds are in the env:
-//   mise exec -- pnpm exec tsx scripts/atproto-livecoding.ts                 # dry run
-//   mise exec -- pnpm exec tsx scripts/atproto-livecoding.ts --write
-//   mise exec -- pnpm exec tsx scripts/atproto-livecoding.ts --write --only iclc-24
+//   mise exec -- node scripts/atproto-livecoding.ts                 # dry run
+//   mise exec -- node scripts/atproto-livecoding.ts --write
+//   mise exec -- node scripts/atproto-livecoding.ts --write --only iclc-24
 //
 // Flags:
 //   --write       actually log in + put records (default: dry run, prints shapes)
@@ -21,14 +21,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { AtpAgent } from "@atproto/api";
-import { PUBLICATION_RKEY } from "./lib/atproto";
+import { PUBLICATION_RKEY } from "./lib/atproto.ts";
 import {
   atUri,
   discoverGigs,
   type GigData,
   publishGig,
   type PutFn,
-} from "./lib/atproto-livecoding";
+} from "./lib/atproto-livecoding.ts";
 
 const argv = process.argv.slice(2);
 const has = (f: string) => argv.includes(f);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareNtro, type LocalNtro, type RemoteNtro } from "./ntro-check";
+import { compareNtro, type LocalNtro, type RemoteNtro } from "./ntro-check.ts";
 
 const local: LocalNtro = {
   key: "k",

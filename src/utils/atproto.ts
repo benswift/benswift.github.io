@@ -1,6 +1,6 @@
 import path from "node:path";
-import { pathToRkey } from "../../scripts/lib/posts";
-import { type AtprotoState, readState } from "../../scripts/lib/state";
+import { pathToRkey } from "../../scripts/lib/posts.ts";
+import { type AtprotoState, readState } from "../../scripts/lib/state.ts";
 
 let cachedState: AtprotoState | null | undefined;
 

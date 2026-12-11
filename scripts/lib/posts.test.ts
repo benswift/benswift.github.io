@@ -2,7 +2,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { computeHash, discoverPosts, extractPostPath, pathToSlugKey, toPlainText } from "./posts";
+import {
+  computeHash,
+  discoverPosts,
+  extractPostPath,
+  pathToSlugKey,
+  toPlainText,
+} from "./posts.ts";
 
 describe("pathToSlugKey", () => {
   it("converts a blog post path to a valid rkey", () => {

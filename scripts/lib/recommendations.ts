@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { z } from "astro/zod";
-import type { RecommendEntry } from "./atproto";
+import type { RecommendEntry } from "./atproto.ts";
 
 /**
  * Curated list of site.standard.document AT-URIs this publication endorses.

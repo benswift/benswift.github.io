@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { deterministicTid, pathToRkey, pathToSlugKey } from "./posts";
-import { buildDocumentRecord, buildPublicationRecord, PUBLICATION_RKEY } from "./atproto";
+import { deterministicTid, pathToRkey, pathToSlugKey } from "./posts.ts";
+import { buildDocumentRecord, buildPublicationRecord, PUBLICATION_RKEY } from "./atproto.ts";
 
 // atproto TID syntax: 13 base32-sortable chars, the first limited so the top bit is 0.
 const TID = /^[234567abcdefghij][234567abcdefghijklmnopqrstuvwxyz]{12}$/;

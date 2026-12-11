@@ -1,4 +1,4 @@
-#!/usr/bin/env pnpm exec tsx
+#!/usr/bin/env node
 // Compare each src/content/ntro/*.md against the matching `ntro:` block in a
 // cybernetics-website checkout (_projects/*.md), matched by `ntro.key`, and
 // print any differences in title, DOI, authors, year, category, designation,
@@ -14,9 +14,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ntroSchema } from "../src/utils/content-schemas";
-import { parseFrontmatter } from "./lib/frontmatter";
-import { compareNtro, type RemoteNtro } from "./lib/ntro-check";
+import { ntroSchema } from "../src/utils/content-schemas.ts";
+import { parseFrontmatter } from "./lib/frontmatter.ts";
+import { compareNtro, type RemoteNtro } from "./lib/ntro-check.ts";
 
 const expand = (p: string) => (p.startsWith("~") ? path.join(os.homedir(), p.slice(1)) : p);
 const siteDir = expand(

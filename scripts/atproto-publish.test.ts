@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { publish, type PublishConfig } from "./atproto-publish";
+import { publish, type PublishConfig } from "./atproto-publish.ts";
 import {
   type AtprotoClient,
   type DocumentRecord,
@@ -10,8 +10,8 @@ import {
   type PublicationRecord,
   type RecommendEntry,
   type SkeetInput,
-} from "./lib/atproto";
-import { pathToRkey } from "./lib/posts";
+} from "./lib/atproto.ts";
+import { pathToRkey } from "./lib/posts.ts";
 
 const TEST_POST_RKEY = pathToRkey("/blog/2026/02/18/test-post");
 const ANOTHER_POST_RKEY = pathToRkey("/blog/2026/02/18/another-post");

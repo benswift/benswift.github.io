@@ -1,4 +1,4 @@
-#!/usr/bin/env pnpm exec tsx
+#!/usr/bin/env node
 // Mint the collection-level (umbrella) DOI for Ben's live-coding body of work
 // and file it — plus every per-gig record — under a Zenodo Community
 // (TASK-23.09). The umbrella links to each gig via `hasPart`; each gig links
@@ -6,10 +6,10 @@
 // which reads the reserved umbrella DOI from this script's state file).
 //
 // Run via `mise exec --` so the tokens are in the env:
-//   mise exec -- pnpm exec tsx scripts/zenodo-collection.ts                         # dry run, sandbox
-//   mise exec -- pnpm exec tsx scripts/zenodo-collection.ts --write --create-community
-//   mise exec -- pnpm exec tsx scripts/zenodo-collection.ts --write --publish
-//   mise exec -- pnpm exec tsx scripts/zenodo-collection.ts --write --prod --publish # production
+//   mise exec -- node scripts/zenodo-collection.ts                         # dry run, sandbox
+//   mise exec -- node scripts/zenodo-collection.ts --write --create-community
+//   mise exec -- node scripts/zenodo-collection.ts --write --publish
+//   mise exec -- node scripts/zenodo-collection.ts --write --prod --publish # production
 //
 // Flags:
 //   --write              actually call the API + write state (default: dry run)
@@ -29,14 +29,14 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { parseFrontmatter } from "./lib/frontmatter";
+import { parseFrontmatter } from "./lib/frontmatter.ts";
 import {
   type CollectionState,
   loadCollectionState,
   saveCollectionState,
-} from "./lib/zenodo-collection-state";
-import { acceptInclusionRequests, ZENODO_USER_AGENT } from "./lib/zenodo-community";
-import { errorMessage } from "./lib/errors";
+} from "./lib/zenodo-collection-state.ts";
+import { acceptInclusionRequests, ZENODO_USER_AGENT } from "./lib/zenodo-community.ts";
+import { errorMessage } from "./lib/errors.ts";
 
 const argv = process.argv.slice(2);
 const has = (f: string) => argv.includes(f);

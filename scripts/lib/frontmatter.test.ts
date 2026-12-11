@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { parseFrontmatter } from "./frontmatter";
+import { parseFrontmatter } from "./frontmatter.ts";
 
 describe("parseFrontmatter", () => {
   it("parses front matter and returns the body", () => {

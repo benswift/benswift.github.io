@@ -1,11 +1,11 @@
-#!/usr/bin/env pnpm exec tsx
+#!/usr/bin/env node
 // Mint a DataCite DOI per live-coding gig via the Zenodo REST (legacy Deposit)
 // API, and write the reserved DOI back into the gig's frontmatter (TASK-23.08).
 //
 // Run via `mise exec --` so the tokens are in the env:
-//   mise exec -- pnpm exec tsx scripts/zenodo-deposit.ts                       # dry run, sandbox
-//   mise exec -- pnpm exec tsx scripts/zenodo-deposit.ts --write --only iclc-24 --publish
-//   mise exec -- pnpm exec tsx scripts/zenodo-deposit.ts --write --prod        # production (rights pass first!)
+//   mise exec -- node scripts/zenodo-deposit.ts                       # dry run, sandbox
+//   mise exec -- node scripts/zenodo-deposit.ts --write --only iclc-24 --publish
+//   mise exec -- node scripts/zenodo-deposit.ts --write --prod        # production (rights pass first!)
 //
 // Flags:
 //   --write     actually call the API + edit frontmatter (default: dry run)
@@ -22,12 +22,17 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { gigRkey } from "./lib/atproto-livecoding";
-import { parseFrontmatter } from "./lib/frontmatter";
-import { loadCollectionState } from "./lib/zenodo-collection-state";
-import { depositionIdFromDoi, familyFirst, setFrontmatterField, zenodoClient } from "./lib/zenodo";
-import { acceptInclusionRequests, ZENODO_USER_AGENT } from "./lib/zenodo-community";
-import { errorMessage } from "./lib/errors";
+import { gigRkey } from "./lib/atproto-livecoding.ts";
+import { parseFrontmatter } from "./lib/frontmatter.ts";
+import { loadCollectionState } from "./lib/zenodo-collection-state.ts";
+import {
+  depositionIdFromDoi,
+  familyFirst,
+  setFrontmatterField,
+  zenodoClient,
+} from "./lib/zenodo.ts";
+import { acceptInclusionRequests, ZENODO_USER_AGENT } from "./lib/zenodo-community.ts";
+import { errorMessage } from "./lib/errors.ts";
 
 const argv = process.argv.slice(2);
 const has = (f: string) => argv.includes(f);

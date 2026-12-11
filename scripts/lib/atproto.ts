@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { AtpAgent, RichText } from "@atproto/api";
 import sharp from "sharp";
-import { deterministicTid } from "./posts";
+import { deterministicTid } from "./posts.ts";
 
 /** A record's AT-URI paired with the CID of its exact contents. */
 export interface StrongRef {

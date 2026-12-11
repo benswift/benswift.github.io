@@ -17,8 +17,8 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { parseFrontmatter } from "./frontmatter";
-import { computeHash, deterministicTid, toPlainText } from "./posts";
+import { parseFrontmatter } from "./frontmatter.ts";
+import { computeHash, deterministicTid, toPlainText } from "./posts.ts";
 
 export const DOCUMENT_NSID = "site.standard.document";
 export const RESEARCH_OUTPUT_NSID = "me.benswift.researchOutput";

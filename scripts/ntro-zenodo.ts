@@ -1,4 +1,4 @@
-#!/usr/bin/env pnpm exec tsx
+#!/usr/bin/env node
 // Compare each src/content/ntro/*.md with its Zenodo record (the latest
 // version its concept DOI resolves to) and, with --update, push this repo's
 // values to Zenodo in place: title, creators in order (and ORCIDs the record
@@ -22,17 +22,22 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { z } from "astro/zod";
-import { ntroSchema } from "../src/utils/content-schemas";
-import { parseFrontmatter } from "./lib/frontmatter";
+import { ntroSchema } from "../src/utils/content-schemas.ts";
+import { parseFrontmatter } from "./lib/frontmatter.ts";
 import {
   applyNtro,
   diffNtroZenodo,
   fromDeposition,
   fromRecord,
   type ZenodoMeta,
-} from "./lib/ntro-zenodo";
-import { depositionIdFromDoi, setFrontmatterField, zenodoClient, ZenodoError } from "./lib/zenodo";
-import { errorMessage } from "./lib/errors";
+} from "./lib/ntro-zenodo.ts";
+import {
+  depositionIdFromDoi,
+  setFrontmatterField,
+  zenodoClient,
+  ZenodoError,
+} from "./lib/zenodo.ts";
+import { errorMessage } from "./lib/errors.ts";
 
 type Ntro = z.infer<typeof ntroSchema>;
 

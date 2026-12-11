@@ -1,11 +1,11 @@
-#!/usr/bin/env pnpm exec tsx
+#!/usr/bin/env node
 // Backfill Wayback Machine snapshots of each gig's event_url / venue_url into
 // the archived_event_url / archived_venue_url frontmatter fields (TASK-23).
 //
-//   pnpm exec tsx scripts/archive-event-urls.ts            # dry run (default)
-//   pnpm exec tsx scripts/archive-event-urls.ts --write    # query, Save-Page-Now, write frontmatter
-//   pnpm exec tsx scripts/archive-event-urls.ts --write --no-spn  # only record existing snapshots
-//   pnpm exec tsx scripts/archive-event-urls.ts --write --force   # re-archive even if already set
+//   node scripts/archive-event-urls.ts            # dry run (default)
+//   node scripts/archive-event-urls.ts --write    # query, Save-Page-Now, write frontmatter
+//   node scripts/archive-event-urls.ts --write --no-spn  # only record existing snapshots
+//   node scripts/archive-event-urls.ts --write --force   # re-archive even if already set
 //
 // Idempotent: by default skips URLs that already have an archived_* value.
 // The Wayback capture date is embedded in the snapshot URL (/web/<timestamp>/).
@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "astro/zod";
-import { parseFrontmatter } from "./lib/frontmatter";
+import { parseFrontmatter } from "./lib/frontmatter.ts";
 
 const WRITE = process.argv.includes("--write");
 const FORCE = process.argv.includes("--force");

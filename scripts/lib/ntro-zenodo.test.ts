@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ntroSchema } from "../../src/utils/content-schemas";
+import { ntroSchema } from "../../src/utils/content-schemas.ts";
 import {
   applyNtro,
   diffNtroZenodo,
@@ -10,7 +10,7 @@ import {
   normaliseName,
   type NtroForZenodo,
   type ZenodoMeta,
-} from "./ntro-zenodo";
+} from "./ntro-zenodo.ts";
 
 const local: NtroForZenodo = {
   title: "PANIC!",

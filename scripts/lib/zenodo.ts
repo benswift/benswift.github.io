@@ -1,7 +1,7 @@
 // Helpers shared by the scripts that talk to Zenodo's legacy Deposit API
 // (scripts/zenodo-deposit.ts, scripts/ntro-zenodo.ts).
 
-import { ZENODO_USER_AGENT } from "./zenodo-community";
+import { ZENODO_USER_AGENT } from "./zenodo-community.ts";
 
 /** A non-2xx Zenodo response; the message carries the method, URL, status and body. */
 export class ZenodoError extends Error {

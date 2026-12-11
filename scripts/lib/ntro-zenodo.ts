@@ -2,7 +2,7 @@
 // record, and the metadata edit that brings Zenodo into line. Used by
 // scripts/ntro-zenodo.ts.
 
-import { familyFirst } from "./zenodo";
+import { familyFirst } from "./zenodo.ts";
 
 /** The Zenodo fields this repo owns, in report order. */
 export type ManagedField =

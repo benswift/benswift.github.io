@@ -1,15 +1,15 @@
-#!/usr/bin/env pnpm exec tsx
+#!/usr/bin/env node
 
 import fs from "node:fs";
 import path from "node:path";
-import { slugify } from "./lib/slugify";
+import { slugify } from "./lib/slugify.ts";
 
 function main() {
   const args = process.argv.slice(2);
 
   if (args.length === 0) {
-    console.error("Usage: pnpm exec tsx scripts/new-post.ts <title>");
-    console.error('Example: pnpm exec tsx scripts/new-post.ts "My New Blog Post"');
+    console.error("Usage: node scripts/new-post.ts <title>");
+    console.error('Example: node scripts/new-post.ts "My New Blog Post"');
     process.exit(1);
   }
 

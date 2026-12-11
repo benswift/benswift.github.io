@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { slugify } from "./slugify";
+import { slugify } from "./slugify.ts";
 
 describe("slugify", () => {
   test("converts to lowercase", () => {

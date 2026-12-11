@@ -1,10 +1,15 @@
 import path from "node:path";
 import fs from "node:fs";
-import { discoverPosts, pathToRkey, pathToSlugKey } from "./lib/posts";
-import { type AtprotoState, readState, writeState } from "./lib/state";
-import { isSyndicated, readSyndication, syndicationRef, writeSyndication } from "./lib/syndication";
-import { diffRecommends, readRecommendations } from "./lib/recommendations";
-import { type AtprotoClient, type BasicTheme, createClient } from "./lib/atproto";
+import { discoverPosts, pathToRkey, pathToSlugKey } from "./lib/posts.ts";
+import { type AtprotoState, readState, writeState } from "./lib/state.ts";
+import {
+  isSyndicated,
+  readSyndication,
+  syndicationRef,
+  writeSyndication,
+} from "./lib/syndication.ts";
+import { diffRecommends, readRecommendations } from "./lib/recommendations.ts";
+import { type AtprotoClient, type BasicTheme, createClient } from "./lib/atproto.ts";
 
 export interface PublishConfig {
   blogDir: string;

@@ -14,7 +14,7 @@ import {
   publishGig,
   type PutFn,
   RESEARCH_OUTPUT_NSID,
-} from "./atproto-livecoding";
+} from "./atproto-livecoding.ts";
 
 const sampleGig: GigData = {
   slug: "2024-05-31-iclc-24",

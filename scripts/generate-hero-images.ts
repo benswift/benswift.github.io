@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { discoverPosts, pathToSlugKey } from "./lib/posts";
+import { discoverPosts, pathToSlugKey } from "./lib/posts.ts";
 
 const execFileP = promisify(execFile);
 
