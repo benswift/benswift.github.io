@@ -161,7 +161,7 @@ describe.skipIf(!existsSync(distDir))("code blocks are keyboard-scrollable (html
       .find((h) => h.includes('class="astro-code'));
     expect(withCode, "no posts with Shiki code blocks found").toBeTruthy();
     expect(withCode).toMatch(/<pre[^>]+class="astro-code[^"]*"[^>]+tabindex="0"/);
-    expect(withCode).toMatch(/<pre[^>]+role="region"/);
+    expect(withCode).toMatch(/<pre[^>]+role="group"/);
     expect(withCode).toMatch(/<pre[^>]+aria-label="Code sample"/);
   });
 });

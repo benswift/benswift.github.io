@@ -25,13 +25,14 @@ import armasmGrammar from "./src/grammars/armasm.tmLanguage.json";
 // Shiki transformer: make scrollable code blocks keyboard-reachable. Chrome
 // and Firefox focus scroll containers without focusable children on their own;
 // Safari doesn't, so the explicit tabindex stays. The role and label give
-// screen readers something to announce at that tab stop.
+// screen readers something to announce at that tab stop; a group, because
+// role="region" would make every block on a page a landmark of the same name.
 const a11yCodeBlock = {
   name: "a11y-code-block",
   pre(node: HastNode) {
     node.properties ||= {};
     node.properties.tabindex = "0";
-    node.properties.role = "region";
+    node.properties.role = "group";
     node.properties["aria-label"] = "Code sample";
   },
 };
