@@ -185,7 +185,6 @@ export default defineConfig({
     brokenLinksChecker({ checkExternalLinks: false }),
     astromotion({
       theme: "./src/decks/theme.css",
-      shikiConfig: { theme: "github-dark" },
       fontVariables: ["--font-public-sans"],
       favicon: "/favicon.svg",
       ogImage: "/og-default.webp",

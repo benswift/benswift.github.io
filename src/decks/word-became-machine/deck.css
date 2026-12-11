@@ -22,7 +22,7 @@
 /* Emphasis takes the light gold; --anu-gold itself is an ink tuned for white
    paper and reads quieter than body text over dark artwork. */
 .reveal .slides section.hero:not(:has(h1)) strong {
-  color: var(--anu-gold-2, hsl(from var(--anu-gold) h calc(s - 30) 77));
+  color: var(--anu-gold-2);
   font-weight: 400;
 }
 
@@ -101,7 +101,7 @@
    a portrait panel; the arrows and figures in them are the point, so let the
    emphasis take the light gold there too. */
 .reveal .slides section.mapping strong {
-  color: var(--anu-gold-2, hsl(from var(--anu-gold) h calc(s - 30) 77));
+  color: var(--anu-gold-2);
 }
 
 /* A one-line raw `<p class="...">` in MDX is inline JSX inside a markdown
