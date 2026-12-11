@@ -16,7 +16,6 @@ function readPage(route: string): string {
 }
 
 function findBlogPostHtmls(): string[] {
-  if (!existsSync(distDir)) return [];
   return (
     globSync("dist/blog/20*/**/index.html")
       // Skip the meta-refresh stubs Astro writes for `redirects` in astro.config.ts.

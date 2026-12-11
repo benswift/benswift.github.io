@@ -710,7 +710,8 @@ a.post-item-title {
 }
 
 /* Tables. Markdown tables arrive wrapped in .at-table-wrap (rehypeTableWrap from
-   astro-theme-university, configured in astro.config.ts), so a wide one scrolls inside its own box on a phone. */
+   astro-theme-university, configured in astro.config.ts), so a wide one scrolls
+   inside its own box on a phone. */
 .at-table-wrap {
   overflow-x: auto;
   overscroll-behavior-x: contain;

@@ -17,20 +17,10 @@ import {
   rehypeTableWrap,
   remarkCallout,
 } from "astro-theme-university/markdown";
-import { rehypeSidenotes } from "./src/utils/rehype-sidenotes";
+import { type HastNode, rehypeSidenotes } from "./src/utils/rehype-sidenotes";
 import plausible from "./src/plausible";
 import xtlangGrammar from "./src/grammars/xtlang.tmLanguage.json";
 import armasmGrammar from "./src/grammars/armasm.tmLanguage.json";
-
-// Minimal hast node shape so we don't need @types/hast just for the
-// build-time helpers below.
-interface HastNode {
-  type: string;
-  tagName?: string;
-  value?: string;
-  children?: HastNode[];
-  properties?: Record<string, unknown>;
-}
 
 // Shiki transformer: make scrollable code blocks keyboard-reachable. Chrome
 // and Firefox focus scroll containers without focusable children on their own;
