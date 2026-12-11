@@ -13,6 +13,10 @@ minimumReleaseAgeExclude:
 # Transitive security floors (pnpm audit). @atproto/* still declares zod ^3,
 # which has no patched release; revisit once it moves to zod 4.
 overrides:
+  # svgo 4.1 (via astro) pins css-what ^7 directly and through css-select 6
+  # (GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff, GHSA-4x64-245j-54h4, fixed in
+  # 8.1.0). 8.x is 7.x made ESM-only. Drop once svgo allows >=8.1.0.
+  css-what: ^8.1.0
   zod: ^4.6.6
   # eslint (via @e18e/eslint-plugin, eslint-plugin-perfectionist) and
   # @eslint/config-array pin minimatch ^10; GHSA minimatch globparts DoS.
