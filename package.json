@@ -10,7 +10,7 @@
     "atproto:lexicon": "node scripts/publish-lexicon.ts",
     "atproto:livecoding": "node scripts/atproto-livecoding.ts",
     "atproto:publish": "node scripts/atproto-publish.ts",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build --force && pagefind --site dist",
     "decks:check": "astromotion-check",
     "dev": "astro dev",
     "format": "oxfmt .",

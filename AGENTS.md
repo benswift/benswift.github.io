@@ -6,12 +6,14 @@ Vitest for tests, Pagefind for search (indexed post-build).
 
 ## Commands
 
-`pnpm build` includes Pagefind indexing. `pnpm typecheck` runs `astro check` and
-`svelte-check`. `pnpm test` runs the unit project and `pnpm test:integration`
-the integration project, which reads the built `dist/`: run `pnpm build` first,
-or it passes against stale output. CI also runs `pnpm run format:check`; files
-edited by script rather than the Edit tool skip the formatter hook, so run it
-before pushing.
+`pnpm build` includes Pagefind indexing, and passes `--force` because Astro's
+content cache keeps serving old HTML after a remark/rehype plugin or Shiki
+transformer changes. `pnpm typecheck` runs `astro check` and `svelte-check`.
+`pnpm test` runs the unit project and `pnpm test:integration` the integration
+project, which reads the built `dist/`: run `pnpm build` first, or it passes
+against stale output. CI also runs `pnpm run format:check`; files edited by
+script rather than the Edit tool skip the formatter hook, so run it before
+pushing.
 
 ## Dev server
 
