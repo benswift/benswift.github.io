@@ -28,7 +28,6 @@
 //      re-publishes the SAME DOI, and files the gig under the Community.
 
 import fs from "node:fs";
-import net from "node:net";
 import path from "node:path";
 import { parseFrontmatter } from "./lib/frontmatter";
 import {
@@ -38,10 +37,6 @@ import {
 } from "./lib/zenodo-collection-state";
 import { acceptInclusionRequests, ZENODO_USER_AGENT } from "./lib/zenodo-community";
 import { errorMessage } from "./lib/errors";
-
-// Happy Eyeballs: race IPv4/IPv6 so it still works where IPv6 routing is broken.
-net.setDefaultAutoSelectFamily(true);
-net.setDefaultAutoSelectFamilyAttemptTimeout(500);
 
 const argv = process.argv.slice(2);
 const has = (f: string) => argv.includes(f);

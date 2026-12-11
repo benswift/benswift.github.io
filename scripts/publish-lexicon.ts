@@ -17,12 +17,8 @@
 // lexicon just updates the schema record.
 
 import fs from "node:fs";
-import net from "node:net";
 import path from "node:path";
 import { AtpAgent } from "@atproto/api";
-
-net.setDefaultAutoSelectFamily(true);
-net.setDefaultAutoSelectFamilyAttemptTimeout(500);
 
 const WRITE = process.argv.includes("--write");
 const SERVICE = process.argv.includes("--service")

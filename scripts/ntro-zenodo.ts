@@ -20,7 +20,6 @@
 // publishing it. Exits 1 on any difference (compare) or failure (--update).
 
 import fs from "node:fs";
-import net from "node:net";
 import path from "node:path";
 import type { z } from "astro/zod";
 import { ntroSchema } from "../src/utils/content-schemas";
@@ -34,10 +33,6 @@ import {
 } from "./lib/ntro-zenodo";
 import { depositionIdFromDoi, setFrontmatterField, zenodoClient, ZenodoError } from "./lib/zenodo";
 import { errorMessage } from "./lib/errors";
-
-// Happy Eyeballs, as in zenodo-deposit.ts.
-net.setDefaultAutoSelectFamily(true);
-net.setDefaultAutoSelectFamilyAttemptTimeout(500);
 
 type Ntro = z.infer<typeof ntroSchema>;
 

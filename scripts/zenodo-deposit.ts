@@ -21,7 +21,6 @@
 // depositions so a re-run resumes rather than orphaning drafts.
 
 import fs from "node:fs";
-import net from "node:net";
 import path from "node:path";
 import { gigRkey } from "./lib/atproto-livecoding";
 import { parseFrontmatter } from "./lib/frontmatter";
@@ -29,11 +28,6 @@ import { loadCollectionState } from "./lib/zenodo-collection-state";
 import { depositionIdFromDoi, familyFirst, setFrontmatterField, zenodoClient } from "./lib/zenodo";
 import { acceptInclusionRequests, ZENODO_USER_AGENT } from "./lib/zenodo-community";
 import { errorMessage } from "./lib/errors";
-
-// Happy Eyeballs: race IPv4/IPv6 and use whichever connects first, so the
-// deposit still works on networks where IPv6 routing is broken.
-net.setDefaultAutoSelectFamily(true);
-net.setDefaultAutoSelectFamilyAttemptTimeout(500);
 
 const argv = process.argv.slice(2);
 const has = (f: string) => argv.includes(f);

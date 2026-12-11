@@ -19,7 +19,6 @@
 // gitignored). createdAt is preserved across runs so records don't churn.
 
 import fs from "node:fs";
-import net from "node:net";
 import path from "node:path";
 import { AtpAgent } from "@atproto/api";
 import { PUBLICATION_RKEY } from "./lib/atproto";
@@ -30,10 +29,6 @@ import {
   publishGig,
   type PutFn,
 } from "./lib/atproto-livecoding";
-
-// Happy Eyeballs: race IPv4/IPv6 so it works where IPv6 routing is broken.
-net.setDefaultAutoSelectFamily(true);
-net.setDefaultAutoSelectFamilyAttemptTimeout(500);
 
 const argv = process.argv.slice(2);
 const has = (f: string) => argv.includes(f);
