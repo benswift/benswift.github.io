@@ -96,7 +96,6 @@ html .reveal .slides .text-bg {
 html .reveal .slides .text-bg-grid {
   position: absolute;
   inset: 0;
-  background: var(--paper);
   font-family: var(--font-deck-mono);
   font-size: calc(1280px / var(--tb-cols) / 0.6);
   line-height: calc(720px / var(--tb-rows));
@@ -107,6 +106,21 @@ html .reveal .slides .text-bg-grid {
 html .reveal .slides .text-bg-row {
   display: block;
   block-size: calc(720px / var(--tb-rows));
+}
+
+/* Shown only while its row is being typed (text-bg.ts). */
+html .reveal .slides .text-bg-caret {
+  position: absolute;
+  inset-inline-start: 0;
+  inline-size: calc(1280px / var(--tb-cols));
+  block-size: calc(720px / var(--tb-rows));
+  background: var(--text);
+  opacity: 0;
+}
+
+/* Each run is typed over whatever the picture before it left there. */
+html .reveal .slides .text-bg-row span {
+  background: var(--paper);
 }
 
 html .reveal .slides .tb-c {
@@ -266,11 +280,6 @@ html .reveal .slides section.quote {
   blockquote {
     color: var(--text);
   }
-}
-
-/* The ANU and School lockups are drawn for a dark slide. */
-html .reveal .slides section:is(.anu-logo, .socy-logo) {
-  background: #0d0d0d;
 }
 
 @media print {
