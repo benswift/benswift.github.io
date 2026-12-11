@@ -208,7 +208,7 @@ export default defineConfig({
     // Plain mdx() inherits the markdown.processor below (site + deck plugins),
     // so .md and .mdx share one chain. Deck plugins self-gate on .deck.mdx.
     mdx({ smartypants: false }),
-    svelte(),
+    svelte({ configFile: false }),
     sitemap(),
     plausible("benswift.me"),
     brokenLinksChecker({ checkExternalLinks: false }),
