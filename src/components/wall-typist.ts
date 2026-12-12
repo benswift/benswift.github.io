@@ -15,6 +15,13 @@ function span(className: string): HTMLSpanElement {
   return el;
 }
 
+// The separator takes the wall's font weight, so it lives outside the phrase.
+function removePhrase(phrase: Element) {
+  const space = phrase.previousSibling;
+  if (space instanceof Text) space.remove();
+  phrase.remove();
+}
+
 export function readPaused(): boolean {
   try {
     return localStorage.getItem(PAUSED_KEY) === "1";
@@ -63,12 +70,6 @@ export function mountWall(wall: HTMLElement, toggle: HTMLButtonElement | null) {
     return Math.max(0, used - lineCount());
   }
 
-  function dropEmptyPhrases() {
-    for (const phrase of inner!.querySelectorAll(".wall-phrase")) {
-      if (!phrase.querySelector(".wall-word")) phrase.remove();
-    }
-  }
-
   // Removing whole lines from the top leaves every other line break in place.
   // Measure before removing anything: each removal moves the words after it.
   function dropTopLines(count: number) {
@@ -76,7 +77,9 @@ export function mountWall(wall: HTMLElement, toggle: HTMLButtonElement | null) {
     if (all.length === 0 || count <= 0) return;
     const cutoff = top(all[0]) + (count - 0.5) * lineHeight();
     for (const word of all.filter((w) => top(w) < cutoff)) word.remove();
-    dropEmptyPhrases();
+    for (const phrase of inner!.querySelectorAll(".wall-phrase")) {
+      if (!phrase.querySelector(".wall-word")) removePhrase(phrase);
+    }
   }
 
   // The server renders more than any viewport shows; keep what fits, and drop
@@ -87,9 +90,7 @@ export function mountWall(wall: HTMLElement, toggle: HTMLButtonElement | null) {
     const cutoff = top(all[0]) + (lineCount() - 0.5) * lineHeight();
     const hidden = all.filter((word) => top(word) > cutoff);
     const cut = new Set(hidden.map((word) => word.closest(".wall-phrase")));
-    for (const word of hidden) word.remove();
-    for (const phrase of cut) phrase?.remove();
-    dropEmptyPhrases();
+    for (const phrase of cut) if (phrase) removePhrase(phrase);
   }
 
   function nextPhrase(): string {
