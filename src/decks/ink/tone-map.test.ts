@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TYPING_STYLES } from "../../components/typing-plan";
 import {
   BLANK,
   blankCodes,
@@ -18,7 +19,6 @@ import {
   SAMPLES_Y,
   twoInks,
   TYPE,
-  TYPING_STYLES,
   typingPlan,
 } from "./tone-map";
 

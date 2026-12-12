@@ -3,6 +3,8 @@
 // every cell carries. Pure functions only, shared by the build (which reads
 // the artwork) and the page (which types it).
 
+import { schedule, type TypingStyle } from "../../components/typing-plan";
+
 /** The slide canvas astromotion gives Reveal. */
 export const CANVAS_WIDTH = 1280;
 export const CANVAS_HEIGHT = 720;
@@ -180,18 +182,6 @@ export function gridRowsHtml(codes: string, stream: string): string[] {
   return rows;
 }
 
-/** One row of the grid being typed, or deleted, across some of its cells. */
-export interface RowTyping {
-  row: number;
-  // From column `from` up to, not including, `to`.
-  from: number;
-  to: number;
-  // Where in that span the typing starts.
-  origin: "left" | "right" | "centre";
-  delay: number;
-  duration: number;
-}
-
 interface Pace {
   // The whole pass takes about this long.
   total: number;
@@ -205,26 +195,8 @@ interface Pace {
 export const ERASE: Pace = { total: 420, msPerCell: 1.1, rowMin: 70, rowMax: 200 };
 export const TYPE: Pace = { total: 1500, msPerCell: 3.2, rowMin: 140, rowMax: 460 };
 
-/**
- * The ways a picture is typed, one picked at random for each slide:
- *
- * - typists: five typists at once, each working down a band of rows
- * - shuttle: two print heads working down the page, typing one row left to
- *   right and the next right to left
- * - scatter: the rows in no order at all
- * - bloom: from the middle row outwards, each row from its middle outwards
- */
-export const TYPING_STYLES = ["typists", "shuttle", "scatter", "bloom"] as const;
-export type TypingStyle = (typeof TYPING_STYLES)[number];
-
-// How far into the pass the last typist or print head may start.
-const START_SPREAD = 0.18;
-
-type Row = Omit<RowTyping, "delay" | "origin">;
-type Start = Pick<RowTyping, "delay" | "origin">;
-
 /** The inked rows of a tone map, each with the span of cells its ink covers. */
-function inkedRows(codes: string, pace: Pace): Row[] {
+function inkedRows(codes: string, pace: Pace) {
   const rows = [];
   for (let row = 0; row < GRID_ROWS; row++) {
     const cells = codes.slice(row * GRID_COLS, (row + 1) * GRID_COLS);
@@ -235,63 +207,6 @@ function inkedRows(codes: string, pace: Pace): Row[] {
     rows.push({ row, from, to, duration });
   }
   return rows;
-}
-
-/**
- * Rows shared out among `heads` bands of uneven size, each band worked from
- * the top down, the next row starting when `overlap` of the last is done.
- */
-function banded(
-  rows: Row[],
-  pace: Pace,
-  random: () => number,
-  heads: number,
-  overlap: number,
-  shuttle: boolean,
-): Start[] {
-  const cuts = new Set<number>([0]);
-  for (let i = 0; cuts.size < Math.min(heads, rows.length) && i < heads * 8; i++) {
-    cuts.add(Math.floor(random() * rows.length));
-  }
-  const bands = [...cuts].toSorted((a, b) => a - b);
-  const starts: Start[] = [];
-  bands.forEach((first, band) => {
-    let delay = random() * START_SPREAD * pace.total;
-    rows.slice(first, bands[band + 1] ?? rows.length).forEach((row, i) => {
-      starts.push({ delay, origin: shuttle && i % 2 === 1 ? "right" : "left" });
-      delay += row.duration * overlap * (0.7 + random() * 0.6);
-    });
-  });
-  return starts;
-}
-
-/** When, and from which end, each inked row of `codes` is typed. */
-function schedule(
-  codes: string,
-  pace: Pace,
-  style: TypingStyle,
-  random: () => number,
-): RowTyping[] {
-  const rows = inkedRows(codes, pace);
-  if (rows.length === 0) return [];
-  const middle = (rows.length - 1) / 2;
-  const starts: Start[] =
-    style === "typists"
-      ? banded(rows, pace, random, 5, 0.45, false)
-      : style === "shuttle"
-        ? banded(rows, pace, random, 2, 0.8, true)
-        : style === "scatter"
-          ? rows.map(() => ({ delay: random(), origin: random() < 0.5 ? "left" : "right" }))
-          : rows.map((_, i) => ({
-              delay: Math.abs(i - middle) + random() * 0.8,
-              origin: "centre",
-            }));
-
-  // Stretch or squeeze the starts so the last row finishes on time.
-  const latest = Math.max(...starts.map((start) => start.delay));
-  const room = Math.max(0, pace.total - Math.max(...rows.map((row) => row.duration)));
-  const scale = latest === 0 ? 0 : room / latest;
-  return rows.map((row, i) => ({ ...row, ...starts[i], delay: starts[i].delay * scale }));
 }
 
 /**
@@ -306,7 +221,7 @@ export function typingPlan(
   random: () => number,
 ) {
   return {
-    erase: schedule(before, ERASE, "typists", random),
-    type: schedule(after, TYPE, style, random),
+    erase: schedule(inkedRows(before, ERASE), ERASE.total, "typists", random),
+    type: schedule(inkedRows(after, TYPE), TYPE.total, style, random),
   };
 }

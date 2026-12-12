@@ -1,9 +1,10 @@
 // Types a deck's backgrounds. One grid of text sits behind every slide, and
 // each slide change deletes the old picture and types the next slide's, row
-// by row, in one of several ways (TYPING_STYLES in tone-map.ts). Reveal's
+// by row, in one of several ways (TYPING_STYLES in typing-plan.ts). Reveal's
 // print view has every slide on its own page, so there each slide gets a grid
 // of its own, already typed.
 
+import { pickStyle, type RowTyping, type TypingStyle } from "../../components/typing-plan";
 import {
   blankCodes,
   type Box,
@@ -14,11 +15,8 @@ import {
   GRID_COLS,
   GRID_ROWS,
   gridRowsHtml,
-  type RowTyping,
   twoInks,
-  TYPING_STYLES,
   typingPlan,
-  type TypingStyle,
 } from "./tone-map";
 
 const CELL_WIDTH = CANVAS_WIDTH / GRID_COLS;
@@ -142,9 +140,9 @@ export function mountTextBg() {
 
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let shown = blankCodes();
-  let style: TypingStyle | undefined;
+  let previous: TypingStyle | null = null;
   // `?typing=bloom` keeps to one way of typing, for looking at it.
-  const forced = TYPING_STYLES.find((name) => name === params.get("typing"));
+  const forced = params.get("typing");
   let typing: Animation[] = [];
   let settle = nothing;
   motion.addEventListener("change", () => settle());
@@ -153,10 +151,9 @@ export function mountTextBg() {
     // A picture still being typed is finished at once, and retyped from there.
     settle();
     const codes = slideCodes(slide);
-    // A different way of typing from the last slide's.
-    const others = TYPING_STYLES.filter((other) => other !== style);
-    style = forced ?? others[Math.floor(Math.random() * others.length)];
+    const style = pickStyle(previous, forced, Math.random);
     const plan = typingPlan(shown, codes, style, Math.random);
+    if (plan.type.length) previous = style;
     shown = codes;
     // A run of slides with no picture has nothing to retype.
     if (plan.erase.length === 0 && plan.type.length === 0) return;

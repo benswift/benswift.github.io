@@ -1,14 +1,30 @@
 import { mountLens } from "./text-image-lens";
+import { pickStyle, type RowTyping, schedule } from "./typing-plan";
 import { readPaused } from "./wall-typist";
 
-// Lay down every fourth line, halve the gaps, then fill the remaining lines.
-function reveal(row: HTMLElement, index: number, count: number, cols: number) {
-  const [start, spread, duration] =
-    index % 4 === 0 ? [0, 250, 320] : index % 2 === 0 ? [450, 950, 480] : [1350, 1900, 600];
-  return row.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], {
-    delay: start + spread * (index / count) + Math.random() * 100,
+function nextStyle() {
+  const forced = new URLSearchParams(location.search).get("typing");
+  const key = "text-image-style";
+  try {
+    const style = pickStyle(sessionStorage.getItem(key), forced, Math.random);
+    sessionStorage.setItem(key, style);
+    return style;
+  } catch {
+    return pickStyle(null, forced, Math.random);
+  }
+}
+
+function reveal(row: HTMLElement, { origin, delay, duration, to }: RowTyping) {
+  const start =
+    origin === "centre"
+      ? "inset(0 50%)"
+      : origin === "right"
+        ? "inset(0 0 0 100%)"
+        : "inset(0 100% 0 0)";
+  return row.animate([{ clipPath: start }, { clipPath: "inset(0)" }], {
+    delay,
     duration,
-    easing: `steps(${Math.ceil(cols / 4)})`,
+    easing: `steps(${Math.ceil(to / 4)})`,
     fill: "backwards",
   });
 }
@@ -26,7 +42,9 @@ export function mountTextImage(grid: HTMLElement) {
     grid.removeAttribute("data-waiting");
     grid.dataset.typing = "";
     document.dispatchEvent(new Event("image-typing"));
-    animations = rows.map((row, i) => reveal(row, i, rows.length, cols));
+    const spans = rows.map((_, row) => ({ row, from: 0, to: cols, duration: 500 }));
+    const plan = schedule(spans, 4000, nextStyle(), Math.random);
+    animations = plan.map((step) => reveal(rows[step.row], step));
     void Promise.all(animations.map((a) => a.finished)).then(finish, finish);
   });
 
