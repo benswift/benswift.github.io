@@ -1,6 +1,8 @@
 // The typed wall's phrase handling, shared by the server render (Wall.astro)
 // and the browser typist (wall-typist.ts). Pure functions only.
 
+import { escapeHtml } from "../utils/typed-art/grid";
+
 // Each tone is a `--wall-<n>` custom property in global.css: the section
 // inks on the home page, shades of the section's own ink everywhere else.
 export const WALL_TONES = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -105,9 +107,6 @@ export function makeStylist(random: () => number): () => WallStyle {
 export function phraseStyle({ tone, weight }: WallStyle): string {
   return `color:var(--wall-${tone});font-weight:${weight}`;
 }
-
-const escapeHtml = (text: string) =>
-  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
 const wordHtml = (text: string) => `<span class="wall-word">${escapeHtml(text)}</span>`;
 

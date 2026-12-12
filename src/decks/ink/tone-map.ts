@@ -3,7 +3,8 @@
 // every cell carries. Pure functions only, shared by the build (which reads
 // the artwork) and the page (which types it).
 
-import { schedule, type TypingStyle } from "../../components/typing-plan";
+import { renderRows } from "../../utils/typed-art/grid";
+import { schedule, type TypingStyle } from "../../utils/typed-art/typing-plan";
 
 /** The slide canvas astromotion gives Reveal. */
 export const CANVAS_WIDTH = 1280;
@@ -153,33 +154,10 @@ export function twoInks(codes: string): string {
   }).join("");
 }
 
-const escapeHtml = (text: string) =>
-  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-
-/**
- * One HTML string per grid row: the stream's characters in reading order,
- * each run of cells at one level in a span, and paper cells left as spaces.
- */
 export function gridRowsHtml(codes: string, stream: string): string[] {
-  const chars = Array.from(new Intl.Segmenter().segment(stream), (s) => s.segment);
-  const rows: string[] = [];
-  for (let start = 0; start < codes.length; start += GRID_COLS) {
-    let html = "";
-    let i = start;
-    const end = Math.min(start + GRID_COLS, codes.length);
-    while (i < end) {
-      const code = codes[i];
-      const from = i;
-      let run = "";
-      for (; i < end && codes[i] === code; i++) run += chars[i % chars.length];
-      html +=
-        code === BLANK
-          ? " ".repeat(i - from)
-          : `<span class="tb-${code}">${escapeHtml(run)}</span>`;
-    }
-    rows.push(html);
-  }
-  return rows;
+  return renderRows(codes, GRID_COLS, stream, (code, text, length) =>
+    code === BLANK ? " ".repeat(length) : `<span class="tb-${code}">${text}</span>`,
+  );
 }
 
 interface Pace {

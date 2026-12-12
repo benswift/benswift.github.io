@@ -1,5 +1,6 @@
 import { mountLens } from "./text-image-lens";
-import { pickStyle, type RowTyping, schedule } from "./typing-plan";
+import { rowAnimation } from "../utils/typed-art/row-animation";
+import { pickStyle, schedule } from "../utils/typed-art/typing-plan";
 import { readPaused } from "./wall-typist";
 
 function nextStyle() {
@@ -12,21 +13,6 @@ function nextStyle() {
   } catch {
     return pickStyle(null, forced, Math.random);
   }
-}
-
-function reveal(row: HTMLElement, { origin, delay, duration, to }: RowTyping) {
-  const start =
-    origin === "centre"
-      ? "inset(0 50%)"
-      : origin === "right"
-        ? "inset(0 0 0 100%)"
-        : "inset(0 100% 0 0)";
-  return row.animate([{ clipPath: start }, { clipPath: "inset(0)" }], {
-    delay,
-    duration,
-    easing: `steps(${Math.ceil(to / 4)})`,
-    fill: "backwards",
-  });
 }
 
 export function mountTextImage(grid: HTMLElement) {
@@ -44,7 +30,10 @@ export function mountTextImage(grid: HTMLElement) {
     document.dispatchEvent(new Event("image-typing"));
     const spans = rows.map((_, row) => ({ row, from: 0, to: cols, duration: 500 }));
     const plan = schedule(spans, 4000, nextStyle(), Math.random);
-    animations = plan.map((step) => reveal(rows[step.row], step));
+    animations = plan.map((step) => {
+      const { clips, timing } = rowAnimation(step, cols, Math.ceil(cols / 4));
+      return rows[step.row].animate(clips, { ...timing, fill: "backwards" });
+    });
     void Promise.all(animations.map((a) => a.finished)).then(finish, finish);
   });
 

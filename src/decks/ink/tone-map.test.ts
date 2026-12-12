@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TYPING_STYLES } from "../../components/typing-plan";
+import { TYPING_STYLES } from "../../utils/typed-art/typing-plan";
 import {
   BLANK,
   blankCodes,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gridRows, TEXT_IMAGE_LEVELS, textImageRows, textStream, toneLevels } from "./text-image";
+import { gridRows, TEXT_IMAGE_LEVELS, textImageRows, toneLevels } from "./text-image";
 
 describe("gridRows", () => {
   it("keeps the source's proportions with cells 0.6 as wide as they are tall", () => {
@@ -28,16 +28,6 @@ describe("toneLevels", () => {
     const grey = Array.from({ length: 800 }, (_, i) => 100 + (i % 8));
     const levels = new Set(toneLevels(grey));
     expect(levels.size).toBe(TEXT_IMAGE_LEVELS);
-  });
-});
-
-describe("textStream", () => {
-  it("removes wide emoji but preserves the diagonal separator", () => {
-    expect(textStream(["Ben🎹", "Swift"])).toBe("Ben·→·Swift·↗·");
-  });
-
-  it("joins the phrases with separators and shows spaces as dots", () => {
-    expect(textStream(["Ben Swift", "livecoding"])).toBe("Ben·Swift·→·livecoding·↗·");
   });
 });
 

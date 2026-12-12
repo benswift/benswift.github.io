@@ -4,7 +4,8 @@
 // print view has every slide on its own page, so there each slide gets a grid
 // of its own, already typed.
 
-import { pickStyle, type RowTyping, type TypingStyle } from "../../components/typing-plan";
+import { rowAnimation } from "../../utils/typed-art/row-animation";
+import { pickStyle, type RowTyping, type TypingStyle } from "../../utils/typed-art/typing-plan";
 import {
   blankCodes,
   type Box,
@@ -62,10 +63,6 @@ function gridElement(codes: string, words: string): HTMLElement {
   return grid;
 }
 
-// A clip showing a row's cells from column `left` up to `right`.
-const inset = (left: number, right: number) =>
-  `inset(0 ${100 - (right / GRID_COLS) * 100}% 0 ${(left / GRID_COLS) * 100}%)`;
-
 const caretAt = (col: number) => ({
   transform: `translateX(${col * CELL_WIDTH}px)`,
   opacity: 1,
@@ -83,14 +80,8 @@ function typeRow(grid: Element, typing: RowTyping, erase: boolean): Animation[] 
   const row = grid.children[typing.row];
   if (!(row instanceof HTMLElement)) return [];
   const { from, to } = typing;
-  const start =
-    typing.origin === "left" ? from : typing.origin === "right" ? to : Math.round((from + to) / 2);
-  const clips = [{ clipPath: inset(start, start) }, { clipPath: inset(from, to) }];
-  const timing: KeyframeAnimationOptions = {
-    delay: typing.delay,
-    duration: typing.duration,
-    easing: `steps(${Math.max(4, Math.round((to - from) / 3))})`,
-  };
+  const steps = Math.max(4, Math.round((to - from) / 3));
+  const { start, clips, timing } = rowAnimation(typing, GRID_COLS, steps);
 
   // One caret for each end the typing runs towards.
   const carets = [from, to]

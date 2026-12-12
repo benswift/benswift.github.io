@@ -8,7 +8,7 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { textStream } from "../../components/text-image";
+import { textStream } from "../../utils/typed-art/grid";
 import {
   blankCodes,
   CANVAS_HEIGHT,

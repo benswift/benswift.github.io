@@ -2,13 +2,12 @@
 // tone becomes a level: dark cells are heavy, dark-ink letters, light cells
 // fade towards the paper. Pure functions only.
 
+import { renderRows } from "../utils/typed-art/grid";
+
 export const TEXT_IMAGE_LEVELS = 8;
 
 // A monospace cell is this many em wide (Recursive's advance) and 1em tall.
 export const CELL_ASPECT = 0.6;
-
-// Separators between phrases; Recursive draws both, so they keep the grid.
-const SEPARATORS = ["→", "↗"] as const;
 
 export interface ToneOptions {
   // Treat light pixels as ink (for light-on-dark source images).
@@ -48,50 +47,9 @@ export function toneLevels(pixels: ArrayLike<number>, opts: ToneOptions = {}): n
   );
 }
 
-/** Phrases run together, spaces shown as middle dots, so no cell is blank. */
-export function textStream(phrases: readonly string[]): string {
-  return (
-    phrases
-      // Strip wide emoji before inserting the single-cell arrow separators.
-      .map((phrase) => phrase.replaceAll(/\p{Extended_Pictographic}|\u200d|\ufe0f/gu, ""))
-      .map((phrase, i) => `${phrase} ${SEPARATORS[i % SEPARATORS.length]} `)
-      .join("")
-      .replaceAll(/\s+/g, "·")
-  );
-}
-
-const cellHtml = (text: string) =>
-  text
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll(/\p{Script=Han}/gu, '<span class="ti-wide">$&</span>');
-
-/**
- * One HTML string per grid row: the stream's characters in reading order,
- * with each run of cells at the same level in one span.
- */
 export function textImageRows(levels: readonly number[], cols: number, stream: string): string[] {
-  if (!stream) throw new Error("TextImage needs at least one phrase");
-  const chars = Array.from(new Intl.Segmenter().segment(stream), (s) => s.segment);
-  const rows: string[] = [];
-  for (let start = 0; start < levels.length; start += cols) {
-    let html = "";
-    let run = "";
-    let runLevel = levels[start];
-    const flush = () => {
-      if (run) html += `<span class="ti-${runLevel}">${cellHtml(run)}</span>`;
-    };
-    for (let i = start; i < Math.min(start + cols, levels.length); i++) {
-      if (levels[i] !== runLevel) {
-        flush();
-        run = "";
-        runLevel = levels[i];
-      }
-      run += chars[i % chars.length];
-    }
-    flush();
-    rows.push(html);
-  }
-  return rows;
+  return renderRows(levels, cols, stream, (level, text) => {
+    const cells = text.replaceAll(/\p{Script=Han}/gu, '<span class="ti-wide">$&</span>');
+    return `<span class="ti-${level}">${cells}</span>`;
+  });
 }
