@@ -1,6 +1,13 @@
 ---
 key: "swift2026brainscan"
 title: "LLM Brainscan"
+page:
+  summary: "Each pixel on an 8K screen shows one weight in a language model as it trains. Speak into the microphone in the Cybernetic Studio and your words become part of the training data."
+  links:
+    - label: Installation at ANU
+      url: https://cybernetics.anu.edu.au/projects/llm-brainscan/
+    - label: Source code
+      url: https://github.com/ANUcybernetics/llm-brainscan
 authors:
   - name: "Ben Swift"
     orcid: "0000-0003-2138-5969"

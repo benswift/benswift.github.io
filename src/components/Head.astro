@@ -1,8 +1,9 @@
 ---
 import { getPublicationAtUri } from "../utils/atproto";
-import { blogPostingJsonLd, serialiseJsonLd, websiteJsonLd } from "../utils/json-ld";
+import { workJsonLd, blogPostingJsonLd, serialiseJsonLd, websiteJsonLd } from "../utils/json-ld";
 
 interface Props {
+  work?: import("../utils/citation").Work;
   title?: string;
   description?: string;
   image: string;
@@ -25,8 +26,10 @@ const pageTitle = title ? `${title} | ${siteTitle}` : siteTitle;
 const url = new URL(Astro.url.pathname, hostname).href;
 const imageUrl = image.startsWith("http") ? image : `${hostname}${image}`;
 
-const jsonLd =
-  isPost && title && date
+const { work } = Astro.props;
+const jsonLd = work
+  ? workJsonLd(work, url, description)
+  : isPost && title && date
     ? blogPostingJsonLd({ title, url, date, description, image: imageUrl, atUri })
     : websiteJsonLd();
 ---
@@ -76,6 +79,19 @@ const jsonLd =
 )}
 
 <!-- Citation metadata -->
+{work && (
+  <>
+    <link rel="canonical" href={url} />
+    <meta name="citation_title" content={work.title} />
+    {work.creators.map((c) => (
+      <meta name="citation_author" content={c.name} />
+    ))}
+    <meta name="citation_date" content={work.date} />
+    <meta name="citation_publication_date" content={work.date.replaceAll("-", "/")} />
+    <meta name="citation_doi" content={work.doi} />
+    <meta name="citation_public_url" content={url} />
+  </>
+)}
 {isPost && title && <meta name="citation_title" content={title} />}
 {isPost && <meta name="citation_author" content="Ben Swift" />}
 {isPost && date && <meta name="citation_date" content={date} />}

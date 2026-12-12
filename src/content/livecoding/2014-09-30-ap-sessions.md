@@ -45,11 +45,11 @@ same, but I tried to make them as similar as possible (for _science_).
 
 I've recently (Feb '19) tracked down the videos from these gigs and uploaded
 them to vimeo, both for your enjoyment and also so that when you
-[read the paper](#purcellVisualisingLiveCoding2014) you have a better idea
+[read the paper](/research/#purcellVisualisingLiveCoding2014) you have a better idea
 what's going on.
 
 We wrote the results of these "experiments" up OzCHI, so you can look up the
-paper [in the publications list](#purcellVisualisingLiveCoding2014) if you want
+paper [in the publications list](/research/#purcellVisualisingLiveCoding2014) if you want
 to see all the details. Even better, put the kettle on and read
 [Arrian's honours thesis](https://github.com/arrian/research-project/blob/master/thesis/thesis.pdf).
 

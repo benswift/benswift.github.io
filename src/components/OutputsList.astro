@@ -1,0 +1,15 @@
+---
+import { getCollection } from "astro:content";
+const works = (await getCollection("ntro")).toSorted((a, b) =>
+  b.data.publication_date.localeCompare(a.data.publication_date),
+);
+---
+
+<div class="bibliography">
+  <ul class="pub-list">
+    {works.map(({ id, data }) => <li class="pub-item">
+      <p class="pub-title"><a href={"/research/" + id + "/"}>{data.title}</a> ({data.year})</p>
+      <p class="pub-authors">{data.authors.map((a) => a.name).join(", ")}</p>
+    </li>)}
+  </ul>
+</div>

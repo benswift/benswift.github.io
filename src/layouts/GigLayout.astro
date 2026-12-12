@@ -3,7 +3,7 @@ import BaseLayout from "./BaseLayout.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import CiteWidget from "../components/CiteWidget.astro";
 import { formatDate } from "../utils/date";
-import { gigToBibtex } from "../utils/citation";
+import { workBibtex, type Work } from "../utils/citation";
 import { SITE_BASELINE_PHRASES } from "../data/hero";
 
 interface Video {
@@ -17,6 +17,7 @@ interface RelatedWork {
   type?: string;
 }
 interface Props {
+  work?: Work;
   title: string;
   date?: string;
   venue?: string;
@@ -96,6 +97,7 @@ const phrases = [
 ---
 
 <BaseLayout
+  work={Astro.props.work}
   title={title}
   description={description}
   phrases={phrases}
@@ -191,9 +193,10 @@ const phrases = [
     </ul>
   </section>}
 
-  {doi && date && (
+  {Astro.props.work && (
     <CiteWidget
-      bibtex={gigToBibtex({ title, doi, date, event, venue, artists })}
+      bibtex={workBibtex(Astro.props.work)}
+      citeKey={Astro.props.work.key}
       label="Cite this performance"
     />
   )}

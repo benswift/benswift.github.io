@@ -1,0 +1,55 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import PageLayout from "../../layouts/PageLayout.astro";
+import CiteWidget from "../../components/CiteWidget.astro";
+import Papers from "../../components/Papers.astro";
+import { workFor, papersFor } from "../../utils/works";
+import { workBibtex } from "../../utils/citation";
+import { formatDate } from "../../utils/date";
+export async function getStaticPaths() {
+  return (await getCollection("ntro")).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+interface Props {
+  entry: CollectionEntry<"ntro">;
+}
+const { entry } = Astro.props;
+const { title, page, authors, doi, publication_date, license } = entry.data;
+const work = workFor(entry)!;
+---
+
+<PageLayout
+  work={work}
+  title={title}
+  description={page.summary}
+  heroPhrases={authors.map((a) => a.name)}
+>
+  <p>
+    {authors.map(({ name, orcid }, i) => (
+      <>{i > 0 && ", "}{orcid ? <a href={"https://orcid.org/" + orcid}>{name}</a> : name}</>
+    ))}
+  </p>
+  <p>{page.summary}</p>
+  <ul>
+    {page.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
+  </ul>
+  <dl>
+    <dt>First published or exhibited</dt>
+    <dd>
+      <time datetime={publication_date}
+        >{formatDate(new Date(publication_date + "T00:00:00"))}</time
+      >
+    </dd>
+    <dt>DOI</dt>
+    <dd><a href={"https://doi.org/" + doi}>{doi}</a></dd>
+    {license && (
+      <><dt>Archive licence</dt>
+        <dd>{license}</dd></>
+    )}
+  </dl>
+  <Papers papers={papersFor(entry)} />
+  <CiteWidget bibtex={workBibtex(work)} citeKey={work.key} label="Cite this work" />
+  <p><a href="/research/#creative-works-and-datasets">All creative works and datasets</a></p>
+</PageLayout>

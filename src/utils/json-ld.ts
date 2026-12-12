@@ -1,3 +1,4 @@
+import type { Work } from "./citation";
 // schema.org JSON-LD for the page head: the machine-readable half of the
 // citation story beside the Highwire citation_* meta (Scholar, Zotero) and the
 // site.standard links (atproto). All three are built from the same props, so
@@ -79,4 +80,55 @@ export function blogPostingJsonLd(post: {
  *  title containing `</script>` from closing the block early. */
 export function serialiseJsonLd(data: object): string {
   return JSON.stringify(data).replaceAll("<", "\\u003c");
+}
+
+export function workJsonLd(w: Work, url: string, description?: string) {
+  const creators = w.creators.map((c) =>
+    c.orcid && person.identifier.endsWith("/" + c.orcid)
+      ? { "@id": person["@id"] }
+      : {
+          "@type": "Person",
+          name: c.name,
+          ...(c.orcid && { "@id": "https://orcid.org/" + c.orcid }),
+        },
+  );
+  const doi = "https://doi.org/" + w.doi;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      person,
+      {
+        "@type":
+          w.kind === "collection"
+            ? "Collection"
+            : w.kind === "dataset"
+              ? "Dataset"
+              : "CreativeWork",
+        "@id": doi,
+        identifier: w.doi,
+        url,
+        mainEntityOfPage: url,
+        name: w.title,
+        description,
+        creator: creators,
+        datePublished: w.date,
+        ...(w.kind === "performance" && {
+          genre: "Live coding",
+          recordedAt: {
+            "@type": "MusicEvent",
+            name: w.title,
+            startDate: w.date,
+            performer: creators,
+            location: w.venue,
+          },
+        }),
+        isPartOf: w.collection ? { "@id": "https://doi.org/" + w.collection } : undefined,
+        hasPart: w.parts?.map((d) => ({ "@id": "https://doi.org/" + d })),
+        video: w.videos?.map((v) => ({ "@type": "VideoObject", url: v.url, name: w.title })),
+        ...(w.related?.length && {
+          subjectOf: w.related.map((link) => ({ "@type": "CreativeWork", url: link })),
+        }),
+      },
+    ],
+  };
 }

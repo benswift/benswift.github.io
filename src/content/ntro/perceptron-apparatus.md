@@ -1,6 +1,15 @@
 ---
 key: "swift2024perceptron"
 title: "Perceptron Apparatus"
+page:
+  summary: "Turn the crank and use the seven rings to work through the calculations in a small neural network by hand. The apparatus is 1.2 metres across and made its debut at SXSW Sydney in 2025."
+  links:
+    - label: Interactive walkthrough
+      url: https://benswift.me/blog/2026/03/19/perceptron-apparatus-inference-walkthrough/
+    - label: The apparatus at ANU
+      url: https://cybernetics.anu.edu.au/projects/perceptron-apparatus/
+    - label: Design and fabrication files
+      url: https://github.com/ANUcybernetics/perceptron-apparatus
 authors:
   - name: "Ben Swift"
     orcid: "0000-0003-2138-5969"

@@ -5,6 +5,7 @@
 interface Props {
   bibtex: string;
   label?: string;
+  citeKey?: string;
 }
 
 const { bibtex, label = "Cite this" } = Astro.props;
@@ -15,6 +16,14 @@ const { bibtex, label = "Cite this" } = Astro.props;
   <div class="cite-content">
     <pre><code>{bibtex}</code></pre>
     <button class="cite-copy" data-bibtex={bibtex}>Copy BibTeX</button>
+    {Astro.props.citeKey && <p>
+      Download
+      {Object.entries({ bib: "BibTeX", ris: "RIS", json: "CSL-JSON" }).map(([ext, label], i) => (
+        <>{i > 0 && " · "}<a download href={"/citations/" + Astro.props.citeKey + "." + ext}
+            >{label}</a
+          ></>
+      ))}
+    </p>}
   </div>
 </details>
 

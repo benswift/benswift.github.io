@@ -4,6 +4,7 @@ import SiteFooter from "../components/SiteFooter.astro";
 import { SITE_BASELINE_PHRASES } from "../data/hero";
 
 interface Props {
+  work?: import("../utils/citation").Work;
   title?: string;
   description?: string;
   relativePath?: string;
@@ -25,7 +26,7 @@ const heroPhrases = props.heroPhrases ?? props.frontmatter?.heroPhrases ?? [];
 const phrases = [...SITE_BASELINE_PHRASES, ...(title ? [title] : []), ...heroPhrases];
 ---
 
-<BaseLayout title={title} description={description} phrases={phrases}>
+<BaseLayout work={props.work} title={title} description={description} phrases={phrases}>
   {Astro.slots.has("masthead") ? (
     <slot name="masthead" slot="masthead" />
   ) : (

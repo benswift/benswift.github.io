@@ -1,6 +1,15 @@
 ---
 key: "swift2025apstracker"
 title: "APS AI Tracker"
+page:
+  summary: "The tracker archives Australian Government agencies’ AI transparency statements each day. You can compare versions to see when an agency changed what it says about its use of AI."
+  links:
+    - label: Explore the tracker
+      url: https://apsaitracker.app
+    - label: Source code and data
+      url: https://github.com/ANUcybernetics/aps-ai-tracker
+    - label: Project at ANU
+      url: https://cybernetics.anu.edu.au/projects/aps-ai-tracker/
 authors:
   - name: "Ben Swift"
     orcid: "0000-0003-2138-5969"

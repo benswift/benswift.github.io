@@ -16,12 +16,17 @@ export const personSchema = z.object({
  */
 export const relatedWorkSchema = z.object({
   relation: z.string(),
+  publicationKey: z.string().optional(),
   identifier: z.string().optional(),
   url: z.string().optional(),
   type: z.string().optional(),
 });
 
 const ntroFields = z.object({
+  page: z.object({
+    summary: z.string(),
+    links: z.array(z.object({ label: z.string(), url: z.url() })),
+  }),
   // BibTeX-style citation key, shared with cybernetics-website's `ntro.key`.
   key: z.string(),
   title: z.string(),

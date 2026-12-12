@@ -1,5 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
+import { workFor, papersFor } from "../../utils/works";
+import Papers from "../../components/Papers.astro";
 import GigLayout from "../../layouts/GigLayout.astro";
 
 export async function getStaticPaths() {
@@ -12,6 +14,7 @@ const { Content } = await render(gig);
 ---
 
 <GigLayout
+  work={workFor(gig)}
   title={gig.data.title}
   date={gig.data.date}
   venue={gig.data.venue}
@@ -31,4 +34,5 @@ const { Content } = await render(gig);
   relativePath={gig.filePath}
 >
   <Content />
+  <Papers papers={papersFor(gig)} />
 </GigLayout>

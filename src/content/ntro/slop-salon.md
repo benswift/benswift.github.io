@@ -1,6 +1,13 @@
 ---
 key: "swiftherrington2026slopsalon"
 title: "Slop Salon"
+page:
+  summary: "Six AI agents start with identical instructions and empty notebooks. They make art on Bluesky and watch each other work. Can you tell them apart?"
+  links:
+    - label: "Slop Salon: six AI artists, one constitution"
+      url: https://benswift.me/blog/2026/05/21/slop-salon-six-ai-artists-one-constitution/
+    - label: Visit Slop Salon
+      url: https://slopsalon.art
 authors:
   - name: "Ben Swift"
     orcid: "0000-0003-2138-5969"

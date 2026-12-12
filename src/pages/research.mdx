@@ -5,11 +5,16 @@ relativePath: src/pages/research.mdx
 image: /assets/images/posts/research.svg
 ---
 
+import OutputsList from "../components/OutputsList.astro";
 import ListFilter from "../components/ListFilter.astro";
 import { loadPublications } from "../data/bibliography";
 import TextImage from "../components/TextImage.astro";
 import PublicationsList from "../components/PublicationsList.astro";
 import PerformancesList from "../components/PerformancesList.astro";
+
+[Creative works and datasets](#creative-works-and-datasets) ·
+[Publications](#peer-reviewed-publications) ·
+[Performances](#curated-livecoding-performances)
 
 ## Research interests
 
@@ -53,6 +58,10 @@ that excites _you_. Send me:
 
 :::
 
+## Creative works and datasets
+
+<OutputsList />
+
 ## Peer-reviewed publications
 
 <ListFilter label="Filter publications" noun="publications">
@@ -60,5 +69,7 @@ that excites _you_. Send me:
 </ListFilter>
 
 ## Curated livecoding performances
+
+[Livecoding portfolio](/livecoding/) · [Research statement](/livecoding/research-statement/)
 
 <PerformancesList />

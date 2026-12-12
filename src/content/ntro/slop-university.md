@@ -1,6 +1,15 @@
 ---
 key: "swift2026slopuniversity"
 title: "Slop University"
+page:
+  summary: "A typesetter gives real and fabricated documents the same fictional university branding. Which ones can you spot?"
+  links:
+    - label: Visit Slop University
+      url: https://slop.university/
+    - label: Colophon
+      url: https://slop.university/colophon/
+    - label: Source code
+      url: https://github.com/benswift/slop-university
 authors:
   - name: "Ben Swift"
     orcid: "0000-0003-2138-5969"

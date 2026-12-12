@@ -207,6 +207,7 @@ describe("applyNtro", () => {
 describe("ntroSchema", () => {
   const record = {
     key: "k",
+    page: { summary: "Public description", links: [] },
     title: "T",
     authors: [{ name: "Ben Swift" }],
     year: 2022,

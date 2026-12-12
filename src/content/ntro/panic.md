@@ -1,6 +1,13 @@
 ---
 key: "swiftschmidt2022panic"
 title: "PANIC!: Playground AI Network for Interactive Creativity"
+page:
+  summary: "What happens when you feed a model its own output? Visitors wire up a chain of generative models and watch the meaning drift from one iteration to the next. We showed PANIC! at Australian Cybernetic in 2022, SXSW Sydney in 2024 and NIME in 2025."
+  links:
+    - label: Installation at ANU
+      url: https://cybernetics.anu.edu.au/projects/panic/
+    - label: Source code
+      url: https://github.com/ANUcybernetics/panic
 authors:
   - name: "Ben Swift"
     orcid: "0000-0003-2138-5969"

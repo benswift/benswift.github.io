@@ -1,11 +1,16 @@
 ---
+import { portfolio } from "../../utils/works";
+import { workBibtex } from "../../utils/citation";
+import CiteWidget from "../../components/CiteWidget.astro";
 import PageLayout from "../../layouts/PageLayout.astro";
 import TextImage from "../../components/TextImage.astro";
 import { formatDate } from "../../utils/date";
 import { livecodingCollection } from "../../data/livecoding-collection";
 import { getGigs } from "../../utils/gigs";
 
-const gigs = (await getGigs()).map((gig) => ({
+const entries = await getGigs();
+const work = portfolio(entries);
+const gigs = entries.map((gig) => ({
   title: gig.data.title,
   url: gig.url,
   dateStr: gig.data.date,
@@ -18,7 +23,7 @@ const firstYear = gigs.at(-1)?.dateStr.slice(0, 4);
 const lastYear = gigs.at(0)?.dateStr.slice(0, 4);
 ---
 
-<PageLayout title="Livecoding" relativePath="src/pages/livecoding/index.astro">
+<PageLayout work={work} title="Livecoding" relativePath="src/pages/livecoding/index.astro">
   <TextImage
     file="pages/extempore-live-set.webp"
     alt="Ben in silhouette at a laptop on a lectern, with the Extempore code from one of his live sets behind him, drawn in typed text"
@@ -46,9 +51,8 @@ const lastYear = gigs.at(0)?.dateStr.slice(0, 4);
 
   <p>
     Taken together, these {gigs.length} performances span {firstYear}&ndash;{lastYear}: nearly two
-    decades of live-coding practice, gathered here as a single body of work. Each one is
-    increasingly being given its own DataCite DOI so it can be cited as a research output in its own
-    right.
+    decades of live-coding practice, gathered here as a single body of work. You can cite each
+    performance separately using its DOI.
   </p>
 
   <p>
@@ -63,6 +67,9 @@ const lastYear = gigs.at(0)?.dateStr.slice(0, 4);
     <a href={livecodingCollection.community.url}>Zenodo community</a>
   </p>}
 
+  {work && (
+    <CiteWidget label="Cite the body of work" bibtex={workBibtex(work)} citeKey={work.key} />
+  )}
   <hr />
 
   <ul class="post-list">

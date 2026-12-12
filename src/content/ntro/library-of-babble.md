@@ -1,6 +1,15 @@
 ---
 key: "swift2025libraryofbabble"
 title: "The Library of Babble"
+page:
+  summary: "Each hardback contains a language model trained on a single literary work. Look up the last few words in the book and roll a die to choose the next one. The books are part of the LLMs Unplugged teaching materials."
+  links:
+    - label: The printed volumes
+      url: https://cybernetics.anu.edu.au/projects/library-of-babble/
+    - label: LLMs Unplugged
+      url: https://llmsunplugged.org
+    - label: Archived teaching materials
+      url: https://doi.org/10.5281/zenodo.17403824
 authors:
   - name: "Ben Swift"
     orcid: "0000-0003-2138-5969"

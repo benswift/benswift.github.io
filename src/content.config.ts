@@ -83,8 +83,7 @@ const talks = defineCollection({
   }),
 });
 
-// Non-traditional research outputs #2--#8 plus Slop University (data only: no pages or routes read
-// this collection). NTRO #1 is the `livecoding` collection above. This is the
+// Non-traditional research outputs #2--#8 plus Slop University. NTRO #1 is the `livecoding` collection above. This is the
 // canonical NTRO reference; the `ntro:` blocks in cybernetics-website's
 // _projects/*.md are copies (compare with `pnpm ntro:check`). The body of each
 // file is the research statement (Appendix C form of the ANU NTRO guidelines),

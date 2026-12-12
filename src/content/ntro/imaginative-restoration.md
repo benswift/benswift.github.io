@@ -1,6 +1,13 @@
 ---
 key: "swift2024imaginativerestoration"
 title: "Imaginative Restoration: Rewilding Division"
+page:
+  summary: "Visitors draw creatures on paper and watch them come to life in damaged footage from the National Film and Sound Archive. We installed the work in the foyer of the National Institute of Dramatic Art in Sydney in December 2024."
+  links:
+    - label: Installation at NIDA
+      url: https://cybernetics.anu.edu.au/projects/Imaginative_Restoration/
+    - label: Source code
+      url: https://github.com/ANUcybernetics/imaginative-restoration
 authors:
   - name: "Ben Swift"
     orcid: "0000-0003-2138-5969"

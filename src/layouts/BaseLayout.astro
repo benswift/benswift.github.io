@@ -9,6 +9,7 @@ import { DEFAULT_HERO_ALT, SITE_BASELINE_PHRASES } from "../data/hero";
 import defaultHero from "../assets/og-default.avif";
 
 interface Props {
+  work?: import("../utils/citation").Work;
   title?: string;
   description?: string;
   image?: string;
@@ -59,6 +60,7 @@ const ogImage = await getImage({ src: heroImage, format: "webp", width: 1200, qu
         Not preloaded: at 2.7KB it is only fetched when something renders it. */}
     <Font cssVariable="--font-jost" />
     <Head
+      work={Astro.props.work}
       title={title}
       description={description}
       image={image ?? ogImage.src}
