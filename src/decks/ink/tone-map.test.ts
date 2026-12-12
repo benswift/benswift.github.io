@@ -16,6 +16,7 @@ import {
   placeCodes,
   SAMPLES_X,
   SAMPLES_Y,
+  twoInks,
   TYPE,
   TYPING_STYLES,
   typingPlan,
@@ -159,5 +160,19 @@ describe("typingPlan", () => {
       erase: [],
       type: [],
     });
+  });
+});
+
+describe("twoInks", () => {
+  it("keeps both inks inside the shape and picks out the lower-right edge", () => {
+    const row = "cdeeee".padEnd(GRID_COLS, BLANK);
+    const result = twoInks(row.repeat(4));
+    expect(result.slice(0, 6)).toBe("cdehhh");
+    expect(result.slice(3 * GRID_COLS, 3 * GRID_COLS + 6)).toBe("fghhhh");
+    expect(result.replaceAll(/[^a]/g, "x")).toBe(row.repeat(4).replaceAll(/[^a]/g, "x"));
+  });
+
+  it("keeps the right edge even when the next line starts with ink", () => {
+    expect(twoInks("e".repeat(4 * GRID_COLS)).slice(GRID_COLS - 4, GRID_COLS)).toBe("ehhh");
   });
 });

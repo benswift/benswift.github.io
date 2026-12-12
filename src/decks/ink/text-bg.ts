@@ -15,6 +15,7 @@ import {
   GRID_ROWS,
   gridRowsHtml,
   type RowTyping,
+  twoInks,
   TYPING_STYLES,
   typingPlan,
   type TypingStyle,
@@ -57,7 +58,7 @@ function gridElement(codes: string, words: string): HTMLElement {
   grid.className = "text-bg-grid";
   grid.style.setProperty("--tb-cols", String(GRID_COLS));
   grid.style.setProperty("--tb-rows", String(GRID_ROWS));
-  grid.innerHTML = gridRowsHtml(codes, words)
+  grid.innerHTML = gridRowsHtml(twoInks(codes), words)
     .map((row) => `<span class="text-bg-row">${row}</span>`)
     .join("");
   return grid;
@@ -139,15 +140,14 @@ export function mountTextBg() {
   layer.setAttribute("aria-hidden", "true");
   slides.prepend(layer);
 
-  // An export captures each slide as it lands, so nothing is left typing.
-  const still =
-    params.has("astromotion-export") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let shown = blankCodes();
   let style: TypingStyle | undefined;
   // `?typing=bloom` keeps to one way of typing, for looking at it.
   const forced = TYPING_STYLES.find((name) => name === params.get("typing"));
   let typing: Animation[] = [];
   let settle = nothing;
+  motion.addEventListener("change", () => settle());
 
   function show(slide: Element) {
     // A picture still being typed is finished at once, and retyped from there.
@@ -174,7 +174,7 @@ export function mountTextBg() {
       }
     };
     settle = finish;
-    if (still) {
+    if (motion.matches || params.has("astromotion-export")) {
       finish();
       return;
     }

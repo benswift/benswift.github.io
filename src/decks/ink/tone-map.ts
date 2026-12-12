@@ -138,6 +138,19 @@ export function clearBoxes(codes: string, boxes: readonly Box[], pad = 1): strin
   return cells.join("");
 }
 
+// Keep the second ink inside the stencil. A copy shifted up and left
+// leaves a coloured strip on the lower-right edges, including cut-outs.
+export function twoInks(codes: string): string {
+  const edge: Record<string, string> = { c: "f", d: "g", e: "h" };
+  return Array.from(codes, (code, i) => {
+    if (code === BLANK) return code;
+    const shifted = i + 2 * GRID_COLS + 3;
+    const exposed =
+      i % GRID_COLS >= GRID_COLS - 3 || shifted >= codes.length || codes[shifted] === BLANK;
+    return exposed ? edge[code] : code;
+  }).join("");
+}
+
 const escapeHtml = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 

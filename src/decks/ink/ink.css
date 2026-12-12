@@ -18,6 +18,7 @@ html:root {
   --ink-indigo: oklch(40% 0.19 285deg);
   --ink-teal: oklch(48% 0.09 200deg);
   --accent: var(--ink-indigo);
+  --second-ink: var(--ink-rust);
 
   --paper: oklch(from var(--accent) 98.7% 0.006 h);
   --text: oklch(from var(--accent) 25% 0.075 h);
@@ -60,6 +61,7 @@ html:has(meta[name="deck-ink"][content="navy"]) {
 
 html:has(meta[name="deck-ink"][content="forest"]) {
   --accent: var(--ink-forest);
+  --second-ink: var(--ink-plum);
 }
 
 html:has(meta[name="deck-ink"][content="plum"]) {
@@ -72,10 +74,12 @@ html:has(meta[name="deck-ink"][content="teal"]) {
 
 html:has(meta[name="deck-ink"][content="rust"]) {
   --accent: var(--ink-rust);
+  --second-ink: var(--ink-indigo);
 }
 
 html:has(meta[name="deck-ink"][content="oxblood"]) {
   --accent: var(--ink-oxblood);
+  --second-ink: var(--ink-teal);
 }
 
 /* The typed background: one layer behind every slide, in the grid of cells
@@ -131,6 +135,21 @@ html .reveal .slides .tb-d {
 
 html .reveal .slides .tb-e {
   color: oklch(from var(--accent) 27% calc(c * 0.85) h);
+  font-weight: 800;
+}
+
+html .reveal .slides .tb-f {
+  color: oklch(from var(--second-ink) 68% calc(c * 0.8) h);
+  font-weight: 600;
+}
+
+html .reveal .slides .tb-g {
+  color: oklch(from var(--second-ink) 57% c h);
+  font-weight: 700;
+}
+
+html .reveal .slides .tb-h {
+  color: oklch(from var(--second-ink) 48% c h);
   font-weight: 800;
 }
 
