@@ -29,6 +29,7 @@
     "test:integration": "vitest run --project integration",
     "typecheck": "astro check && svelte-check --tsconfig ./tsconfig.json",
     "zenodo:collection": "node scripts/zenodo-collection.ts",
+    "zenodo:links": "node scripts/zenodo-links.ts",
     "zenodo:deposit": "node scripts/zenodo-deposit.ts"
   },
   "dependencies": {

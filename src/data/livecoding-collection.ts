@@ -3,6 +3,8 @@
 // Community. Cite the conceptDoi — it is stable as gigs are appended.
 
 export interface LivecodingCollection {
+  title: string;
+  date: string;
   doi: string;
   conceptDoi: string;
   doiUrl: string;
@@ -10,6 +12,8 @@ export interface LivecodingCollection {
 }
 
 export const livecodingCollection: LivecodingCollection | null = {
+  title: "Live-coding performances: a body of work (2008–present)",
+  date: "2026-06-18",
   doi: "10.5281/zenodo.20743615",
   conceptDoi: "10.5281/zenodo.20743614",
   doiUrl: "https://doi.org/10.5281/zenodo.20743614",

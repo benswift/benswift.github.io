@@ -5,7 +5,7 @@ type: guide
 created_date: '2026-11-13T20:55:00Z'
 ---
 
-This document holds the process notes behind Ben's non-traditional research outputs (NTROs). The per-output data --- category, sub-category, standard vs major, FoR codes, DOIs, verification evidence, RP+ lodgement status and the research statement itself --- is the `ntro` content collection (`src/content/ntro/*.md`, schema in `src/utils/content-schemas.ts`). NTRO #1, the live-coding body of work, is the `livecoding` collection plus `src/data/livecoding-research-statement.md`. The collection is data only: no page reads it. cybernetics-website's `ntro:` blocks are copies; `pnpm ntro:check` compares them.
+This document holds the process notes behind Ben's non-traditional research outputs (NTROs). The per-output data --- category, sub-category, standard vs major, FoR codes, DOIs, verification evidence, RP+ lodgement status and the research statement itself --- is the `ntro` content collection (`src/content/ntro/*.md`, schema in `src/utils/content-schemas.ts`). NTRO #1, the live-coding body of work, is the `livecoding` collection plus `src/data/livecoding-research-statement.md`. The research pages use the public summaries, credits, links and citation data. cybernetics-website's `ntro:` blocks are copies; `pnpm ntro:check` compares them.
 
 The fields follow the _ANU Guidelines for Research in Creative Works and other Non-Traditional Research Outputs_ (Draft V10, 29 Jan 2019) and the ARC/ERA framework, and the research statements are written to be lifted verbatim into RP+/ARIES and into promotion cases. The CV's `#ntro` plates are the compressed shop-window.
 
@@ -52,10 +52,7 @@ A June 2026 audit of the live Zenodo records behind these outputs settled the
 following conventions; the records and their source repos still need bringing
 into line with them (tracked in backlog).
 
-- **Cite concept DOIs, not version DOIs.** Every NTRO and every performance now
-  cites the concept (all-versions) DOI, which redirects to the latest archived
-  version. Four NTROs and the five live-coding performances were previously
-  citing fixed version DOIs and have been switched.
+- Cite the concept DOI for the portfolio and each work in `ntro`. For individual performances use the version DOI recorded in `livecoding`, matching the portfolio’s `HasPart` links and ANU records.
 - **Resource type and licence live in the `ntro` records** (`upload_type`,
   `license`) and reach Zenodo through `pnpm ntro:zenodo --update`, a metadata
   edit in place with no new DOI. A creative work takes a Creative Commons
@@ -76,7 +73,7 @@ into line with them (tracked in backlog).
   Zenodo page then routes readers to the canonical site; this is the practical
   middle ground short of minting DOIs that resolve to my own site (the someday
   item). Add it to the published record in place (no new DOI): `ntro:zenodo`
-  pushes only related-work DOIs and leaves URL identifiers as they are.
+  pushes only related-work DOIs. Run `mise exec -- pnpm zenodo:links --update` after deployment to add the site URLs.
 - **Co-creator ORCIDs.** A registry search (June 2026) found a claimable ORCID
   only for Sungyeon Hong (0000-0002-9897-1205, co-author of the SMC paper).
   Andrew Sorensen, Giovanni Muzio (only an empty namesake record), Leon Volbers,
@@ -116,7 +113,7 @@ The per-NTRO RP+ subcategory proposals are in each record's `rp_plus` field (liv
 
 ## FoR coding approach
 
-Every DOI in the collection is a **concept (all-versions) DOI** --- each
+Each primary DOI in the `ntro` collection is a **concept (all-versions) DOI** --- each
 resolves to the latest archived version, so the citation never goes stale as a
 living work gains new releases. (_PANIC!_ cites the installation/software
 concept record, not the NIME-proceedings paper record `10.5281/zenodo.17800975`,

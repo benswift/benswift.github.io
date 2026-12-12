@@ -132,6 +132,10 @@ function buildCreators(gig: Gig) {
 
 function buildRelated(gig: Gig, slug: string) {
   const rel: { relation: string; identifier: string; resource_type?: string }[] = [];
+  rel.push({
+    relation: "isDocumentedBy",
+    identifier: "https://benswift.me/livecoding/" + slug + "/",
+  });
   for (const v of gig.videos ?? []) {
     rel.push({ relation: "isVariantFormOf", identifier: v.url, resource_type: "video" });
   }

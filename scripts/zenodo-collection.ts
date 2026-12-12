@@ -165,7 +165,10 @@ function buildMetadata(statementHtml: string, gigDois: string[], communityAvaila
       "computer music",
       "body of work",
     ],
-    related_identifiers: gigDois.map((doi) => ({ relation: "hasPart", identifier: doi })),
+    related_identifiers: [
+      ...gigDois.map((doi) => ({ relation: "hasPart", identifier: doi })),
+      { relation: "isDocumentedBy", identifier: "https://benswift.me/livecoding/" },
+    ],
     notes: "Body-of-work umbrella record for Ben Swift's live-coding performances.",
     access_right: "open",
     license: "cc-by-sa-4.0",
@@ -242,6 +245,8 @@ function writeSiteData(state: CollectionState) {
 // Community. Cite the conceptDoi — it is stable as gigs are appended.
 
 export interface LivecodingCollection {
+  title: string;
+  date: string;
   doi: string;
   conceptDoi: string;
   doiUrl: string;
@@ -249,6 +254,8 @@ export interface LivecodingCollection {
 }
 
 export const livecodingCollection: LivecodingCollection | null = {
+  title: ${JSON.stringify(COLLECTION_TITLE)},
+  date: ${JSON.stringify(TODAY)},
   doi: ${JSON.stringify(state.doi)},
   conceptDoi: ${JSON.stringify(conceptDoi)},
   doiUrl: ${JSON.stringify(`https://doi.org/${conceptDoi}`)},

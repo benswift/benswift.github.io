@@ -242,12 +242,13 @@ after you push.
 ## NTRO data
 
 `src/content/ntro/*.md` (the `ntro` collection) is the canonical reference for
-Ben's non-traditional research outputs #2--#8 and Slop University: data only, no
-pages or routes read it. NTRO #1 is the `livecoding` collection. Process notes
+Ben's non-traditional research outputs #2--#8 and Slop University. Only publish public fields on the research pages. NTRO #1 is the `livecoding` collection. Process notes
 (RP+ lodgement, Zenodo hygiene) are in `backlog/docs/`. The `ntro:` blocks in
 cybernetics-website's `_projects/*.md` are copies; `pnpm ntro:check` compares
 them (local only, never in CI) and exits non-zero on a difference --- fix the
 copy there, not here.
+
+After deploying new pages, run `mise exec -- pnpm zenodo:links --update` to link them from Zenodo.
 
 The collection is pushed to Zenodo by `pnpm ntro:zenodo` (run via
 `mise exec --`): it compares each record with its Zenodo record by default, and
