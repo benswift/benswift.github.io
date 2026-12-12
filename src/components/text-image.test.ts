@@ -9,6 +9,11 @@ describe("gridRows", () => {
 });
 
 describe("toneLevels", () => {
+  it("preserves the chosen ink levels despite large areas of paper", () => {
+    const pixels = [255, 255, 255, 255, 177, 98, 20];
+    expect(toneLevels(pixels, { palette: [0, 4, 6, 7] })).toEqual([0, 0, 0, 0, 4, 6, 7]);
+  });
+
   it("makes black full ink and white paper", () => {
     const levels = toneLevels([0, 255]);
     expect(levels[0]).toBe(TEXT_IMAGE_LEVELS - 1);
@@ -27,12 +32,21 @@ describe("toneLevels", () => {
 });
 
 describe("textStream", () => {
+  it("removes wide emoji but preserves the diagonal separator", () => {
+    expect(textStream(["Ben🎹", "Swift"])).toBe("Ben·→·Swift·↗·");
+  });
+
   it("joins the phrases with separators and shows spaces as dots", () => {
     expect(textStream(["Ben Swift", "livecoding"])).toBe("Ben·Swift·→·livecoding·↗·");
   });
 });
 
 describe("textImageRows", () => {
+  it("keeps full-width characters in one cell each", () => {
+    const [row] = textImageRows([4, 4], 2, "威海");
+    expect(row).toContain('<span class="ti-wide">威</span><span class="ti-wide">海</span>');
+  });
+
   it("lays the stream out in reading order, one span per run of a level", () => {
     expect(textImageRows([7, 7, 0, 3, 3, 3], 3, "abcd")).toEqual([
       '<span class="ti-7">ab</span><span class="ti-0">c</span>',

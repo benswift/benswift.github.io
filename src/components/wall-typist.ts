@@ -15,7 +15,7 @@ function span(className: string): HTMLSpanElement {
   return el;
 }
 
-function readPaused(): boolean {
+export function readPaused(): boolean {
   try {
     return localStorage.getItem(PAUSED_KEY) === "1";
   } catch {
@@ -158,7 +158,12 @@ export function mountWall(wall: HTMLElement, toggle: HTMLButtonElement | null) {
   }
 
   function sync() {
-    const run = onScreen && !paused && !document.hidden && !reducedMotion.matches;
+    const run =
+      !document.querySelector(".text-image-grid[data-typing]") &&
+      onScreen &&
+      !paused &&
+      !document.hidden &&
+      !reducedMotion.matches;
     if (run && timer === undefined) {
       step();
     } else if (!run && timer !== undefined) {
@@ -191,6 +196,7 @@ export function mountWall(wall: HTMLElement, toggle: HTMLButtonElement | null) {
     sync();
   });
   document.addEventListener("visibilitychange", sync);
+  document.addEventListener("image-typing", sync);
   new IntersectionObserver(([entry]) => {
     onScreen = entry.isIntersecting;
     sync();

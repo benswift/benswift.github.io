@@ -1,7 +1,6 @@
 ---
 import type { ImageMetadata } from "astro";
 import sharp from "sharp";
-import { SITE_BASELINE_PHRASES } from "@/data/hero";
 import { gridRows, textImageRows, textStream, toneLevels } from "./text-image";
 
 interface Props {
@@ -15,17 +14,11 @@ interface Props {
   // For sources drawn one flat block per cell, which smoothing would blur
   // into the cells beside each mark.
   crisp?: boolean;
-  phrases?: readonly string[];
+  palette?: readonly number[];
+  phrases: readonly string[] | Promise<readonly string[]>;
 }
 
-const {
-  file,
-  alt,
-  cols = 128,
-  invert = false,
-  crisp = false,
-  phrases = SITE_BASELINE_PHRASES,
-} = Astro.props;
+const { file, alt, cols = 128, invert = false, crisp = false, palette, phrases } = Astro.props;
 
 // The glob checks the file exists and makes the build watch it.
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
@@ -47,14 +40,26 @@ const pixels = await sharp(source)
   .extractChannel(0)
   .raw()
   .toBuffer();
-const lines = textImageRows(toneLevels(pixels, { invert }), cols, textStream(phrases));
+const lines = textImageRows(
+  toneLevels(pixels, { invert, palette }),
+  cols,
+  textStream(await phrases),
+);
 ---
 
 <figure class="picture-container text-image" data-pagefind-ignore>
-  <div class="text-image-frame" role="img" aria-label={alt}>
-    <pre class="text-image-grid" style={`--cols:${cols}`} aria-hidden="true">{
+  <div class="text-image-frame">
+    <pre class="text-image-grid" style={`--cols:${cols}`} role="img" aria-label={alt}>{
       lines.map((line) => <span class="text-image-row" set:html={line} />)
-    }<span class="text-image-caret"></span></pre>
+    }</pre>
+    <button
+      type="button"
+      class="text-image-zoom"
+      aria-label="Magnify the lettering. Use arrow keys to move and Escape to close."
+      aria-pressed="false"
+      hidden
+    ></button>
+    <div class="text-image-lens" aria-hidden="true" hidden></div>
   </div>
 </figure>
 
@@ -69,6 +74,7 @@ const lines = textImageRows(toneLevels(pixels, { invert }), cols, textStream(phr
 <style>
   .text-image-frame {
     container-type: inline-size;
+    position: relative;
   }
 
   /* Sized so `--cols` cells fill the frame's width exactly. */
@@ -78,6 +84,7 @@ const lines = textImageRows(toneLevels(pixels, { invert }), cols, textStream(phr
     padding: 0;
     border: 0;
     overflow: hidden;
+    mask-image: none;
     font-family: var(--font-family-mono);
     font-size: calc(100cqi / (var(--cols) * 0.6));
     line-height: 1;
@@ -85,8 +92,22 @@ const lines = textImageRows(toneLevels(pixels, { invert }), cols, textStream(phr
     user-select: none;
   }
 
+  @media screen {
+    .text-image-grid[data-waiting] {
+      visibility: hidden;
+    }
+  }
+
   .text-image-row {
     display: block;
+  }
+
+  /* CJK fallback fonts give Han characters a full em. */
+  .text-image-grid :global(.ti-wide) {
+    display: inline-block;
+    width: 0.6em;
+    transform: scaleX(0.6);
+    transform-origin: left;
   }
 
   /* The tone ramp, from the paper to the section's darkest ink. */
@@ -130,36 +151,50 @@ const lines = textImageRows(toneLevels(pixels, { invert }), cols, textStream(phr
     font-weight: 800;
   }
 
-  .text-image-caret {
-    display: none;
-  }
-
-  /* Until text-image-typist.ts has typed it (or decided not to), each row
-     shows only its first `--typed` cells. Hidden in CSS, not by the script,
-     so a picture in view at load doesn't flash up before the typing starts. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .text-image-grid:not([data-typed]) .text-image-row:not([data-done]) {
-      clip-path: inset(0 calc(100% - var(--typed, 0) * 1ch) 0 0);
-    }
-  }
-
-  .text-image-grid[data-caret] .text-image-caret {
+  .text-image-zoom {
     position: absolute;
-    inset-block-start: calc(var(--caret-row, 0) * 1lh + 0.13em);
-    inset-inline-start: calc(var(--caret-col, 0) * 1ch);
-    display: block;
-    inline-size: 0.12em;
-    block-size: 0.74em;
-    background: var(--text-color);
+    inset: 0;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+    touch-action: pan-y pinch-zoom;
+    -webkit-touch-callout: none;
   }
 
-  .text-image-grid[data-caret][data-typed] .text-image-caret {
-    animation: text-image-caret 1s steps(1) infinite;
+  .text-image-zoom:focus-visible {
+    outline-offset: -3px;
   }
 
-  @keyframes text-image-caret {
-    50% {
-      opacity: 0;
+  .text-image-lens {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(14rem, 58cqi);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--background-color);
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 4px 20px color-mix(in srgb, var(--text-color) 15%, transparent);
+    pointer-events: none;
+  }
+
+  .text-image-lens .text-image-grid {
+    width: 100cqi;
+    transform-origin: top left;
+  }
+
+  .text-image-lens :global(.ti-0) {
+    color: var(--text-2);
+    font-weight: 400;
+  }
+
+  @media print {
+    .text-image-lens,
+    .text-image-zoom {
+      display: none;
     }
   }
 </style>

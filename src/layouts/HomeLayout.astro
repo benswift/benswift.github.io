@@ -1,5 +1,6 @@
 ---
 import { getPosts } from "../utils/posts";
+import TextImage from "../components/TextImage.astro";
 import BaseLayout from "./BaseLayout.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import { SITE_BASELINE_PHRASES } from "../data/hero";
@@ -29,6 +30,11 @@ const wallPhrases = [...SITE_BASELINE_PHRASES, ...blogTitles];
     <p class="home-role">Leading <em>Human-Scale AI</em> at the Cybernetic Studio</p>
   </Fragment>
 
+  <TextImage
+    file="pages/ben-portrait-2026.avif"
+    alt="Portrait of Ben in glasses and a moustache, head tilted, drawn in typed text"
+    phrases={blogTitles}
+  />
   <slot />
   <SiteFooter slot="footer" relativePath="src/pages/index.mdx" />
 </BaseLayout>

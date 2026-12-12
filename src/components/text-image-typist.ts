@@ -1,69 +1,52 @@
-// Types a TextImage out in reading order the first time it scrolls into
-// view, so the picture develops line by line. The wall's pause toggle and
-// reduced motion both leave it fully drawn.
+import { mountLens } from "./text-image-lens";
+import { readPaused } from "./wall-typist";
 
-const TYPE_MS = 6000;
-const PAUSED_KEY = "wall-paused";
-
-function readPaused(): boolean {
-  try {
-    return localStorage.getItem(PAUSED_KEY) === "1";
-  } catch {
-    return false;
-  }
+// Lay down every fourth line, halve the gaps, then fill the remaining lines.
+function reveal(row: HTMLElement, index: number, count: number, cols: number) {
+  const [start, spread, duration] =
+    index % 4 === 0 ? [0, 250, 320] : index % 2 === 0 ? [450, 950, 480] : [1350, 1900, 600];
+  return row.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], {
+    delay: start + spread * (index / count) + Math.random() * 100,
+    duration,
+    easing: `steps(${Math.ceil(cols / 4)})`,
+    fill: "backwards",
+  });
 }
 
 export function mountTextImage(grid: HTMLElement) {
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const toggle = document.querySelector(".wall-toggle");
   const rows = [...grid.querySelectorAll<HTMLElement>(".text-image-row")];
   const cols = Number(getComputedStyle(grid).getPropertyValue("--cols"));
-  const total = rows.length * cols;
-  let frame: number | undefined;
+  let animations: Animation[] = [];
+
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    grid.removeAttribute("data-waiting");
+    grid.dataset.typing = "";
+    document.dispatchEvent(new Event("image-typing"));
+    animations = rows.map((row, i) => reveal(row, i, rows.length, cols));
+    void Promise.all(animations.map((a) => a.finished)).then(finish, finish);
+  });
 
   function finish() {
-    if (frame !== undefined) cancelAnimationFrame(frame);
-    grid.dataset.typed = "";
+    observer.disconnect();
+    toggle?.removeEventListener("click", finish);
+    motion.removeEventListener("change", finish);
+    grid.removeAttribute("data-waiting");
+    for (const animation of animations) animation.cancel();
+    animations = [];
+    if (grid.hasAttribute("data-typing")) {
+      grid.removeAttribute("data-typing");
+      document.dispatchEvent(new Event("image-typing"));
+    }
   }
 
-  if (total === 0 || readPaused() || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    finish();
-    return;
-  }
-
-  function type() {
-    grid.dataset.caret = "";
-    let typed = 0;
-    let doneRows = 0;
-    let last = performance.now();
-    const step = (now: number) => {
-      // Uneven bursts read as typing; the cap stops a hidden tab catching up
-      // all at once.
-      const dt = Math.min(now - last, 50);
-      last = now;
-      typed = Math.min(total, typed + (dt / TYPE_MS) * total * (0.2 + Math.random() * 1.6));
-      const row = Math.floor(typed / cols);
-      const col = Math.floor(typed % cols);
-      for (; doneRows < Math.min(row, rows.length); doneRows++) {
-        rows[doneRows].dataset.done = "";
-      }
-      if (row < rows.length) rows[row].style.setProperty("--typed", String(col));
-      grid.style.setProperty("--caret-row", String(Math.min(row, rows.length - 1)));
-      grid.style.setProperty("--caret-col", String(row < rows.length ? col : cols));
-      if (typed < total) frame = requestAnimationFrame(step);
-      else finish();
-    };
-    frame = requestAnimationFrame(step);
-  }
-
-  // Pausing the wall mid-type finishes the picture instead.
-  document.querySelector(".wall-toggle")?.addEventListener("click", finish);
-
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      type();
-    },
-    { threshold: 0.25 },
-  );
+  mountLens(grid, finish);
+  if (!cols || readPaused() || motion.matches) return;
+  toggle?.addEventListener("click", finish);
+  motion.addEventListener("change", finish);
+  grid.dataset.waiting = "";
   observer.observe(grid);
 }

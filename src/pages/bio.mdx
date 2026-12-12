@@ -5,11 +5,14 @@ relativePath: src/pages/bio.mdx
 image: /assets/images/posts/bio.svg
 ---
 
+import { bioPhrases } from "../data/image-phrases";
 import TextImage from "../components/TextImage.astro";
 
 <TextImage
   file="pages/ben-headshot-ink.webp"
   alt="Ben smiling in thick-rimmed glasses, with curly hair and stubble, drawn in typed text"
+  phrases={bioPhrases()}
+  palette={[0, 4, 6, 7]}
   crisp
 />
 

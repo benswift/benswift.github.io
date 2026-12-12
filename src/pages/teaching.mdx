@@ -5,6 +5,7 @@ relativePath: src/pages/teaching.mdx
 image: /assets/images/posts/teaching.svg
 ---
 
+import { teachingPhrases } from "../data/image-phrases";
 import TextImage from "../components/TextImage.astro";
 
 Computers are just so _useful_ in all domains of human endeavour, and giving
@@ -14,6 +15,8 @@ really enjoy it, too :)
 <TextImage
   file="pages/ben-teaching-gesture.webp"
   alt="Ben mid-explanation with one hand raised, presenting LLMs Unplugged at the ANU School of Cybernetics in August 2026, drawn in typed text"
+  phrases={teachingPhrases()}
+  palette={[0, 5, 7]}
   crisp
 />
 

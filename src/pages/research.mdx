@@ -6,6 +6,7 @@ image: /assets/images/posts/research.svg
 ---
 
 import ListFilter from "../components/ListFilter.astro";
+import { loadPublications } from "../data/bibliography";
 import TextImage from "../components/TextImage.astro";
 import PublicationsList from "../components/PublicationsList.astro";
 import PerformancesList from "../components/PerformancesList.astro";
@@ -20,6 +21,8 @@ creativity, and public understanding. My research interests include:
 <TextImage
   file="pages/perceptron-apparatus-top.webp"
   alt="The Perceptron Apparatus seen from above, a round wooden table top with rings of slots, drawn in typed text"
+  phrases={loadPublications().map((pub) => pub.title)}
+  palette={[0, 4, 6, 7]}
   crisp
 />
 

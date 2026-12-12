@@ -22,6 +22,7 @@ const lastYear = gigs.at(0)?.dateStr.slice(0, 4);
   <TextImage
     file="pages/extempore-live-set.webp"
     alt="Ben in silhouette at a laptop on a lectern, with the Extempore code from one of his live sets behind him, drawn in typed text"
+    palette={[0, 4, 5, 7]}
     crisp
     phrases={[
       ...new Set(gigs.flatMap((gig) => (gig.venue ? [gig.title, gig.venue] : [gig.title]))),

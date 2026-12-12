@@ -106,10 +106,7 @@ function slidePhrases(section: Element): string[] {
   const walk = (node: unknown) => {
     if (typeof node !== "object" || node === null || !("type" in node)) return;
     if (node.type === "heading" || node.type === "paragraph") {
-      // An emoji is two cells wide and would push its row out of line.
-      const phrase = text(node)
-        .replaceAll(/\p{Extended_Pictographic}|\u200d|\ufe0f/gu, "")
-        .trim();
+      const phrase = text(node).trim();
       if (phrase) phrases.push(phrase);
     } else if (node.type !== "code" && "children" in node && Array.isArray(node.children)) {
       node.children.forEach(walk);
