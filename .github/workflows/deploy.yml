@@ -5,10 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: pages
@@ -16,6 +13,9 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: write
+      pages: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,9 +32,8 @@ jobs:
         uses: actions/cache@v6.1.0
         with:
           path: ${{ env.STORE_PATH }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
+          # A partial restore accumulates obsolete packages on each lockfile change.
+          key: ${{ runner.os }}-pnpm-v2-${{ hashFiles('pnpm-lock.yaml', 'mise.lock') }}
 
       - name: Setup Pages
         uses: actions/configure-pages@v6.0.0
@@ -42,15 +41,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Cache Astro build cache
-        # node_modules/.astro holds the image service's transform cache
-        # (~2500 avif/webp encodes, the dominant build cost) plus downloaded
-        # fonts. Keyed on sha so every run saves its updated cache;
-        # restore-keys picks up the most recent one.
+      - name: Check formatting
+        run: pnpm run format:check
+
+      - name: Cache Astro images and fonts
+        # Reuse the last cache for incremental transforms when assets change.
         uses: actions/cache@v6.1.0
         with:
           path: node_modules/.astro
-          key: ${{ runner.os }}-astro-build-${{ github.sha }}
+          key: >-
+            ${{ runner.os }}-astro-build-${{ hashFiles(
+              'pnpm-lock.yaml', 'astro.config.ts', 'src/**/*.woff2',
+              'src/**/*.avif', 'src/**/*.webp', 'src/**/*.png', 'src/**/*.svg',
+              'src/**/*.jpg', 'src/**/*.jpeg', 'src/**/*.gif') }}
           restore-keys: |
             ${{ runner.os }}-astro-build-
 
@@ -61,9 +64,6 @@ jobs:
 
       - name: Lint
         run: pnpm run lint
-
-      - name: Check formatting
-        run: pnpm run format:check
 
       - name: Run tests
         run: pnpm test
@@ -107,6 +107,9 @@ jobs:
           git diff --staged --quiet || (git commit -m "[skip ci] update atproto state" && git push)
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
