@@ -7,9 +7,9 @@ tags: ["livecoding", "extempore", "ai"]
 ---
 
 I've posted a new livecoding set: me and Claude (Fable 5.2) doing a
-post-industrial glitch take on
-[_O Holy Night_](/livecoding/2026-12-13-o-holy-night/) in Extempore. The video
-is on the set's page, with a few notes on why I'm putting it out there.
+post-industrial glitch take on _O Holy Night_ in Extempore.
+[The set's page](/livecoding/2026-12-13-o-holy-night/) has the video and a few
+notes on why I'm putting it out there.
 
 A livecoding Christmas release used to be something of a tradition, going back
 to Impromptu (Extempore's predecessor). Andrew Sorensen started it with
