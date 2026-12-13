@@ -49,7 +49,7 @@ checklist:
   rp_plus_record: false
 verification_evidence:
   - "Cybernetic Studio Press records (CC BY-SA)"
-  - "delivery logs (750+ participants)"
+
   - "ACE 2026 acceptance"
 related_works:
   - relation: "isDocumentedBy"
@@ -80,9 +80,6 @@ bigram, trigram and 4-gram editions. A reader can hold a whole model in their
 hands and generate new text with a die. The contribution is a reproducible,
 openly-published method for unplugged, embodied teaching of generative models.
 
-**Research significance.** The work is published openly through Cybernetic
-Studio Press and has been delivered to more than 750 participants, from Year 5
-classrooms to senior public servants. Its pedagogy is reported in a
-peer-reviewed ACE 2026 paper. Its significance rests on that peer-reviewed
-validation, its open reproducibility, and its reach across very different
-audiences.
+**Research significance.** Cybernetic Studio Press publishes the volumes
+openly. The volumes are used in LLMs Unplugged sessions, and the accompanying
+pedagogy is reported in a peer-reviewed ACE 2026 paper.

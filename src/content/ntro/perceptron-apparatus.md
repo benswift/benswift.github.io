@@ -26,7 +26,7 @@ category_alternates:
 designation: Standard
 individual_contribution:
   percent: 90
-  note: "fabrication by Sam Shellard, Workshop7, University of Canberra"
+  note: "List Sam Shellard (Workshop7, University of Canberra) as a contributor in RP+ and credit his role in fabrication."
 for_codes:
   - code: "460804"
     name: "Computing education"
