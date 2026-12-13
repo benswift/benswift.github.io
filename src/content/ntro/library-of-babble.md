@@ -39,7 +39,8 @@ for_codes:
 for_notes: "NLP because the subject matter is literally n-gram language models; visual communication design (more apt than fine arts) for the typeset LLM Library volumes."
 coding_status: proposed
 rp_plus:
-  subcategory_note: "was Portfolio while Model Citizens (since cancelled) was part of it; re-decide with the FoR validation (TASK-35)"
+  subcategory: "Physical Non-textual work"
+  subcategory_note: "The printed volumes are the output. The LLMs Unplugged teaching website has a separate DOI."
   status: not-lodged
 checklist:
   statement_finalised: false

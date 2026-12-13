@@ -33,6 +33,7 @@ for_codes:
     weight: 30
 coding_status: proposed
 rp_plus:
+  subcategory: "Web-site Based Work"
   status: not-lodged
 checklist:
   statement_finalised: false
@@ -40,5 +41,5 @@ checklist:
   evidence_filed: false
   rp_plus_record: false
 notes:
-  - "Not in the NTRO register: only the cybernetics-website ntro: block exists. No research statement, contribution share, evidence list or RP+ mapping has been drafted yet."
+  - "Research statement, contribution share, institutional affiliation and evidence of significance still to confirm."
 ---
