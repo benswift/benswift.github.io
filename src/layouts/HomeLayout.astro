@@ -46,3 +46,24 @@ const wallPhrases = [...SITE_BASELINE_PHRASES, ...blogTitles];
     color: var(--text-2);
   }
 </style>
+
+<script>
+  import { mountPortrait } from "../components/portrait";
+
+  const portrait = document.querySelector<HTMLElement>(".text-image-frame > .text-image-grid");
+  if (portrait) mountPortrait(portrait);
+</script>
+
+<style is:global>
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .text-image-frame > .text-image-grid[data-portrait] > .text-image-row > span {
+      display: inline-block;
+      translate: var(--push, 0 0);
+      transition: translate 460ms cubic-bezier(0.22, 1.55, 0.4, 1);
+    }
+
+    .text-image-frame > .text-image-grid[data-portrait] > .text-image-row > span[style*="--push"] {
+      transition: translate 85ms ease-out;
+    }
+  }
+</style>
