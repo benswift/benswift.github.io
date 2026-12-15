@@ -50,7 +50,6 @@ const wallPhrases = [...SITE_BASELINE_PHRASES, ...blogTitles];
 <script>
   const grid = document.querySelector<HTMLElement>(".text-image-grid")!;
   const frame = grid.parentElement!;
-  const lens = frame.querySelector(".text-image-lens")!;
   const toggle = document.querySelector(".wall-toggle");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const rows = [...grid.children].map((row) => row.querySelectorAll<HTMLElement>(":scope > span"));
@@ -71,31 +70,27 @@ const wallPhrases = [...SITE_BASELINE_PHRASES, ...blogTitles];
   }
 
   function push(event: PointerEvent) {
-    if (!event.isPrimary || motion.matches || toggle?.ariaPressed === "true") return;
+    if (event.pointerType !== "mouse" || event.buttons) return;
+    if (motion.matches || toggle?.ariaPressed === "true") return;
     if (grid.matches("[data-waiting], [data-typing]")) return;
     cancelAnimationFrame(pending);
     pending = requestAnimationFrame(() => {
       const bounds = grid.getBoundingClientRect();
-      const circle = lens.getBoundingClientRect();
-      const radius = circle.width / 2;
-      const x = (radius ? circle.left + radius : event.clientX) - bounds.left;
-      const y = (radius ? circle.top + radius : event.clientY) - bounds.top;
+      const x = event.clientX - bounds.left;
+      const y = event.clientY - bounds.top;
       const em = bounds.height / rows.length;
-      const reach = radius ? em * 3 : Math.max(32, em * 7);
-      const pushDistance = em * (radius ? 0.45 : 1.35);
+      const reach = Math.max(32, em * 7);
 
       // Read resting positions before moving any letters.
       const offsets = new Map<HTMLElement, string>();
       rows.forEach((runs, i) => {
         const dy = (i + 0.5) * em - y;
-        if (Math.abs(dy) > radius + reach) return;
+        if (Math.abs(dy) > reach) return;
         for (const run of runs) {
           const dx = run.offsetLeft + run.offsetWidth / 2 - x;
           const distance = Math.hypot(dx, dy);
-          const gap = distance - radius;
-          if (gap >= reach || gap < -em) continue;
-          const strength =
-            (pushDistance * (1 - Math.max(0, gap) / reach) ** 2) / Math.max(distance, em);
+          if (distance >= reach) continue;
+          const strength = (1.35 * em * (1 - distance / reach) ** 2) / Math.max(distance, em);
           offsets.set(run, `${dx * strength}px ${dy * strength}px`);
         }
       });
@@ -104,16 +99,15 @@ const wallPhrases = [...SITE_BASELINE_PHRASES, ...blogTitles];
   }
 
   frame.addEventListener("pointermove", push);
-  frame.addEventListener("pointerdown", push);
+  frame.addEventListener("pointerdown", reset);
   frame.addEventListener("pointerleave", reset);
-  frame.addEventListener("lostpointercapture", reset);
   window.addEventListener("blur", reset);
   motion.addEventListener("change", reset);
   toggle?.addEventListener("click", reset);
 </script>
 
 <style is:global>
-  @media screen and (prefers-reduced-motion: no-preference) {
+  @media screen and (any-hover: hover) and (prefers-reduced-motion: no-preference) {
     [data-section="home"] .text-image-frame > .text-image-grid > .text-image-row > span {
       display: inline-block;
       translate: var(--push, 0 0);

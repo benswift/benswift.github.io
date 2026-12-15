@@ -5,6 +5,7 @@ export function mountLens(grid: HTMLElement, finish: () => void) {
   const button = frame.querySelector<HTMLButtonElement>(".text-image-zoom")!;
   const lens = frame.querySelector<HTMLElement>(".text-image-lens")!;
   let copy: HTMLElement | undefined;
+  let touch = false;
   let x = 0;
   let y = 0;
   button.hidden = false;
@@ -40,24 +41,29 @@ export function mountLens(grid: HTMLElement, finish: () => void) {
     button.setAttribute("aria-pressed", "false");
   }
 
-  function point(event: PointerEvent) {
+  function point(event: MouseEvent) {
     const bounds = grid.getBoundingClientRect();
     show(event.clientX - bounds.left, event.clientY - bounds.top);
   }
 
   button.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || !event.isPrimary) return;
+    touch = event.pointerType === "touch";
+    if (touch) return;
     button.setPointerCapture(event.pointerId);
     point(event);
   });
   button.addEventListener("pointermove", (event) => {
-    if (button.hasPointerCapture(event.pointerId)) point(event);
+    if (!touch && button.hasPointerCapture(event.pointerId)) point(event);
   });
-  button.addEventListener("lostpointercapture", close);
+  button.addEventListener("lostpointercapture", () => {
+    if (!touch) close();
+  });
   button.addEventListener("blur", close);
   button.addEventListener("click", (event) => {
-    if (event.detail !== 0) return;
+    if (event.detail !== 0 && !touch) return;
     if (copy) close();
+    else if (event.detail !== 0) point(event);
     else show(grid.offsetWidth / 2, grid.offsetHeight / 2);
   });
   button.addEventListener("keydown", (event) => {
