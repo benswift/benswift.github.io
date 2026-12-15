@@ -82,6 +82,7 @@ const wallPhrases = [...SITE_BASELINE_PHRASES, ...blogTitles];
       const y = (radius ? circle.top + radius : event.clientY) - bounds.top;
       const em = bounds.height / rows.length;
       const reach = radius ? em * 3 : Math.max(32, em * 7);
+      const pushDistance = em * (radius ? 0.45 : 1.35);
 
       // Read resting positions before moving any letters.
       const offsets = new Map<HTMLElement, string>();
@@ -94,7 +95,7 @@ const wallPhrases = [...SITE_BASELINE_PHRASES, ...blogTitles];
           const gap = distance - radius;
           if (gap >= reach || gap < -em) continue;
           const strength =
-            (em * 1.35 * (1 - Math.max(0, gap) / reach) ** 2) / Math.max(distance, em);
+            (pushDistance * (1 - Math.max(0, gap) / reach) ** 2) / Math.max(distance, em);
           offsets.set(run, `${dx * strength}px ${dy * strength}px`);
         }
       });
