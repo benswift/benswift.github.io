@@ -48,22 +48,79 @@ const wallPhrases = [...SITE_BASELINE_PHRASES, ...blogTitles];
 </style>
 
 <script>
-  import { mountPortrait } from "../components/portrait";
+  const grid = document.querySelector<HTMLElement>(".text-image-grid")!;
+  const frame = grid.parentElement!;
+  const lens = frame.querySelector(".text-image-lens")!;
+  const toggle = document.querySelector(".wall-toggle");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const rows = [...grid.children].map((row) => row.querySelectorAll<HTMLElement>(":scope > span"));
+  let pending = 0;
+  let active = new Map<HTMLElement, string>();
 
-  const portrait = document.querySelector<HTMLElement>(".text-image-frame > .text-image-grid");
-  if (portrait) mountPortrait(portrait);
+  function applyOffsets(offsets: Map<HTMLElement, string>) {
+    for (const run of active.keys()) {
+      if (!offsets.has(run)) run.style.removeProperty("--push");
+    }
+    for (const [run, offset] of offsets) run.style.setProperty("--push", offset);
+    active = offsets;
+  }
+
+  function reset() {
+    cancelAnimationFrame(pending);
+    applyOffsets(new Map());
+  }
+
+  function push(event: PointerEvent) {
+    if (!event.isPrimary || motion.matches || toggle?.ariaPressed === "true") return;
+    if (grid.matches("[data-waiting], [data-typing]")) return;
+    cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(() => {
+      const bounds = grid.getBoundingClientRect();
+      const circle = lens.getBoundingClientRect();
+      const radius = circle.width / 2;
+      const x = (radius ? circle.left + radius : event.clientX) - bounds.left;
+      const y = (radius ? circle.top + radius : event.clientY) - bounds.top;
+      const em = bounds.height / rows.length;
+      const reach = radius ? em * 3 : Math.max(32, em * 7);
+
+      // Read resting positions before moving any letters.
+      const offsets = new Map<HTMLElement, string>();
+      rows.forEach((runs, i) => {
+        const dy = (i + 0.5) * em - y;
+        if (Math.abs(dy) > radius + reach) return;
+        for (const run of runs) {
+          const dx = run.offsetLeft + run.offsetWidth / 2 - x;
+          const distance = Math.hypot(dx, dy);
+          const gap = distance - radius;
+          if (gap >= reach || gap < -em) continue;
+          const strength =
+            (em * 1.35 * (1 - Math.max(0, gap) / reach) ** 2) / Math.max(distance, em);
+          offsets.set(run, `${dx * strength}px ${dy * strength}px`);
+        }
+      });
+      applyOffsets(offsets);
+    });
+  }
+
+  frame.addEventListener("pointermove", push);
+  frame.addEventListener("pointerdown", push);
+  frame.addEventListener("pointerleave", reset);
+  frame.addEventListener("lostpointercapture", reset);
+  window.addEventListener("blur", reset);
+  motion.addEventListener("change", reset);
+  toggle?.addEventListener("click", reset);
 </script>
 
 <style is:global>
   @media screen and (prefers-reduced-motion: no-preference) {
-    .text-image-frame > .text-image-grid[data-portrait] > .text-image-row > span {
+    [data-section="home"] .text-image-frame > .text-image-grid > .text-image-row > span {
       display: inline-block;
       translate: var(--push, 0 0);
       transition: translate 460ms cubic-bezier(0.22, 1.55, 0.4, 1);
-    }
 
-    .text-image-frame > .text-image-grid[data-portrait] > .text-image-row > span[style*="--push"] {
-      transition: translate 85ms ease-out;
+      &[style*="--push"] {
+        transition: translate 85ms ease-out;
+      }
     }
   }
 </style>
