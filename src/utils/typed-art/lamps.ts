@@ -1,7 +1,8 @@
 // Lamps over a grid of typed text, each a different shade of the page's ink.
 // The grid's ink stands in their light (radiance.ts), and canvases laid over
-// the lettering tint what the light reaches. One lamp leads and the others
-// keep their places around the middle of the frame, following more slowly.
+// the lettering tint what the light reaches. Either one lamp leads and the
+// others keep their places around the middle of the frame, following more
+// slowly, or the caller puts each lamp where it wants it.
 //
 // The light is worked out once per end of the range of shades and not once
 // per lamp, so more lamps cost nothing.
@@ -46,8 +47,10 @@ export interface Scene {
 }
 
 export interface Lamps {
-  /** Light the lamps, the lead heading for `lead`. */
+  /** Light the lamps, the lead heading for `lead` and the others following. */
   shine: (lead: Point, opacity: number) => void;
+  /** Light the lamps at these places, one each, at once. */
+  hold: (places: readonly Point[], opacity: number) => void;
   dim: () => void;
   /** Read the scene again before the next light: its ink has changed. */
   reset: () => void;
@@ -217,16 +220,17 @@ function draw(rig: Rig, lamps: readonly Point[]) {
   for (const { image, context } of layers) context.putImageData(image, 0, 0);
 }
 
+/** How many lamps there are, for a caller that places each one. */
+export const LAMP_COUNT = LAMPS.length;
+
 /**
  * Lamps drawn on `canvases`, which lie over the scene and each carry three
  * shades (--lamp-1 to --lamp-3). `scene` is read when the lamps are first
- * lit, and returns null while there's nothing to light. `slow` stretches the
- * time the lamps take to reach their places.
+ * lit, and returns null while there's nothing to light.
  */
 export function makeLamps(
   canvases: readonly HTMLCanvasElement[],
   scene: () => Scene | null,
-  slow = 1,
 ): Lamps {
   let rig: Rig | null = null;
   // Where the lamps are, and where the lead is heading.
@@ -235,26 +239,35 @@ export function makeLamps(
   let request = 0;
   let last = 0;
 
-  function step(now: number) {
-    request = 0;
+  function ready(): Rig | null {
     if (!rig) {
       const found = scene();
       rig = found && makeRig(found, canvases);
     }
-    if (!rig) return;
+    return rig;
+  }
+
+  function glow(opacity: number) {
+    for (const canvas of canvases) canvas.style.opacity = String(opacity);
+  }
+
+  function step(now: number) {
+    request = 0;
+    const lit = ready();
+    if (!lit) return;
     const elapsed = now - last;
     last = now;
     let settled = true;
     lamps = LAMPS.map(({ turn, lag }, i) => {
       const goal = place(lead, turn);
       const from = lamps?.[i] ?? goal;
-      const pull = 1 - Math.exp(-elapsed / (lag * slow));
+      const pull = 1 - Math.exp(-elapsed / lag);
       const lamp = { x: from.x + (goal.x - from.x) * pull, y: from.y + (goal.y - from.y) * pull };
       if (Math.hypot(goal.x - lamp.x, goal.y - lamp.y) < 0.002) return goal;
       settled = false;
       return lamp;
     });
-    draw(rig, lamps);
+    draw(lit, lamps);
     if (!settled) request = requestAnimationFrame(step);
   }
 
@@ -267,11 +280,18 @@ export function makeLamps(
   return {
     shine(to, opacity) {
       lead = to;
-      for (const canvas of canvases) canvas.style.opacity = String(opacity);
+      glow(opacity);
       light();
     },
+    hold(places, opacity) {
+      const lit = ready();
+      if (!lit) return;
+      lamps = [...places];
+      glow(opacity);
+      draw(lit, lamps);
+    },
     dim() {
-      for (const canvas of canvases) canvas.style.opacity = "0";
+      glow(0);
       // The next light starts where it lands instead of sliding there.
       lamps = null;
     },
