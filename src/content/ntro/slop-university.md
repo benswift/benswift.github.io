@@ -2,8 +2,11 @@
 key: "swift2026slopuniversity"
 title: "Slop University"
 page:
-  summary: "A typesetter gives real and fabricated documents the same fictional
-    university branding. Which ones can you spot?"
+  summary: "Slop University is a fictional university, made as an artwork. An
+    autonomous software pipeline runs on a timer and generates its research
+    outputs, press releases, researcher profiles and DOIs. A language model can
+    satisfy every proxy that research is judged by (an output, a crest, a DOI, a
+    citation) without understanding anything it produces."
   links:
     - label: Visit Slop University
       url: https://slop.university/

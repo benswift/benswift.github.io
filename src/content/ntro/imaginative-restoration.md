@@ -70,9 +70,9 @@ verification_evidence:
 
 **Research background.** Generative AI is most often discussed as a tool of
 replacement, synthesising what was missing or what never was. _Imaginative
-Restoration_ sits in creative archival practice and asks the opposite. Can the
-same technology be turned toward restoration and play, inviting people to add to
-a damaged cultural record rather than overwrite it?
+Restoration_ sits in creative archival practice and asks whether the same
+technology can be turned toward restoration and play, inviting people to add to
+a damaged cultural record rather than overwrite it.
 
 **Research contribution.** The work is an interactive installation, made with
 the National Institute of Dramatic Art (NIDA) and the National Film and Sound

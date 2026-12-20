@@ -100,36 +100,32 @@ Transformation Agency mandated that every non-corporate Commonwealth entity
 publish an AI transparency statement and keep it current. The result is a live,
 distributed and largely un-curated public record: scores of agencies, each
 maintaining its own statement and editing it over time without announcement.
-This work sits at the intersection of human-centred computing, computational
-text analysis and public-sector accountability. It asks a question the policy
-leaves open. Once transparency is mandated but never aggregated, how can the
-public read the record over time: see what changes, what is copied, what is
-walked back?
+This work is in human-centred computing, computational text analysis and
+public-sector accountability. It asks a question the policy leaves open: once
+transparency is mandated but never aggregated, how can the public read the
+record over time, and see what changes, what is copied and what is walked back?
 
 **Research contribution.** The _APS AI Tracker_ is citable research
 infrastructure that turns that scattered paper trail into a single versioned
 dataset. It scrapes all 126 APSC-listed agencies daily and commits each
 statement to git as structured markdown. Every change is captured with a
 timestamp and a diff: wording softened, capabilities added, claims walked back.
-Three analytical readings sit on top of the corpus. A timeline records every
-change. An embedding-based map shows which statements read alike. A propagation
-explorer measures how much of each statement is bespoke rather than copied from
-the central template; some are 0% original. The contribution is both the open,
-reproducible instrument and the longitudinal dataset it produces, with every
-figure traceable to a source document and a commit. Together they make a diffuse
-compliance regime legible and analysable as a whole.
+Three analyses run over the corpus: a timeline records every change, an
+embedding-based map shows which statements read alike, and a propagation
+explorer measures how much of each statement is bespoke and how much is copied
+from the central template (some are 0% original). The contribution is both the
+open, reproducible instrument and the longitudinal dataset it produces, with
+every figure traceable to a source document and a commit. Together they let a
+compliance regime spread across 126 agencies be read and analysed as a whole.
 
 **Research significance.** The tracker is live and open-source, openly archived
 with a citable DOI. It already documents hundreds of recorded changes across the
-published statements of all 126 agencies. Its significance lies in being the
-only continuous, public, version-controlled account of how the Australian
-Government adopts and accounts for its own use of AI. It is public-interest
-infrastructure, usable by researchers, journalists and the agencies themselves.
-That use is now evidenced from the centre of the policy it observes: in July
-2026 the Digital Transformation Agency --- the body that mandated the
-statements --- wrote unsolicited to commend the tracker and to engage with how
-it classifies agencies falling outside the mandate. It has also been taken up by
-policy-research and regulatory bodies, among them The Australia Institute and
-the Clean Energy Regulator. As a 2025-- living work its citation record is still
-accruing, but its uptake by the institutions it documents is already on the
-record.
+published statements of all 126 agencies. It is the only continuous, public,
+version-controlled account of how the Australian Government adopts and accounts
+for its own use of AI. As public-interest infrastructure it is usable by
+researchers, journalists and the agencies themselves. In July 2026 the Digital
+Transformation Agency --- the body that mandated the statements --- wrote
+unsolicited to commend the tracker and to ask how it classifies agencies falling
+outside the mandate. It has also been taken up by policy-research and regulatory
+bodies, among them The Australia Institute and the Clean Energy Regulator. As a
+2025-- living work, its citation record is still accruing.

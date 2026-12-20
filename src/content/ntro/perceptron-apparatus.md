@@ -59,11 +59,11 @@ verification_evidence:
   - "install photos (Andrew Meares)"
 ---
 
-**Research background.** Modern AI hides its arithmetic inside silicon that runs
-too fast and too small to see. The _Perceptron Apparatus_ works in the public
-understanding of machine learning and the material history of computation. It
-asks where the "intelligence" of a neural network resides once you slow it down
-enough to watch a person perform it by hand.
+**Research background.** The arithmetic of modern AI happens inside silicon that
+runs too fast and too small to see. The _Perceptron Apparatus_ works in the
+public understanding of machine learning and the material history of
+computation. It asks where the "intelligence" of a neural network resides once
+you slow it down enough to watch a person perform it by hand.
 
 **Research contribution.** It is a 1.2-metre hand-cranked instrument. Its seven
 concentric rings perform, by hand, the matrix multiplications and ReLU

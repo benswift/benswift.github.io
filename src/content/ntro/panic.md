@@ -3,10 +3,10 @@ key: "swiftschmidt2022panic"
 title: "PANIC!: Playground AI Network for Interactive Creativity"
 page:
   summary:
-    "What happens when you feed a model its own output? Visitors wire up a chain
-    of generative models and watch the meaning drift from one iteration to the
-    next. We showed PANIC! at Australian Cybernetic in 2022, SXSW Sydney in 2024
-    and NIME in 2025."
+    "Visitors wire up a chain of generative models, each fed the output of the
+    one before, and watch the meaning drift from one iteration to the next. We
+    showed PANIC! at Australian Cybernetic in 2022, SXSW Sydney in 2024 and NIME
+    in 2025."
   links:
     - label: Installation at ANU
       url: https://cybernetics.anu.edu.au/projects/panic/
@@ -95,12 +95,11 @@ become inputs.
 
 **Research contribution.** In _PANIC!_, visitors compose a chain of generative
 models and watch the semantic drift play out live. Outputs stream to gallery
-displays, including a Vestaboard split-flap panel. The work contributes both an
+displays, including a Vestaboard split-flap panel. The work contributes an
 artefact and a method. The artefact is a reconfigurable, public-facing
-instrument for probing multi-model feedback. The method is in the companion
-paper, which uses persistent homology to measure the shape of the loop's
-trajectories. Making the loop playable turns a technical curiosity into
-something an audience can interrogate directly.
+instrument for probing multi-model feedback, and because the loop is playable an
+audience can interrogate it directly. The method is in the companion paper,
+which uses persistent homology to measure the shape of the loop's trajectories.
 
 **Research significance.** The work was peer-selected for the New Interfaces for
 Musical Expression conference (NIME 2025) and shown at SXSW Sydney 2024 and
