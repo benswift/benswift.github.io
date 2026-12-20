@@ -1,10 +1,9 @@
-// Lamps over a text image (TextImage.astro). The pointer leads one lamp and
-// the others keep their places around the middle of the frame, each a
-// different shade of the section's ink. The image's ink stands in their
-// light, and two canvases over the lettering tint what the light reaches:
-// one the ink, one the paper. On a touch screen the lead hangs at a fixed
-// height in the window instead, so the light crosses the image as the page
-// scrolls.
+// Lamps over a text image (TextImage.astro), each a different shade of the
+// section's ink. The image's ink stands in their light, and two canvases
+// over the lettering tint what the light reaches: one the ink, one the
+// paper. The lead lamp hangs at a fixed height in the window, so the light
+// crosses the image as the page scrolls, and the others keep their places
+// around the middle of the frame. A mouse over the image leads instead.
 //
 // The light is worked out once per shade and not once per lamp (see
 // radiance.ts), so more lamps cost nothing.
@@ -31,9 +30,8 @@ const GAIN = 16;
 // The light fades out over this share of the frame at each edge, so a pool
 // never ends on a straight line.
 const EDGE = 0.1;
-// The canvases' opacity under the pointer, and under the hanging lamps.
-const POINTER = 0.85;
-const HANGING = 0.55;
+// The canvases' opacity when the lamps are lit.
+const LIT = 0.8;
 // How far down the window the lead hangs.
 const HANG = 0.42;
 
@@ -202,7 +200,6 @@ export function mountLight(grid: HTMLElement) {
   const frame = grid.parentElement!;
   const canvases = [...frame.querySelectorAll<HTMLCanvasElement>(".text-image-light")];
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const touch = matchMedia("(hover: none)");
   let rig: Rig | null | undefined;
   // Where the lamps are, and where the lead is heading, as shares of the frame.
   let lamps: Point[] | undefined;
@@ -253,13 +250,13 @@ export function mountLight(grid: HTMLElement) {
   // image as the image passes under it.
   function hang() {
     if (pointer) return;
-    if (!onScreen || !touch.matches || still()) return dim();
+    if (!onScreen || still()) return dim();
     const bounds = grid.getBoundingClientRect();
     const passed = (innerHeight * HANG - bounds.top) / bounds.height;
     const past = Math.max(-passed, passed - 1, 0);
     if (past >= 0.5) return dim();
     const y = clamp(passed);
-    shine({ x: 0.2 + 0.6 * y, y }, HANGING * (1 - 2 * past));
+    shine({ x: 0.2 + 0.6 * y, y }, LIT * (1 - 2 * past));
   }
 
   // A finger leaves the lamps hanging: the magnifier is already under it.
@@ -272,7 +269,7 @@ export function mountLight(grid: HTMLElement) {
         x: (event.clientX - bounds.left) / bounds.width,
         y: (event.clientY - bounds.top) / bounds.height,
       },
-      POINTER,
+      LIT,
     );
   }
 
@@ -293,7 +290,6 @@ export function mountLight(grid: HTMLElement) {
     hang();
   }).observe(frame);
   addEventListener("resize", hang);
-  touch.addEventListener("change", hang);
   motion.addEventListener("change", release);
   // After the wall's own listener has recorded the choice.
   document
