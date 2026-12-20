@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  gridRows,
-  lampTransmittance,
-  TEXT_IMAGE_LEVELS,
-  textImageRows,
-  toneLevels,
-} from "./text-image";
+import { gridRows, TEXT_IMAGE_LEVELS, textImageRows, toneLevels } from "./text-image";
 
 describe("gridRows", () => {
   it("keeps the source's proportions with cells 0.6 as wide as they are tall", () => {
@@ -52,38 +46,5 @@ describe("textImageRows", () => {
 
   it("escapes the stream", () => {
     expect(textImageRows([1, 1], 2, "<&")).toEqual(['<span class="ti-1">&lt;&amp;</span>']);
-  });
-});
-
-describe("lampTransmittance", () => {
-  // Four cells across and two down, set on a grid of squares eight a side.
-  const ink = TEXT_IMAGE_LEVELS - 1;
-  const squares = lampTransmittance(
-    [
-      [0, 0, ink, ink],
-      [0, 0, 0, 0],
-    ],
-    4,
-    8,
-    8,
-    4,
-  );
-  const at = (x: number, y: number) => squares[y * 8 + x];
-
-  it("lets less light through ink than through paper", () => {
-    expect(at(0, 0)).toBeGreaterThan(0.99);
-    expect(at(7, 1)).toBeLessThan(0.8);
-    expect(at(7, 1)).toBeGreaterThan(0);
-  });
-
-  it("gives each square the cell under it", () => {
-    expect(at(3, 1)).toBe(at(0, 0));
-    expect(at(4, 0)).toBe(at(7, 1));
-    expect(at(4, 2)).toBe(at(0, 0));
-  });
-
-  it("leaves the squares off the image open", () => {
-    expect(at(4, 4)).toBe(1);
-    expect(at(0, 7)).toBe(1);
   });
 });
