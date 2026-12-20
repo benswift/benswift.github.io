@@ -53,3 +53,32 @@ export function textImageRows(levels: readonly number[], cols: number, stream: s
     return `<span class="ti-${level}">${cells}</span>`;
   });
 }
+
+// The share of a lamp's light (text-image-light.ts) that a cell of full ink
+// stops, and a cell of bare paper.
+const LAMP_INK = 0.25;
+const LAMP_PAPER = 0.006;
+
+/**
+ * How much light each square of the lamp's grid lets through. The grid is
+ * `size` squares a side and the image takes its top left `across` by `down`.
+ * A character cell is taller than a square, so each square takes the ink of
+ * the cell under its centre; squares off the image are open air.
+ */
+export function lampTransmittance(
+  rows: readonly (readonly number[])[],
+  cols: number,
+  size: number,
+  across: number,
+  down: number,
+): Float32Array {
+  const squares = new Float32Array(size * size).fill(1);
+  for (let y = 0; y < down; y++) {
+    const row = rows[Math.floor(((y + 0.5) * rows.length) / down)];
+    for (let x = 0; x < across; x++) {
+      const level = row[Math.floor(((x + 0.5) * cols) / across)] ?? 0;
+      squares[y * size + x] = (1 - LAMP_PAPER) * (1 - (LAMP_INK * level) / (TEXT_IMAGE_LEVELS - 1));
+    }
+  }
+  return squares;
+}

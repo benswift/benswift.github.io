@@ -53,6 +53,8 @@ const lines = textImageRows(
     <pre class="text-image-grid" style={`--cols:${cols}`} role="img" aria-label={alt}>{
       lines.map((line) => <span class="text-image-row" set:html={line} />)
     }</pre>
+    <canvas class="text-image-light" aria-hidden="true"></canvas>
+    <canvas class="text-image-light text-image-glow" aria-hidden="true"></canvas>
     <button
       type="button"
       class="text-image-zoom"
@@ -65,17 +67,22 @@ const lines = textImageRows(
 </figure>
 
 <script>
+  import { mountLight } from "./text-image-light";
   import { mountTextImage } from "./text-image-typist";
 
   for (const grid of document.querySelectorAll<HTMLElement>(".text-image-grid")) {
     mountTextImage(grid);
+    mountLight(grid);
   }
 </script>
 
 <style>
+  /* Its own paper, so the lamp's light blends with the page and the ink. */
   .text-image-frame {
     container-type: inline-size;
     position: relative;
+    isolation: isolate;
+    background: var(--background-color);
   }
 
   /* Sized so `--cols` cells fill the frame's width exactly. */
@@ -152,6 +159,26 @@ const lines = textImageRows(
     font-weight: 800;
   }
 
+  /* The lamp (text-image-light.ts). `color` keeps each letter as dark as it
+     was and gives it the light's hue, so the picture holds its tones. */
+  .text-image-light {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    color: oklch(76% 0.17 70deg);
+    mix-blend-mode: color;
+    pointer-events: none;
+    transition: opacity 0.5s ease-out;
+  }
+
+  /* And a wash on the paper, which is where the ink's shadows show. */
+  .text-image-glow {
+    color: oklch(93% 0.07 85deg);
+    mix-blend-mode: multiply;
+  }
+
   .text-image-zoom {
     position: absolute;
     inset: 0;
@@ -194,6 +221,7 @@ const lines = textImageRows(
 
   @media print {
     .text-image-lens,
+    .text-image-light,
     .text-image-zoom {
       display: none;
     }
