@@ -2,7 +2,8 @@
 key: "swift2026slopuniversity"
 title: "Slop University"
 page:
-  summary: "A typesetter gives real and fabricated documents the same fictional university branding. Which ones can you spot?"
+  summary: "A typesetter gives real and fabricated documents the same fictional
+    university branding. Which ones can you spot?"
   links:
     - label: Visit Slop University
       url: https://slop.university/
@@ -41,5 +42,6 @@ checklist:
   evidence_filed: false
   rp_plus_record: false
 notes:
-  - "Research statement, contribution share, institutional affiliation and evidence of significance still to confirm."
+  - "Research statement, contribution share, institutional affiliation and
+    evidence of significance still to confirm."
 ---
