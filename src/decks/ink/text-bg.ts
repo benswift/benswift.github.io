@@ -4,9 +4,9 @@
 // print view has every slide on its own page, so there each slide gets a grid
 // of its own, already typed.
 //
-// Three lamps (lamps.ts) wash the paper around a picture in shades of the
-// deck's ink, with the picture's shadow in the wash. Each drifts round a
-// slow Lissajous figure of its own for as long as a picture is showing.
+// Three lamps (lamps.ts) wash every slide's paper in shades of the deck's
+// ink, each drifting round a slow Lissajous figure of its own. A picture
+// leaves its shadow in the wash, and so do the words of an `impact` slide.
 
 import { LAMP_COUNT, makeLamps, type Point } from "../../utils/typed-art/lamps";
 import { rowAnimation } from "../../utils/typed-art/row-animation";
@@ -34,6 +34,11 @@ const TEXT_BLOCKS = "h1, h2, h3, h4, p, li, blockquote, pre, table";
 const INK_SHARE: Record<string, number> = { c: 0.45, d: 0.75, e: 1, f: 0.45, g: 0.75, h: 1 };
 // The wash's opacity.
 const LAMP_LIT = 0.7;
+// How much of the lamps' light a word on an `impact` slide stops, against a
+// cell of full ink, and the shares of its line box trimmed from the top and
+// bottom to leave the body of the letters.
+const WORD_INK = 2.4;
+const WORD_TRIM = { top: 0.26, bottom: 0.2 };
 // Each lamp's path: the seconds it takes to swing across the slide and back,
 // and up and down and back. No two share a factor, so the three never fall
 // into step.
@@ -59,20 +64,12 @@ function lampPlaces(seconds: number): Point[] {
   });
 }
 
-function slideCodes(slide: Element): string {
-  const runs = slide.getAttribute("data-tb");
-  if (!runs) return blankCodes();
-  const codes = decodeRuns(runs);
-  if (!slide.hasAttribute("data-tb-full")) return codes;
-
-  // Each line of text as its own box, in canvas pixels.
+/** Where these stretches of a slide's text are drawn, in canvas pixels. */
+function textBoxes(slide: Element, ranges: Iterable<Range>): Box[] {
   const frame = slide.getBoundingClientRect();
   const scale = frame.width / CANVAS_WIDTH;
   const boxes: Box[] = [];
-  for (const block of slide.querySelectorAll(TEXT_BLOCKS)) {
-    if (block.closest("aside.notes")) continue;
-    const range = document.createRange();
-    range.selectNodeContents(block);
+  for (const range of ranges) {
     for (const rect of range.getClientRects()) {
       if (rect.width === 0 || rect.height === 0) continue;
       boxes.push({
@@ -83,7 +80,52 @@ function slideCodes(slide: Element): string {
       });
     }
   }
-  return clearBoxes(codes, boxes);
+  return boxes;
+}
+
+function slideCodes(slide: Element): string {
+  const runs = slide.getAttribute("data-tb");
+  if (!runs) return blankCodes();
+  const codes = decodeRuns(runs);
+  if (!slide.hasAttribute("data-tb-full")) return codes;
+
+  // Each line of text as its own box.
+  const blocks = [...slide.querySelectorAll(TEXT_BLOCKS)]
+    .filter((block) => !block.closest("aside.notes"))
+    .map((block) => {
+      const range = document.createRange();
+      range.selectNodeContents(block);
+      return range;
+    });
+  return clearBoxes(codes, textBoxes(slide, blocks));
+}
+
+/**
+ * The body of every word showing on an `impact` slide, for the lamps to cast
+ * its shadow. Other slides have too much text for that to be anything but
+ * stripes.
+ */
+function wordBoxes(slide: Element): Box[] {
+  if (!slide.classList.contains("impact")) return [];
+  const words: Range[] = [];
+  const texts = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
+  for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+    if (text.parentElement?.closest("aside.notes")) continue;
+    for (const word of (text.nodeValue ?? "").matchAll(/\S+/g)) {
+      const range = document.createRange();
+      range.setStart(text, word.index);
+      range.setEnd(text, word.index + word[0].length);
+      words.push(range);
+    }
+  }
+  return textBoxes(slide, words).map((box) => {
+    const height = box.bottom - box.top;
+    return {
+      ...box,
+      top: box.top + WORD_TRIM.top * height,
+      bottom: box.bottom - WORD_TRIM.bottom * height,
+    };
+  });
 }
 
 function gridElement(codes: string, words: string): HTMLElement {
@@ -170,9 +212,19 @@ export function mountTextBg() {
 
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let shown = blankCodes();
+  let words: Box[] = [];
   const lamps = makeLamps([wash], () => ({
-    ink: (x, y) =>
-      INK_SHARE[shown[Math.floor(y * GRID_ROWS) * GRID_COLS + Math.floor(x * GRID_COLS)]] ?? 0,
+    ink(x, y) {
+      const left = x * CANVAS_WIDTH;
+      const top = y * CANVAS_HEIGHT;
+      const inWord = words.some(
+        (box) => left >= box.left && left < box.right && top >= box.top && top < box.bottom,
+      );
+      if (inWord) return WORD_INK;
+      return (
+        INK_SHARE[shown[Math.floor(y * GRID_ROWS) * GRID_COLS + Math.floor(x * GRID_COLS)]] ?? 0
+      );
+    },
     width: CANVAS_WIDTH,
     height: CANVAS_HEIGHT,
   }));
@@ -190,13 +242,13 @@ export function mountTextBg() {
     requestAnimationFrame(drift);
   }
 
-  /** Light the lamps for a slide with a picture, and put them out for one without. */
   function light(on: boolean) {
     if (on === lit) return;
     lit = on;
     if (on) requestAnimationFrame(drift);
     else lamps.dim();
   }
+
   let previous: TypingStyle | null = null;
   // `?typing=bloom` keeps to one way of typing, for looking at it.
   const forced = params.get("typing");
@@ -215,13 +267,11 @@ export function mountTextBg() {
     const plan = typingPlan(shown, codes, style, Math.random);
     if (plan.type.length) previous = style;
     shown = codes;
+    words = wordBoxes(slide);
     lamps.reset();
-    light(
-      slide.hasAttribute("data-tb") &&
-        !framed &&
-        !motion.matches &&
-        !params.has("astromotion-export"),
-    );
+    // A discussion break paints its own paper, which would cover the wash.
+    wash.classList.toggle("text-bg-light-over", slide.matches(".impact.talk"));
+    light(!framed && !motion.matches && !params.has("astromotion-export"));
     // A run of slides with no picture has nothing to retype.
     if (plan.erase.length === 0 && plan.type.length === 0) return;
 

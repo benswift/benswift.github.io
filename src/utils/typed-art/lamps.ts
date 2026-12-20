@@ -38,7 +38,10 @@ export interface Point {
   y: number;
 }
 
-/** What the lamps light: how much ink (0 to 1) lies at each place. */
+/**
+ * What the lamps light: how much ink lies at each place, from 0 for paper to
+ * 1 for full ink, or more for something that stops more light than ink does.
+ */
 export interface Scene {
   ink: (x: number, y: number) => number;
   // The frame's proportions, in any unit.

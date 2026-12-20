@@ -170,6 +170,10 @@ html .reveal .slides .text-bg-light {
   transition: opacity 1.5s ease-out;
 }
 
+html .reveal .slides .text-bg-light-over {
+  z-index: 20;
+}
+
 /* The grid draws the artwork, so the image itself is never fetched. */
 html .reveal .slides [data-text-bg] {
   background-image: none !important;
