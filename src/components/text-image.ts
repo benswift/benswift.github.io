@@ -60,10 +60,10 @@ const LAMP_INK = 0.25;
 const LAMP_PAPER = 0.006;
 
 /**
- * How much light each square of the lamp's grid lets through. The grid is
+ * How much light each square of the lamps' grid lets through. The grid is
  * `size` squares a side and the image takes its top left `across` by `down`.
- * A character cell is taller than a square, so each square takes the ink of
- * the cell under its centre; squares off the image are open air.
+ * A square rarely sits on one character cell, so it takes the mean of the
+ * cells under its four quarters; squares off the image are open air.
  */
 export function lampTransmittance(
   rows: readonly (readonly number[])[],
@@ -72,12 +72,19 @@ export function lampTransmittance(
   across: number,
   down: number,
 ): Float32Array {
+  const through = (x: number, y: number) => {
+    const level = rows[Math.floor((y * rows.length) / down)][Math.floor((x * cols) / across)] ?? 0;
+    return (1 - LAMP_PAPER) * (1 - (LAMP_INK * level) / (TEXT_IMAGE_LEVELS - 1));
+  };
   const squares = new Float32Array(size * size).fill(1);
   for (let y = 0; y < down; y++) {
-    const row = rows[Math.floor(((y + 0.5) * rows.length) / down)];
     for (let x = 0; x < across; x++) {
-      const level = row[Math.floor(((x + 0.5) * cols) / across)] ?? 0;
-      squares[y * size + x] = (1 - LAMP_PAPER) * (1 - (LAMP_INK * level) / (TEXT_IMAGE_LEVELS - 1));
+      squares[y * size + x] =
+        (through(x + 0.25, y + 0.25) +
+          through(x + 0.75, y + 0.25) +
+          through(x + 0.25, y + 0.75) +
+          through(x + 0.75, y + 0.75)) /
+        4;
     }
   }
   return squares;

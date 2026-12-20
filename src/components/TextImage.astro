@@ -159,15 +159,19 @@ const lines = textImageRows(
     font-weight: 800;
   }
 
-  /* The lamp (text-image-light.ts). `color` keeps each letter as dark as it
-     was and gives it the light's hue, so the picture holds its tones. */
+  /* The lamps (text-image-light.ts), three shades of the section's ink.
+     `color` keeps each letter as dark as it was and gives it the light's
+     hue, so the picture holds its tones. */
   .text-image-light {
+    --lamp-1: oklch(from var(--accent) 65% calc(c * 1.3) calc(h - 28));
+    --lamp-2: oklch(from var(--accent) 65% calc(c * 1.3) h);
+    --lamp-3: oklch(from var(--accent) 65% calc(c * 1.3) calc(h + 28));
+
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     opacity: 0;
-    color: oklch(76% 0.17 70deg);
     mix-blend-mode: color;
     pointer-events: none;
     transition: opacity 0.5s ease-out;
@@ -175,7 +179,10 @@ const lines = textImageRows(
 
   /* And a wash on the paper, which is where the ink's shadows show. */
   .text-image-glow {
-    color: oklch(93% 0.07 85deg);
+    --lamp-1: oklch(from var(--accent) 92% 0.07 calc(h - 28));
+    --lamp-2: oklch(from var(--accent) 92% 0.07 h);
+    --lamp-3: oklch(from var(--accent) 92% 0.07 calc(h + 28));
+
     mix-blend-mode: multiply;
   }
 
