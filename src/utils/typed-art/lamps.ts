@@ -77,22 +77,15 @@ function place(point: Point, turn: number): Point {
 }
 
 /**
- * How much light each square of the lamps' grid lets through. The grid is
- * `size` squares a side and the scene takes its top left `across` by `down`.
- * A square takes the mean of the ink under its four quarters; squares off
- * the scene are open air.
+ * How much light each square of the lamps' grid, `across` squares by `down`,
+ * lets through: the mean of the ink under its four quarters.
  */
-export function transmittance(
-  ink: Scene["ink"],
-  size: number,
-  across: number,
-  down: number,
-): Float32Array {
+export function transmittance(ink: Scene["ink"], across: number, down: number): Float32Array {
   const through = (x: number, y: number) => (1 - PAPER) * (1 - INK * ink(x / across, y / down));
-  const squares = new Float32Array(size * size).fill(1);
+  const squares = new Float32Array(across * down);
   for (let y = 0; y < down; y++) {
     for (let x = 0; x < across; x++) {
-      squares[y * size + x] =
+      squares[y * across + x] =
         (through(x + 0.25, y + 0.25) +
           through(x + 0.75, y + 0.25) +
           through(x + 0.25, y + 0.75) +
@@ -162,9 +155,9 @@ function makeRig(scene: Scene, canvases: readonly HTMLCanvasElement[]): Rig | nu
   });
   if (layers.length === 0) return null;
 
-  const squares = () => new Float32Array(SIZE * SIZE);
+  const squares = () => new Float32Array(across * down);
   return {
-    field: makeField(SIZE, transmittance(scene.ink, SIZE, across, down)),
+    field: makeField(across, down, transmittance(scene.ink, across, down)),
     across,
     down,
     emission: [squares(), squares()],
@@ -195,26 +188,24 @@ function draw(rig: Rig, lamps: readonly Point[]) {
       [1, 1],
     ]) {
       const share = POWER * (1 - Math.abs(px - left - dx)) * (1 - Math.abs(py - top - dy));
-      const square = (top + dy) * SIZE + left + dx;
+      const square = (top + dy) * across + left + dx;
       first[square] += share * (1 - LAMPS[i].shade);
       last[square] += share * LAMPS[i].shade;
     }
   }
   fluence(field, first, light[0]);
   fluence(field, last, light[1]);
-  for (let row = 0; row < down; row++) {
-    for (let col = 0; col < across; col++) {
-      const i = (row * across + col) * 4;
-      const a = light[0][row * SIZE + col];
-      const b = light[1][row * SIZE + col];
-      const shade = a + b > 0 ? Math.round((255 * b) / (a + b)) * 4 : 0;
-      const alpha = 255 * edge[i / 4] * (1 - Math.exp(-GAIN * (a + b)));
-      for (const { image, shades } of layers) {
-        image.data[i] = shades[shade];
-        image.data[i + 1] = shades[shade + 1];
-        image.data[i + 2] = shades[shade + 2];
-        image.data[i + 3] = alpha;
-      }
+  for (let square = 0; square < across * down; square++) {
+    const i = square * 4;
+    const a = light[0][square];
+    const b = light[1][square];
+    const shade = a + b > 0 ? Math.round((255 * b) / (a + b)) * 4 : 0;
+    const alpha = 255 * edge[square] * (1 - Math.exp(-GAIN * (a + b)));
+    for (const { image, shades } of layers) {
+      image.data[i] = shades[shade];
+      image.data[i + 1] = shades[shade + 1];
+      image.data[i + 2] = shades[shade + 2];
+      image.data[i + 3] = alpha;
     }
   }
   for (const { image, context } of layers) context.putImageData(image, 0, 0);
