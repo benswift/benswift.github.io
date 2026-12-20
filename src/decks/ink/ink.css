@@ -153,6 +153,23 @@ html .reveal .slides .tb-h {
   font-weight: 800;
 }
 
+/* The lamps' wash on the paper (text-bg.ts): three pale shades of the ink. */
+html .reveal .slides .text-bg-light {
+  --lamp-1: oklch(from var(--accent) 93% 0.06 calc(h - 28));
+  --lamp-2: oklch(from var(--accent) 93% 0.06 h);
+  --lamp-3: oklch(from var(--accent) 93% 0.06 calc(h + 28));
+
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transition: opacity 1.5s ease-out;
+}
+
 /* The grid draws the artwork, so the image itself is never fetched. */
 html .reveal .slides [data-text-bg] {
   background-image: none !important;

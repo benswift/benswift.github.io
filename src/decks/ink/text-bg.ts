@@ -3,7 +3,12 @@
 // by row, in one of several ways (TYPING_STYLES in typing-plan.ts). Reveal's
 // print view has every slide on its own page, so there each slide gets a grid
 // of its own, already typed.
+//
+// Three lamps (lamps.ts) wash the paper around a picture in shades of the
+// deck's ink, with the picture's shadow in the wash. They take new places
+// with each slide and then keep still.
 
+import { makeLamps, type Point } from "../../utils/typed-art/lamps";
 import { rowAnimation } from "../../utils/typed-art/row-animation";
 import { pickStyle, type RowTyping, type TypingStyle } from "../../utils/typed-art/typing-plan";
 import {
@@ -24,6 +29,23 @@ const CELL_WIDTH = CANVAS_WIDTH / GRID_COLS;
 const ROW_HEIGHT = CANVAS_HEIGHT / GRID_ROWS;
 // Text the grid clears a space for on a slide whose picture runs behind it.
 const TEXT_BLOCKS = "h1, h2, h3, h4, p, li, blockquote, pre, table";
+
+// How much of a lamp's light each cell code stops, as a share of full ink.
+const INK_SHARE: Record<string, number> = { c: 0.45, d: 0.75, e: 1, f: 0.45, g: 0.75, h: 1 };
+// The wash's opacity, and how many times slower than a pointer's lamps
+// (lamps.ts) these move to their places.
+const LAMP_LIT = 0.7;
+const LAMP_SLOW = 5;
+// Each slide turns the lead lamp this far round the middle of the slide from
+// the last one's, so no two slides in a row are lit from the same side.
+const LAMP_TURN = 0.382;
+
+/** Where the lead lamp sits for the slide at `index`. */
+function lampLead(index: number): Point {
+  const angle = 2 * Math.PI * LAMP_TURN * index;
+  const reach = 0.22 + 0.16 * ((index * 0.618) % 1);
+  return { x: 0.5 + reach * Math.cos(angle), y: 0.5 + reach * Math.sin(angle) };
+}
 
 function slideCodes(slide: Element): string {
   const runs = slide.getAttribute("data-tb");
@@ -129,14 +151,35 @@ export function mountTextBg() {
   layer.setAttribute("aria-hidden", "true");
   slides.prepend(layer);
 
+  const slideIndex = (slide: Element) =>
+    [...slides.querySelectorAll("section")].findIndex((section) => section === slide);
+
+  const wash = document.createElement("canvas");
+  wash.className = "text-bg-light";
+  wash.setAttribute("aria-hidden", "true");
+  layer.after(wash);
+
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let shown = blankCodes();
+  const lamps = makeLamps(
+    [wash],
+    () => ({
+      ink: (x, y) =>
+        INK_SHARE[shown[Math.floor(y * GRID_ROWS) * GRID_COLS + Math.floor(x * GRID_COLS)]] ?? 0,
+      width: CANVAS_WIDTH,
+      height: CANVAS_HEIGHT,
+    }),
+    LAMP_SLOW,
+  );
   let previous: TypingStyle | null = null;
   // `?typing=bloom` keeps to one way of typing, for looking at it.
   const forced = params.get("typing");
   let typing: Animation[] = [];
   let settle = nothing;
-  motion.addEventListener("change", () => settle());
+  motion.addEventListener("change", () => {
+    settle();
+    if (motion.matches) lamps.dim();
+  });
 
   function show(slide: Element) {
     // A picture still being typed is finished at once, and retyped from there.
@@ -146,6 +189,12 @@ export function mountTextBg() {
     const plan = typingPlan(shown, codes, style, Math.random);
     if (plan.type.length) previous = style;
     shown = codes;
+    if (slide.hasAttribute("data-tb") && !motion.matches && !params.has("astromotion-export")) {
+      lamps.reset();
+      lamps.shine(lampLead(slideIndex(slide)), LAMP_LIT);
+    } else {
+      lamps.dim();
+    }
     // A run of slides with no picture has nothing to retype.
     if (plan.erase.length === 0 && plan.type.length === 0) return;
 
