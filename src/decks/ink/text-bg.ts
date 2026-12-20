@@ -51,7 +51,7 @@ const LAMP_PERIODS = [
 // and height.
 const LAMP_SWING = { x: 0.36, y: 0.3 };
 // Milliseconds between redraws: the lamps move too slowly to need every frame.
-const LAMP_REDRAW = 50;
+const LAMP_REDRAW = 100;
 
 /** Where the lamps are `seconds` into their paths. */
 function lampPlaces(seconds: number): Point[] {
