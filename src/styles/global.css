@@ -468,7 +468,7 @@ blockquote > :last-child {
 
   margin: 1.5rem 0;
   padding-block: 0.9rem;
-  border-block: 1px solid oklch(from var(--callout-hue) l c h / 45%);
+  border-block: 1px solid var(--callout-hue);
 }
 
 .at-callout > :first-child {
