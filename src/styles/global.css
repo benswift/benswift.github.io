@@ -462,25 +462,13 @@ blockquote > :last-child {
 }
 
 /* Callouts (shared remark-callout plugin from astro-theme-university): ruled
-   off above and below. Each type has an ink and one of Allo's symbols, so
-   the type doesn't rest on colour alone. */
+   off above and below in the type's ink. */
 .at-callout {
   --callout-hue: var(--ink-navy);
-  --callout-mark: "●";
 
-  position: relative;
   margin: 1.5rem 0;
-  padding: 0.9rem 0 0.9rem 1.75rem;
-  border-block: 1px solid var(--divider);
-}
-
-.at-callout::before {
-  content: var(--callout-mark);
-  position: absolute;
-  inset-block-start: 0.9rem;
-  inset-inline-start: 0;
-  color: var(--callout-hue);
-  font-weight: 600;
+  padding-block: 0.9rem;
+  border-block: 1px solid oklch(from var(--callout-hue) l c h / 45%);
 }
 
 .at-callout > :first-child {
@@ -499,31 +487,19 @@ blockquote > :last-child {
 
 .at-callout--tip {
   --callout-hue: var(--ink-forest);
-  --callout-mark: "→";
-}
-
-.at-callout--info {
-  --callout-hue: var(--ink-navy);
-  --callout-mark: "●";
 }
 
 .at-callout--warning {
   --callout-hue: var(--ink-rust);
-  --callout-mark: "⚠";
 }
 
 /* `:::danger` is aliased to the canonical `error` type by the plugin. */
 .at-callout--error {
   --callout-hue: var(--ink-oxblood);
-  --callout-mark: "✕";
 }
 
 .at-callout--details {
-  padding-inline-start: 0;
-}
-
-.at-callout--details::before {
-  content: none;
+  border-block-color: var(--divider);
 }
 
 .at-callout--details summary {
