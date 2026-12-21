@@ -1,0 +1,215 @@
+---
+// A grid of monospace text in its own frame: typed in when it comes on
+// screen, lit by lamps, and magnified under a lens. TextImage.astro sets a
+// picture in one and TagCloud.astro the blog's tags.
+interface Props {
+  // Each row's HTML: runs of text in `ti-0` to `ti-7` spans, `cols` cells in all.
+  lines: readonly string[];
+  cols: number;
+  // What the grid shows, if it is a picture. Without it the lettering is
+  // hidden from assistive technology, and whatever is slotted in speaks.
+  alt?: string;
+  lens?: boolean;
+}
+
+const { lines, cols, alt, lens = true } = Astro.props;
+---
+
+<div class="text-image-frame">
+  <pre
+    class="text-image-grid"
+    style={`--cols:${cols}`}
+    role={alt ? "img" : undefined}
+    aria-label={alt}
+    aria-hidden={alt ? undefined : "true"}
+  >{
+    lines.map((line) => <span class="text-image-row" set:html={line} />)
+  }</pre>
+  <slot />
+  <canvas class="text-image-light" aria-hidden="true"></canvas>
+  <canvas class="text-image-light text-image-glow" aria-hidden="true"></canvas>
+  {lens && (
+    <button
+      type="button"
+      class="text-image-zoom"
+      aria-label="Magnify the lettering. Use arrow keys to move and Escape to close."
+      aria-pressed="false"
+      hidden
+    ></button>
+  )}
+  {lens && <div class="text-image-lens" aria-hidden="true" hidden></div>}
+</div>
+
+<script>
+  import { mountLight } from "./text-image-light";
+  import { mountTextImage } from "./text-image-typist";
+
+  for (const grid of document.querySelectorAll<HTMLElement>(".text-image-grid")) {
+    mountTextImage(grid);
+    mountLight(grid);
+  }
+</script>
+
+<style>
+  /* Its own paper, so the lamp's light blends with the page and the ink. */
+  .text-image-frame {
+    container-type: inline-size;
+    position: relative;
+    isolation: isolate;
+    background: var(--background-color);
+  }
+
+  /* Sized so `--cols` cells fill the frame's width exactly. */
+  .text-image-grid {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    mask-image: none;
+    font-family: var(--font-family-mono);
+    font-size: calc(100cqi / (var(--cols) * 0.6));
+    line-height: 1;
+    letter-spacing: 0;
+    user-select: none;
+  }
+
+  @media screen {
+    .text-image-grid[data-waiting] {
+      visibility: hidden;
+    }
+
+    /* Clipped, so a slotted label can still take the keyboard's focus. */
+    .text-image-frame:has(> .text-image-grid[data-waiting]) :global([data-typed]) {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+
+  .text-image-row {
+    display: block;
+  }
+
+  /* CJK fallback fonts give Han characters a full em. */
+  .text-image-grid :global(.ti-wide) {
+    display: inline-block;
+    width: 0.6em;
+    transform: scaleX(0.6);
+    transform-origin: left;
+  }
+
+  /* The tone ramp, from the paper to the section's darkest ink. */
+  .text-image-grid :global(.ti-0) {
+    color: oklch(from var(--accent) 96% calc(c * 0.25) h);
+    font-weight: 300;
+  }
+
+  .text-image-grid :global(.ti-1) {
+    color: oklch(from var(--accent) 86% calc(c * 0.4) h);
+    font-weight: 300;
+  }
+
+  .text-image-grid :global(.ti-2) {
+    color: oklch(from var(--accent) 75% calc(c * 0.55) h);
+    font-weight: 400;
+  }
+
+  .text-image-grid :global(.ti-3) {
+    color: oklch(from var(--accent) 64% calc(c * 0.7) h);
+    font-weight: 500;
+  }
+
+  .text-image-grid :global(.ti-4) {
+    color: oklch(from var(--accent) 53% calc(c * 0.85) h);
+    font-weight: 600;
+  }
+
+  .text-image-grid :global(.ti-5) {
+    color: oklch(from var(--accent) 42% c h);
+    font-weight: 700;
+  }
+
+  .text-image-grid :global(.ti-6) {
+    color: oklch(from var(--accent) 31% c h);
+    font-weight: 800;
+  }
+
+  .text-image-grid :global(.ti-7) {
+    color: oklch(from var(--accent) 20% calc(c * 0.8) h);
+    font-weight: 800;
+  }
+
+  /* The lamps (text-image-light.ts), three shades of the section's ink.
+     `color` keeps each letter as dark as it was and gives it the light's
+     hue, so the picture holds its tones. */
+  .text-image-light {
+    --lamp-1: oklch(from var(--accent) 65% calc(c * 1.3) calc(h - 28));
+    --lamp-2: oklch(from var(--accent) 65% calc(c * 1.3) h);
+    --lamp-3: oklch(from var(--accent) 65% calc(c * 1.3) calc(h + 28));
+
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    mix-blend-mode: color;
+    pointer-events: none;
+    transition: opacity 0.5s ease-out;
+  }
+
+  /* And a wash on the paper, which is where the ink's shadows show. */
+  .text-image-glow {
+    --lamp-1: oklch(from var(--accent) 92% 0.07 calc(h - 28));
+    --lamp-2: oklch(from var(--accent) 92% 0.07 h);
+    --lamp-3: oklch(from var(--accent) 92% 0.07 calc(h + 28));
+
+    mix-blend-mode: multiply;
+  }
+
+  .text-image-zoom {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+    touch-action: pan-y pinch-zoom;
+    -webkit-touch-callout: none;
+  }
+
+  .text-image-zoom:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .text-image-lens {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(14rem, 58cqi);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--background-color);
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 4px 20px color-mix(in srgb, var(--text-color) 15%, transparent);
+    pointer-events: none;
+  }
+
+  .text-image-lens .text-image-grid {
+    width: 100cqi;
+    transform-origin: top left;
+  }
+
+  .text-image-lens :global(.ti-0) {
+    color: var(--text-2);
+    font-weight: 400;
+  }
+
+  @media print {
+    .text-image-lens,
+    .text-image-light,
+    .text-image-zoom {
+      display: none;
+    }
+  }
+</style>
