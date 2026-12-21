@@ -663,6 +663,7 @@ a.post-item-title {
    tags start where a hanging image would. */
 @media (width >= 68rem) {
   .prose > .post-list,
+  list-filter > .post-list,
   .prose > hr:has(+ .post-list) {
     clear: both;
     max-inline-size: none;

@@ -1,0 +1,139 @@
+---
+import TextGrid from "./TextGrid.astro";
+import { cloudRows, packTags } from "./tag-cloud";
+
+interface Props {
+  posts: readonly { data: { title: string; tags: readonly string[] } }[];
+}
+
+const cloudPosts = Astro.props.posts.map((post) => post.data);
+const counts = new Map<string, number>();
+for (const tag of cloudPosts.flatMap((post) => post.tags)) {
+  counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const tags = [...counts].map(([tag, count]) => ({ tag, count }));
+
+// A narrow frame takes the coarser grid (the container query below), so the
+// smallest tag is still large enough to read and to tap.
+const LAYOUTS = [
+  { name: "narrow", cols: 72, maxSize: 4, fill: 0.7 },
+  { name: "wide", cols: 144, maxSize: 8, fill: 0.7 },
+];
+const clouds = LAYOUTS.map((layout) => {
+  const { placements, rows } = packTags(tags, layout);
+  return {
+    ...layout,
+    lines: cloudRows(placements, layout.cols, rows, cloudPosts),
+    tags: placements
+      .toSorted((a, b) => a.tag.localeCompare(b.tag))
+      .map(({ tag, count, size, col, row, width }) => ({
+        tag,
+        href: `/blog/tag/${tag}/`,
+        place: `--col:${col};--row:${row};--size:${size}`,
+        // For the typist: the row through its middle, where it starts, how
+        // many cells it covers and how many letters it has.
+        typed: [row + Math.floor(size / 2), col, width, width / size].join(","),
+        posts: `${count} ${count === 1 ? "post" : "posts"}`,
+      })),
+  };
+});
+---
+
+<nav class="picture-container tag-cloud" aria-label="Tags" data-pagefind-ignore>
+  {clouds.map((cloud) => <div class={`tag-cloud-${cloud.name}`}>
+    <TextGrid lines={cloud.lines} cols={cloud.cols} lens={false}>
+      <ul class="tag-cloud-tags" style={`--cols:${cloud.cols}`}>
+        {cloud.tags.map((tag) => <li style={tag.place}>
+          <a href={tag.href} title={tag.posts} data-tag={tag.tag} data-typed={tag.typed}
+            >{tag.tag}</a
+          >
+        </li>)}
+      </ul>
+    </TextGrid>
+  </div>)}
+</nav>
+
+<script>
+  // A tag under the pointer, or holding the focus, inks in the titles of its
+  // posts in the lettering around it.
+  for (const cloud of document.querySelectorAll<HTMLElement>(".tag-cloud-tags")) {
+    const frame = cloud.parentElement!;
+    const light = (target: EventTarget | null) => {
+      const link = target instanceof Element ? target.closest<HTMLElement>("a[data-tag]") : null;
+      const tag = link?.dataset.tag;
+      for (const run of frame.querySelectorAll(".tag-lit")) run.classList.remove("tag-lit");
+      if (!tag) return;
+      for (const run of frame.querySelectorAll(`[data-tags~="${CSS.escape(tag)}"]`)) {
+        run.classList.add("tag-lit");
+      }
+    };
+    cloud.addEventListener("pointerover", (event) => light(event.target));
+    cloud.addEventListener("pointerleave", () => light(null));
+    cloud.addEventListener("focusin", (event) => light(event.target));
+    cloud.addEventListener("focusout", () => light(null));
+  }
+</script>
+
+<style>
+  .tag-cloud {
+    container: tag-cloud / inline-size;
+  }
+
+  @container tag-cloud (width < 37.5rem) {
+    .tag-cloud-wide {
+      display: none;
+    }
+  }
+
+  @container tag-cloud (width >= 37.5rem) {
+    .tag-cloud-narrow {
+      display: none;
+    }
+  }
+
+  /* The grid's cell is 0.6em by 1em here too, so a tag set in cells lands on
+     the lettering's own columns and rows. */
+  .tag-cloud-tags {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-family-mono);
+    font-size: calc(100cqi / (var(--cols) * 0.6));
+    line-height: 1;
+  }
+
+  .tag-cloud-tags li {
+    position: absolute;
+    inset-block-start: calc(var(--row) * 1em);
+    inset-inline-start: calc(var(--col) * 0.6em);
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The more a tag is used, the larger, heavier and darker it is set. */
+  .tag-cloud-tags a {
+    display: block;
+    color: oklch(from var(--accent) calc(48% - var(--size) * 3.5%) c h);
+    font-size: calc(var(--size) * 1em);
+    font-weight: calc(400 + var(--size) * 50);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .tag-cloud-tags a::before {
+    content: "#";
+    opacity: 0.45;
+  }
+
+  .tag-cloud-tags a:is(:hover, :focus-visible) {
+    background: var(--text-color);
+    color: var(--background-color);
+  }
+
+  .tag-cloud :global(.text-image-grid .tag-lit) {
+    color: oklch(from var(--accent) 38% c h);
+    font-weight: 600;
+  }
+</style>

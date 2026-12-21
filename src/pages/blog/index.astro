@@ -2,7 +2,7 @@
 import PageLayout from "../../layouts/PageLayout.astro";
 import ListFilter from "../../components/ListFilter.astro";
 import PostList from "../../components/PostList.astro";
-import TagList from "../../components/TagList.astro";
+import TagCloud from "../../components/TagCloud.astro";
 import { getPosts } from "../../utils/posts";
 
 const posts = await getPosts();
@@ -14,13 +14,13 @@ const allTags = [...new Set(posts.flatMap((p) => p.data.tags))].toSorted();
   relativePath="src/pages/blog/index.astro"
   heroPhrases={[...allTags, ...posts.map((post) => post.data.title)]}
 >
+  <TagCloud posts={posts} />
+
   <p>
     This is my blog. Sometimes in these posts I'll talk about research or art projects I'm involved
     with, sometimes I'll just ramble about other stuff which is keeping me up at night. If you're
-    interested in a certain topic, click on a tag to see just the posts with that tag:
+    interested in a certain topic, click on a tag to see just the posts with that tag.
   </p>
-
-  <TagList tags={allTags} />
 
   <p>
     If anything here sparks your interest (or your ire!) then get in touch via
