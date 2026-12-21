@@ -1,0 +1,83 @@
+---
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  // File names in src/assets/post-images/headshots/.
+  images: { file: string; alt: string }[];
+}
+
+const { images } = Astro.props;
+
+const pictures = import.meta.glob<ImageMetadata>("/src/assets/post-images/headshots/*", {
+  eager: true,
+  import: "default",
+});
+// Each headshot links to its file as it is in the repo, at full size.
+const originals = import.meta.glob<string>("/src/assets/post-images/headshots/*", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+
+const headshots = images.map(({ file, alt }) => {
+  const key = `/src/assets/post-images/headshots/${file}`;
+  if (!pictures[key]) throw new Error(`Headshots: image not found at ${key}.`);
+  return { alt, image: pictures[key], href: originals[key] };
+});
+---
+
+<ul class="headshots" role="list">
+  {headshots.map(({ alt, image, href }) => <li
+    style={`--ratio:${(image.width / image.height).toFixed(3)}`}
+  >
+    <a href={href}>
+      <Picture
+        src={image}
+        alt={alt}
+        formats={["avif", "webp"]}
+        widths={[320, 640, 960]}
+        sizes="(width >= 48rem) 24rem, 50vw"
+      />
+    </a>
+  </li>)}
+</ul>
+
+<style>
+  /* Rows of one height running the width of the frame: each headshot's
+     share of its row is its aspect ratio, so none is cropped. */
+  .headshots {
+    --row: clamp(8rem, 30vw, 16rem);
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    clear: both;
+    max-inline-size: none;
+    margin: 1.75rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .headshots li {
+    flex: var(--ratio) var(--ratio) calc(var(--ratio) * var(--row));
+    margin: 0;
+  }
+
+  /* Takes up the space left in the last row, which would otherwise stretch
+     its headshots to fill it. */
+  .headshots::after {
+    flex: 1000 0 0;
+    content: "";
+  }
+
+  .headshots a {
+    display: block;
+  }
+
+  .headshots img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+</style>
