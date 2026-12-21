@@ -263,5 +263,9 @@ Users, brand personality, anti-references and design principles live in
 properties at the top of `src/styles/global.css`; the text, paper and rule
 colours are all derived from the section's `--accent`, so use those tokens
 instead of fixed greys. Anything drawn for the old dark theme (the charts,
-inline SVG diagrams in posts) sits on a `.dark-stage`. The purple `bsme` mark
-(`public/favicon.svg`) is established and should be preserved.
+inline SVG diagrams in posts) sits on a `.dark-stage`.
+
+The mark (`public/favicon.svg`) is `bsme` in outlines of Recursive Mono Casual
+on the plum ink. `Nav.astro` draws its mark from that file's `.k0`--`.k3`
+letters, and `favicon-typist.ts` types them into the tab using its `.c0`--`.c3`
+carets, so keep those classes when editing it.

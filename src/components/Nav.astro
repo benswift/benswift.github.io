@@ -1,4 +1,5 @@
 ---
+import { readFileSync } from "node:fs";
 import Search from "./Search.astro";
 
 const navLinks = [
@@ -10,6 +11,18 @@ const navLinks = [
 ];
 
 const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
+
+// The mark is the favicon's four letters, drawn here in the section's ink:
+// the tile in the text colour and the letters in tints of the paper.
+const favicon = readFileSync("./public/favicon.svg", "utf8");
+const markLetters = Array.from(
+  favicon.matchAll(/<path class="k k\d"[^>]*? transform="([^"]+)" d="([^"]+)"/g),
+  ([, transform, d]) => ({ transform, d }),
+);
+const MARK_TINTS = [1, 0.8, 0.62, 0.92];
+if (markLetters.length !== MARK_TINTS.length) {
+  throw new Error(`Nav: expected ${MARK_TINTS.length} letters in favicon.svg`);
+}
 ---
 
 <header class="site-header frame" data-pagefind-ignore>
@@ -20,68 +33,9 @@ const isCurrent = (href: string) => Astro.url.pathname.startsWith(href);
           d="M8,0 L64,0 L64,56 A8,8 0 0,1 56,64 L8,64 A8,8 0 0,1 0,56 L0,8 A8,8 0 0,1 8,0 Z"
           fill="currentColor"
         />
-        <line
-          x1="32"
-          y1="6"
-          x2="32"
-          y2="58"
-          stroke="var(--background-color)"
-          stroke-opacity="0.2"
-          stroke-width="0.75"
-        />
-        <line
-          x1="6"
-          y1="32"
-          x2="58"
-          y2="32"
-          stroke="var(--background-color)"
-          stroke-opacity="0.2"
-          stroke-width="0.75"
-        />
-        <text
-          font-family="inherit"
-          font-size="20"
-          font-weight="700"
-          fill="var(--background-color)"
-          text-anchor="middle"
-          dominant-baseline="central"
-          x="16"
-          y="18"
-          >b</text
-        >
-        <text
-          font-family="inherit"
-          font-size="20"
-          font-weight="700"
-          fill="var(--background-color)"
-          text-anchor="middle"
-          dominant-baseline="central"
-          x="48"
-          y="18"
-          >s</text
-        >
-        <text
-          font-family="inherit"
-          font-size="20"
-          font-weight="700"
-          fill="var(--background-color)"
-          text-anchor="middle"
-          dominant-baseline="central"
-          x="16"
-          y="46"
-          >m</text
-        >
-        <text
-          font-family="inherit"
-          font-size="20"
-          font-weight="700"
-          fill="var(--background-color)"
-          text-anchor="middle"
-          dominant-baseline="central"
-          x="48"
-          y="46"
-          >e</text
-        >
+        {markLetters.map((letter, i) => (
+          <path {...letter} fill="var(--background-color)" fill-opacity={MARK_TINTS[i]} />
+        ))}
       </svg>
     </a>
 

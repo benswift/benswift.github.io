@@ -97,3 +97,9 @@ const jsonLd = work
 {isPost && date && <meta name="citation_date" content={date} />}
 {isPost && <meta name="citation_public_url" content={url} />}
 <script type="application/ld+json" is:inline set:html={serialiseJsonLd(jsonLd)} />
+<script>
+  import { typeFavicon } from "./favicon-typist";
+
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (icon) void typeFavicon(icon);
+</script>
