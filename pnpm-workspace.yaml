@@ -10,8 +10,8 @@ minimumReleaseAgeExclude:
   - astro
   - "@astrojs/*"
 
-# Transitive security floors (pnpm audit). @atproto/* still declares zod ^3,
-# which has no patched release; revisit once it moves to zod 4.
+# Transitive security floors (pnpm audit). Some @atproto/* packages still
+# declare zod ^3, which has no patched release; revisit once they move to zod 4.
 overrides:
   # svgo 4.1 (via astro) pins css-what ^7 directly and through css-select 6
   # (GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff, GHSA-4x64-245j-54h4, fixed in

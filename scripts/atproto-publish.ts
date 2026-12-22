@@ -15,7 +15,7 @@ import {
   writeSyndication,
 } from "./lib/syndication.ts";
 import { diffRecommends, readRecommendations } from "./lib/recommendations.ts";
-import { type AtprotoClient, type BasicTheme, createClient } from "./lib/atproto.ts";
+import { type AtprotoClient, type BasicTheme, createAtprotoClient, login } from "./lib/atproto.ts";
 
 export interface PublishConfig {
   blogDir: string;
@@ -227,14 +227,7 @@ export async function publish(client: AtprotoClient, config: PublishConfig = def
 }
 
 async function main() {
-  const identifier = process.env.ATP_IDENTIFIER;
-  const password = process.env.ATP_APP_PASSWORD;
-  if (!identifier || !password) {
-    throw new Error("ATP_IDENTIFIER and ATP_APP_PASSWORD env vars required");
-  }
-
-  const client = await createClient("https://bsky.social", identifier, password);
-  await publish(client);
+  await publish(createAtprotoClient(await login("https://bsky.social")));
 }
 
 if (process.env.NODE_ENV !== "test" && !process.env.VITEST) {

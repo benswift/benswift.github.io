@@ -21,8 +21,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { AtpAgent } from "@atproto/api";
-import { PUBLICATION_RKEY } from "./lib/atproto.ts";
+import type { NsidString } from "@atproto/lex";
+import { login, PUBLICATION_RKEY, putRecord } from "./lib/atproto.ts";
 import { RECORD_VERSION } from "./lib/posts.ts";
 import {
   atUri,
@@ -30,6 +30,7 @@ import {
   type GigData,
   publishGig,
   type PutFn,
+  RESEARCH_OUTPUT_NSID,
 } from "./lib/atproto-livecoding.ts";
 
 const { values: args } = parseArgs({
@@ -93,6 +94,9 @@ function needsPublish(gig: GigData, prev?: GigState): boolean {
   );
 }
 
+const logRemove = async (collection: NsidString, rkey: string) =>
+  console.log(`    delete ${collection}/${rkey}`);
+
 async function main() {
   const { did: stateDid, pubUri: statePubUri } = readPublication();
   const collectionDoi = readCollectionDoi();
@@ -108,18 +112,14 @@ async function main() {
 
   let did = stateDid;
   let put: PutFn;
+  let remove = logRemove;
 
   if (WRITE) {
-    const identifier = process.env.ATP_IDENTIFIER;
-    const password = process.env.ATP_APP_PASSWORD;
-    if (!identifier || !password)
-      throw new Error("ATP_IDENTIFIER and ATP_APP_PASSWORD required — run via 'mise exec --'");
-    const agent = new AtpAgent({ service: SERVICE });
-    await agent.login({ identifier, password });
-    did = agent.session!.did;
-    put = async (collection, rkey, record) => {
-      const res = await agent.com.atproto.repo.putRecord({ repo: did!, collection, rkey, record });
-      return { uri: res.data.uri, cid: res.data.cid };
+    const client = await login(SERVICE);
+    did = client.assertDid;
+    put = (_collection, rkey, record) => putRecord(client, rkey, record);
+    remove = async (collection, rkey) => {
+      await client.deleteRecord(collection, rkey);
     };
   } else {
     if (!did) did = "did:plc:UNKNOWN"; // dry run with no prior state
@@ -148,6 +148,10 @@ async function main() {
     if (!gig.doi)
       console.log(`  ! ${gig.slug}: no DOI yet — document only, no research-output record`);
     const result = await publishGig(put, gig, pubUri, createdAt, collectionDoi);
+    const oldRkey = prev?.researchOutputUri?.split("/").at(-1);
+    if (oldRkey && oldRkey !== result.researchOutput?.uri.split("/").at(-1)) {
+      await remove(RESEARCH_OUTPUT_NSID, oldRkey);
+    }
     state.gigs[gig.slug] = {
       documentUri: result.document.uri,
       documentCid: result.document.cid,

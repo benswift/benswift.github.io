@@ -13,9 +13,7 @@ describe("atproto build-time helpers", () => {
 
   it("exposes the publication AT-URI for the rel link tag", () => {
     const uri = getPublicationAtUri();
-    // Either the legacy `self` or the TID rkey, depending on whether the
-    // committed state predates the TID migration.
-    expect(uri).toMatch(/^at:\/\/did:[a-z0-9:]+\/site\.standard\.publication\/[2-7a-z]+$/);
+    expect(uri).toMatch(/^at:\/\/did:[a-z0-9:]+\/site\.standard\.publication\/[2-7a-z]{13}$/);
   });
 
   it("document and publication URIs share the same DID", () => {

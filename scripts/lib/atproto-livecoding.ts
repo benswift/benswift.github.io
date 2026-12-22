@@ -8,9 +8,10 @@
 //   2. a companion me.benswift.researchOutput record in our own namespace
 //      holding the DataCite DOI + a strongRef {uri,cid} to the document.
 // A gig without a DOI isn't deposited as a research output, so it only gets (1).
-// The research-output lexicon is ours and takes any key, so it keeps the slug;
-// the document's rkey is a TID (see gigRkey). The document's AT-URI is what gets
-// carried into the gig's DataCite record as a relatedIdentifier (verified: Zenodo accepts a raw at:// identifier).
+// Both records share one rkey, a TID (see gigRkey), as atproto's Lexicon style
+// guide asks of companion records. The document's AT-URI is what gets carried
+// into the gig's DataCite record as a relatedIdentifier (verified: Zenodo
+// accepts a raw at:// identifier).
 //
 // The record type names the output for what it IS (a research output, with an
 // outputType discriminator) rather than for what it isn't — see the post for
@@ -30,7 +31,7 @@ export interface StrongRef {
 }
 
 export interface GigData {
-  /** Filename stem (e.g. 2024-05-31-iclc-24): the URL segment and the research-output rkey. */
+  /** Filename stem (e.g. 2024-05-31-iclc-24): the URL segment. */
   slug: string;
   title: string;
   date: string;
@@ -51,7 +52,7 @@ export function gigDocPath(slug: string): string {
 }
 
 /**
- * The gig's site.standard.document rkey. The lexicon requires a TID, so it's one
+ * The rkey of the gig's records. site.standard.document requires a TID, so it's one
  * reproducible from the page path, timestamped on the gig's date (the slug's
  * prefix), the same scheme as the blog's pathToRkey.
  */
@@ -171,7 +172,7 @@ export async function publishGig(
   const researchOutput = gig.doi
     ? await put(
         RESEARCH_OUTPUT_NSID,
-        gig.slug,
+        gigRkey(gig.slug),
         buildResearchOutputRecord(gig, document, createdAt, collectionDoi),
       )
     : undefined;

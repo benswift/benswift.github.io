@@ -19,7 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { AtpAgent } from "@atproto/api";
+import { login, putRecord } from "./lib/atproto.ts";
 
 const { values: args } = parseArgs({
   options: {
@@ -53,22 +53,8 @@ async function main() {
 
   let put: (nsid: string, record: Record<string, unknown>) => Promise<string>;
   if (WRITE) {
-    const identifier = process.env.ATP_IDENTIFIER;
-    const password = process.env.ATP_APP_PASSWORD;
-    if (!identifier || !password)
-      throw new Error("ATP_IDENTIFIER and ATP_APP_PASSWORD required — run via 'mise exec --'");
-    const agent = new AtpAgent({ service: SERVICE });
-    await agent.login({ identifier, password });
-    const did = agent.session!.did;
-    put = async (nsid, record) => {
-      const res = await agent.com.atproto.repo.putRecord({
-        repo: did,
-        collection: SCHEMA_NSID,
-        rkey: nsid,
-        record,
-      });
-      return res.data.uri;
-    };
+    const client = await login(SERVICE);
+    put = async (nsid, record) => (await putRecord(client, nsid, record)).uri;
   } else {
     put = async (nsid, record) => {
       console.log(`    ${SCHEMA_NSID}/${nsid}: ${JSON.stringify(record).slice(0, 120)}…`);

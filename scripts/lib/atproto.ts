@@ -1,5 +1,16 @@
 import fs from "node:fs";
-import { AtpAgent, ComAtprotoRepoGetRecord, RichText } from "@atproto/api";
+import {
+  Client,
+  currentDatetimeString,
+  isLexMap,
+  isNsidString,
+  type NsidString,
+  type TypedLexMap,
+  XrpcResponseError,
+} from "@atproto/lex";
+import { PasswordSession } from "@atproto/lex-password-session";
+import { app } from "@bsky/sdk/lexicons";
+import { RichText } from "@bsky/sdk/richtext";
 import sharp from "sharp";
 import { deterministicTid } from "./posts.ts";
 
@@ -165,17 +176,37 @@ const RECOMMEND_COLLECTION = "site.standard.graph.recommend";
  */
 export const PUBLICATION_RKEY = deterministicTid("2026-02-19", "site.standard.publication");
 
-export async function createClient(
-  service: string,
-  identifier: string,
-  password: string,
-): Promise<AtprotoClient> {
-  const agent = new AtpAgent({ service });
-  await agent.login({ identifier, password });
-  const did = agent.session!.did;
+/** Log in with the ATP_IDENTIFIER and ATP_APP_PASSWORD credentials from the environment. */
+export async function login(service: string): Promise<Client> {
+  const identifier = process.env.ATP_IDENTIFIER;
+  const password = process.env.ATP_APP_PASSWORD;
+  if (!identifier || !password) {
+    throw new Error("ATP_IDENTIFIER and ATP_APP_PASSWORD required — run via 'mise exec --'");
+  }
+  return new Client(await PasswordSession.login({ service, identifier, password }));
+}
+
+function isRecord(value: Record<string, unknown>): value is TypedLexMap<NsidString> {
+  return isLexMap(value) && typeof value.$type === "string" && isNsidString(value.$type);
+}
+
+/** Write a record at a fixed key, replacing any that's there. */
+export async function putRecord(
+  client: Client,
+  rkey: string,
+  record: Record<string, unknown>,
+): Promise<StrongRef> {
+  if (!isRecord(record)) throw new Error(`Not a valid atproto record: ${rkey}`);
+  const { body } = await client.putRecord(record, rkey);
+  return { uri: body.uri, cid: body.cid };
+}
+
+export function createAtprotoClient(client: Client): AtprotoClient {
+  const uploadBlob = async (image: Buffer, encoding: "image/jpeg" | "image/png") =>
+    (await client.uploadBlob(new Uint8Array(image), { encoding })).body.blob;
 
   return {
-    did,
+    did: client.assertDid,
 
     async uploadImage(sourcePath: string): Promise<unknown> {
       if (!fs.existsSync(sourcePath)) return undefined;
@@ -183,130 +214,87 @@ export async function createClient(
         .resize(1200, 630, { fit: "cover" })
         .jpeg({ quality: 80 })
         .toBuffer();
-      const uploaded = await agent.uploadBlob(jpeg, { encoding: "image/jpeg" });
-      return uploaded.data.blob;
+      return uploadBlob(jpeg, "image/jpeg");
     },
 
     async ensurePublication(pub: PublicationRecord): Promise<StrongRef> {
       let iconBlob: unknown;
       if (pub.iconPath && fs.existsSync(pub.iconPath)) {
         const png = await sharp(pub.iconPath).resize(512, 512, { fit: "cover" }).png().toBuffer();
-        const uploaded = await agent.uploadBlob(png, { encoding: "image/png" });
-        iconBlob = uploaded.data.blob;
+        iconBlob = await uploadBlob(png, "image/png");
       }
-
-      const res = await agent.com.atproto.repo.putRecord({
-        repo: did,
-        collection: "site.standard.publication",
-        rkey: PUBLICATION_RKEY,
-        record: buildPublicationRecord(pub, iconBlob),
-      });
-      return { uri: res.data.uri, cid: res.data.cid };
+      return putRecord(client, PUBLICATION_RKEY, buildPublicationRecord(pub, iconBlob));
     },
 
-    async putDocument(rkey: string, doc: DocumentRecord): Promise<StrongRef> {
-      const res = await agent.com.atproto.repo.putRecord({
-        repo: did,
-        collection: DOCUMENT_COLLECTION,
-        rkey,
-        record: buildDocumentRecord(doc),
-      });
-      return { uri: res.data.uri, cid: res.data.cid };
+    putDocument(rkey: string, doc: DocumentRecord): Promise<StrongRef> {
+      return putRecord(client, rkey, buildDocumentRecord(doc));
     },
 
     async getUpdatedAt(rkey: string): Promise<string | undefined> {
       try {
-        const res = await agent.com.atproto.repo.getRecord({
-          repo: did,
-          collection: DOCUMENT_COLLECTION,
-          rkey,
-        });
-        return (res.data.value as { updatedAt?: string }).updatedAt;
+        const { body } = await client.getRecord(DOCUMENT_COLLECTION, rkey);
+        return (body.value as { updatedAt?: string }).updatedAt;
       } catch (error) {
-        if (error instanceof ComAtprotoRepoGetRecord.RecordNotFoundError) return undefined;
+        if (error instanceof XrpcResponseError && error.error === "RecordNotFound") {
+          return undefined;
+        }
         throw error;
       }
     },
 
     async deleteDocument(rkey: string): Promise<void> {
-      await agent.com.atproto.repo.deleteRecord({
-        repo: did,
-        collection: DOCUMENT_COLLECTION,
-        rkey,
-      });
+      await client.deleteRecord(DOCUMENT_COLLECTION, rkey);
     },
 
     async createSkeet(input: SkeetInput): Promise<SkeetResult> {
-      const external: Record<string, unknown> = {
-        uri: input.url,
-        title: input.title,
-        description: input.description,
-      };
-      if (input.thumb) {
-        external.thumb = input.thumb;
-      }
-      if (input.associatedRefs?.length) {
-        external.associatedRefs = input.associatedRefs.map((r) => ({ uri: r.uri, cid: r.cid }));
-      }
-
-      const rt = new RichText({ text: input.text });
-      // detectFacets is typed for AtpBaseClient; AtpAgent satisfies it structurally.
-      // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
-      await rt.detectFacets(agent);
-
-      const res = await agent.com.atproto.repo.createRecord({
-        repo: did,
-        collection: "app.bsky.feed.post",
-        record: {
-          $type: "app.bsky.feed.post",
-          text: rt.text,
-          facets: rt.facets,
-          langs: ["en"],
-          embed: { $type: "app.bsky.embed.external", external },
-          createdAt: new Date().toISOString(),
+      const rt = await RichText.resolve(input.text, { resolver: client });
+      // $parse checks the post against its lexicon before anything is sent.
+      const record = app.bsky.feed.post.$parse({
+        $type: app.bsky.feed.post.$type,
+        text: rt.text,
+        ...(rt.facets && { facets: rt.facets }),
+        langs: ["en"],
+        embed: {
+          $type: app.bsky.embed.external.$type,
+          external: {
+            uri: input.url,
+            title: input.title,
+            description: input.description,
+            ...(input.thumb !== undefined && { thumb: input.thumb }),
+            ...(input.associatedRefs?.length && { associatedRefs: input.associatedRefs }),
+          },
         },
+        createdAt: currentDatetimeString(),
       });
-      return { uri: res.data.uri, cid: res.data.cid };
+      const { body } = await client.createRecord(record);
+      return { uri: body.uri, cid: body.cid };
     },
 
     async listRecommends(): Promise<RecommendEntry[]> {
       const entries: RecommendEntry[] = [];
       let cursor: string | undefined;
       do {
-        const res = await agent.com.atproto.repo.listRecords({
-          repo: did,
-          collection: RECOMMEND_COLLECTION,
-          limit: 100,
-          cursor,
-        });
-        for (const record of res.data.records) {
+        const { body } = await client.listRecords(RECOMMEND_COLLECTION, { limit: 100, cursor });
+        for (const record of body.records) {
           const rkey = record.uri.split("/").at(-1)!;
-          const document = (record.value as { document?: string }).document;
+          const { document } = record.value as { document?: string };
           if (document) entries.push({ rkey, document });
         }
-        cursor = res.data.cursor;
+        cursor = body.cursor;
       } while (cursor);
       return entries;
     },
 
     async createRecommend(documentUri: string): Promise<void> {
-      await agent.com.atproto.repo.createRecord({
-        repo: did,
-        collection: RECOMMEND_COLLECTION,
-        record: {
-          $type: RECOMMEND_COLLECTION,
-          document: documentUri,
-          createdAt: new Date().toISOString(),
-        },
+      await client.createRecord({
+        $type: RECOMMEND_COLLECTION,
+        document: documentUri,
+        createdAt: currentDatetimeString(),
       });
     },
 
     async deleteRecommend(rkey: string): Promise<void> {
-      await agent.com.atproto.repo.deleteRecord({
-        repo: did,
-        collection: RECOMMEND_COLLECTION,
-        rkey,
-      });
+      await client.deleteRecord(RECOMMEND_COLLECTION, rkey);
     },
   };
 }

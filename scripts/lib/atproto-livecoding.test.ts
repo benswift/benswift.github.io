@@ -111,7 +111,7 @@ describe("publishGig", () => {
     expect(calls[0].collection).toBe(DOCUMENT_NSID);
     expect(calls[0].rkey).toBe(gigRkey(sampleGig.slug));
     expect(calls[1].collection).toBe(RESEARCH_OUTPUT_NSID);
-    expect(calls[1].rkey).toBe(sampleGig.slug);
+    expect(calls[1].rkey).toBe(calls[0].rkey);
     // The research-output record's document strongRef points at the just-written document.
     expect(calls[1].record.document).toEqual(result.document);
     expect(result.document.cid).toBe("cid-1");
