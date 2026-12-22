@@ -14,6 +14,8 @@ export interface PostData {
   filePath: string;
   /** Whether this post may be cross-posted to Bluesky (frontmatter `crosspost: false` opts out). */
   crosspost: boolean;
+  /** The hero the post chooses for itself (frontmatter `image`), as an absolute path. */
+  image?: string;
 }
 
 /** Date-prefixed slug (e.g. 2026-02-18-my-post), used for hero image filenames. */
@@ -94,6 +96,7 @@ interface PostFrontmatter {
   tags?: string[] | string;
   published?: boolean;
   crosspost?: boolean;
+  image?: string;
 }
 
 export function discoverPosts(blogDir: string): PostData[] {
@@ -140,6 +143,7 @@ export function discoverPosts(blogDir: string): PostData[] {
           contentHash: computeHash(raw),
           filePath: fullPath,
           crosspost: fm.crosspost !== false,
+          image: fm.image ? path.resolve(dir, fm.image) : undefined,
         });
       }
     }

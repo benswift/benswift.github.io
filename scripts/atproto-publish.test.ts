@@ -208,6 +208,25 @@ describe("atproto-publish", () => {
     expect(withoutHero?.coverImage).toBeUndefined();
   });
 
+  it("prefers the image a post chooses for itself to its generated hero", async () => {
+    fs.mkdirSync(config.heroesDir, { recursive: true });
+    fs.writeFileSync(path.join(config.heroesDir, "2026-02-18-test-post.avif"), "fake-avif");
+    const post = path.join(config.blogDir, "2026/02/18/test-post.md");
+    fs.writeFileSync(path.join(path.dirname(post), "own.webp"), "fake-webp");
+    fs.writeFileSync(
+      post,
+      fs.readFileSync(post, "utf8").replace("---\n", "---\nimage: ./own.webp\n"),
+    );
+
+    const client = makeMockClient();
+    await publish(client, config);
+
+    expect(lastDoc(client, TEST_POST_RKEY)?.coverImage).toEqual({
+      $type: "blob",
+      source: path.join(path.dirname(post), "own.webp"),
+    });
+  });
+
   it("writes .well-known publication file", async () => {
     const client = makeMockClient();
     await publish(client, config);

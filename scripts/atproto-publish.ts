@@ -1,6 +1,6 @@
 import path from "node:path";
 import fs from "node:fs";
-import { discoverPosts, pathToRkey, pathToSlugKey } from "./lib/posts.ts";
+import { discoverPosts, pathToRkey, pathToSlugKey, type PostData } from "./lib/posts.ts";
 import { type AtprotoState, readState, writeState } from "./lib/state.ts";
 import {
   isSyndicated,
@@ -62,9 +62,13 @@ function skeetText(text: string): string {
   return text.length <= 300 ? text : text.slice(0, 297) + "…";
 }
 
-/** Cover/thumbnail source: the post's own hero image, falling back to the default OG image. */
-function resolveCoverPath(config: PublishConfig, postPath: string): string {
-  const hero = path.join(config.heroesDir, `${pathToSlugKey(postPath)}.avif`);
+/**
+ * Cover/thumbnail source, chosen as the post's page chooses its OG image: the
+ * post's `image`, then its generated hero, then the default OG image.
+ */
+function resolveCoverPath(config: PublishConfig, post: PostData): string {
+  if (post.image) return post.image;
+  const hero = path.join(config.heroesDir, `${pathToSlugKey(post.path)}.avif`);
   return fs.existsSync(hero) ? hero : config.defaultOgPath;
 }
 
@@ -123,7 +127,7 @@ export async function publish(client: AtprotoClient, config: PublishConfig = def
       continue;
     }
 
-    const coverImage = await client.uploadImage(resolveCoverPath(config, post.path));
+    const coverImage = await client.uploadImage(resolveCoverPath(config, post));
     const doc = {
       title: post.title,
       site: pubAtUri,
