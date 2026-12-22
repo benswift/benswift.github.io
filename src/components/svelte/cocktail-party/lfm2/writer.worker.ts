@@ -3,7 +3,8 @@
 
 import { download } from "../download";
 import { BLAND, OFF_LIMITS, PREFIX } from "../talk";
-import { Lfm2, type Manifest, requestDevice } from "./model";
+import { requestDevice } from "./device";
+import { Lfm2, type Manifest } from "./model";
 import { type FromWriter, MANIFEST_URL, TOKENIZER_URL, type ToWriter, WEIGHTS_URL } from "./source";
 import { makeTokenizer, type TokenizerJson } from "./tokenizer";
 import { Writer } from "./writer";
@@ -31,7 +32,7 @@ async function readJson<T>(url: string): Promise<T> {
 
 async function open(rows: number): Promise<void> {
   const device = await requestDevice();
-  if (!device) throw new Error("This browser has no WebGPU to run a language model on");
+  if (!device) throw new Error("this browser has no graphics card to run it on");
   device.addEventListener("uncapturederror", ({ error }) => fail(error));
   void device.lost.then(({ reason, message }) => {
     if (reason !== "destroyed") fail(new Error(message || "The graphics card went away"));

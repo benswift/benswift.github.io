@@ -83,20 +83,6 @@ const QKV_WIDTH = (HEADS + 2 * KV_HEADS) * HEAD_DIM;
 // How much of the weight file to hold before handing it to the GPU.
 const STAGING_BYTES = 4 * 1024 * 1024;
 
-export async function requestDevice(): Promise<GPUDevice | null> {
-  // Chrome can answer null while its GPU process is still starting.
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
-    if (adapter) {
-      return adapter.requestDevice({
-        requiredFeatures: adapter.features.has("shader-f16") ? ["shader-f16"] : [],
-      });
-    }
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-  return null;
-}
-
 /** Copies a stream of the weight file into the segments, which are in file order. */
 export async function fill(
   stream: ReadableStream<Uint8Array>,
@@ -366,7 +352,7 @@ export class Lfm2 {
 
   /**
    * One pass over up to MAX_SLOTS slots, each row's contiguous and in order.
-   * Returns a shortlist for each slot that wants one. One pass at a time.
+   * Returns a shortlist for each slot with `want` set. One pass at a time.
    */
   async run(slots: readonly Slot[]): Promise<Shortlist[]> {
     const device = this.#device;
