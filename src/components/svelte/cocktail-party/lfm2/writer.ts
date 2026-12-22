@@ -117,6 +117,7 @@ export function tidy(raw: string): string {
     // Quotation marks are heard, not seen.
     .replaceAll(/(^|\s)'(?=\w)/g, "$1")
     .replace(/^[\s,.!?'—-]+/, "")
+    .replace(/(?<=[.!?])[\s'—-]+$/, "")
     .trim();
   if (!/[A-Za-z]/.test(text)) return "";
   // A line cut off for length goes back to its last whole sentence.

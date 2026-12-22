@@ -181,6 +181,8 @@ describe("tidy", () => {
     ["It was called 'The Savior", "It was called The Savior."],
     ["...", ""],
     ["I left. Then I went back to the shop and", "I left. Then I went back to the shop and."],
+    ["It's been a long day.’\n", "It's been a long day."],
+    ["Is it? -", "Is it?"],
     ["I left the shop at nine and walked home. Then I", "I left the shop at nine and walked home."],
   ])("%j becomes %j", (raw, said) => {
     expect(tidy(raw)).toBe(said);
