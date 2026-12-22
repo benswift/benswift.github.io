@@ -8,9 +8,9 @@ const FIRST = 32;
 const ACROSS = 32;
 const DOWN = 7;
 // Type gets heavier as it gets darker, as in the site's text images.
-const WEIGHTS = [300, 400, 500, 600, 700, 800] as const;
+export const WEIGHTS = [300, 400, 500, 600, 700, 800] as const;
 // Where the letters sit in their cell.
-const BASELINE = 0.77;
+export const BASELINE = 0.77;
 
 const VERTEX = `#version 300 es
 void main() {
@@ -142,7 +142,10 @@ export function makePress(canvas: HTMLCanvasElement, options: PressOptions): Pre
     cell = gl!.getUniformLocation(program, "cell");
     gl!.pixelStorei(gl!.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl!.activeTexture(gl!.TEXTURE2);
-    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, drawPalette(options));
+    const palette = drawPalette(options);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, palette);
+    const [red, green, blue] = palette.data.subarray(4 * TONES);
+    gl!.clearColor(red / 255, green / 255, blue / 255, 1);
   }
 
   function fit() {
@@ -152,6 +155,8 @@ export function makePress(canvas: HTMLCanvasElement, options: PressOptions): Pre
     canvas.height = rows * cellHeight;
     cells = new Uint8Array(cols * rows * 4);
     gl!.viewport(0, 0, canvas.width, canvas.height);
+    // Until something's printed on it, it's blank paper and not black.
+    gl!.clear(gl!.COLOR_BUFFER_BIT);
     gl!.uniform1f(height, canvas.height);
     gl!.uniform2i(cell, cellWidth, cellHeight);
     gl!.activeTexture(gl!.TEXTURE1);

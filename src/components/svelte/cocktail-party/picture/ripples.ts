@@ -35,7 +35,7 @@ export class Ripples {
     return this.#head;
   }
 
-  /** The word `distance` cells out, and which one it is. */
+  /** The word `distance` cells out, or -1 for silence. */
   at(distance: number): number {
     const cell = Math.floor(this.#head - distance);
     if (distance < 0 || distance >= REACH - 1 || cell < 0) return -1;

@@ -1,7 +1,7 @@
 // Sets the party as a sheet of monospaced text: every word where it can be
 // heard, as dark as it is loud there. Pure functions over typed arrays.
 
-import type { Ripples } from "./ripples";
+import { REACH, type Ripples } from "./ripples";
 
 /** Shades from the paper to the darkest ink. */
 export const TONES = 16;
@@ -29,7 +29,7 @@ export interface Source {
   margin: number;
 }
 
-/** A name, set in the sheet where the person stands. */
+/** A name, set where the person stands, or a label, if nobody's in the way. */
 export interface Tag {
   text: string;
   col: number;
@@ -52,8 +52,6 @@ export const SCALE: SheetScale = { cellsPerMetre: 10, clear: 6, lost: -13 };
 
 const SPACE = 32;
 const DOT = 183;
-// The most a word could be above its speaker's usual level.
-const HEADROOM_DB = 22;
 // Nobody is closer than this, for loudness.
 const NEAREST_METRES = 0.45;
 
@@ -77,24 +75,60 @@ export function printable(text: string): string {
   }).join("");
 }
 
-interface Setting {
-  at: number;
+// The words to be set, by tone. Three numbers each: the cell a word starts at,
+// its place in `texts`, and its ink. Kept between frames, there being so many.
+const queues: number[][] = Array.from({ length: TONES }, () => []);
+const texts: string[] = [];
+
+/** One ring of a speaker's words: which word it is, and how dark. */
+interface Ring {
+  id: number;
+  text: number;
   length: number;
-  text: string;
   tone: number;
   ink: number;
 }
 
+/** A speaker's rings from the inside out, as far as any of them can be seen. */
+function visibleRings({ ripples, margin, ink: own }: Source, scale: SheetScale): Ring[] {
+  const { cellsPerMetre, clear, lost } = scale;
+  // Rings move out by less than a cell a frame, so they're read half a cell in.
+  const within = ripples.head % 1;
+  const rings: Ring[] = [];
+  let visible = 0;
+  let last = -1;
+  for (let i = 0; i < REACH - 2; i++) {
+    const id = ripples.at(i + within);
+    const metres = Math.max(NEAREST_METRES, (i + within - 0.5) / cellsPerMetre);
+    let tone = 0;
+    let length = 0;
+    let ink = own;
+    if (id >= 0) {
+      const word = ripples.word(id);
+      if (id !== last) texts.push(word.text);
+      const db = margin + word.loudness + word.carry - 20 * Math.log10(metres);
+      tone = Math.min(1, Math.max(0, (db - lost) / (clear - lost))) * (TONES - 1);
+      ({ length } = word.text);
+      ink = word.ink ?? own;
+    }
+    if (tone >= 0.5) visible = i + 1;
+    rings.push({ id: tone >= 0.5 ? id : -1, text: texts.length - 1, length, tone, ink });
+    last = id;
+  }
+  return rings.slice(0, visible);
+}
+
 /**
- * Finds the words of one speaker's rings, row by row. Where a ring runs along
+ * Queues the words of one speaker's rings, row by row. Where a ring runs along
  * a row for longer than its word, the word is repeated, evenly spaced.
  */
-function* settings(source: Source, sheet: Sheet, scale: SheetScale): Generator<Setting> {
+function queueWords(source: Source, sheet: Sheet, scale: SheetScale): void {
   const { cols, rows } = sheet;
-  const { col, row, ripples, margin } = source;
-  const { cellsPerMetre, clear, lost } = scale;
-  const furthest = (db: number) => cellsPerMetre * 10 ** ((db - lost) / 20);
-  const radius = Math.min(190, furthest(margin + HEADROOM_DB));
+  const { col, row, ripples } = source;
+  const rings = visibleRings(source, scale);
+  const radius = rings.length;
+  if (radius === 0) return;
+  const within = ripples.head % 1;
   const top = Math.max(0, Math.ceil(row - radius / CELL_ASPECT));
   const bottom = Math.min(rows - 1, Math.floor(row + radius / CELL_ASPECT));
   for (let y = top; y <= bottom; y++) {
@@ -103,32 +137,26 @@ function* settings(source: Source, sheet: Sheet, scale: SheetScale): Generator<S
     const left = Math.max(0, Math.ceil(col - half));
     const right = Math.min(cols - 1, Math.floor(col + half));
     let from = left;
-    let id = -1;
+    let ring: Ring | undefined;
     for (let x = left; x <= right + 1; x++) {
-      const here = x > right ? -2 : ripples.at(Math.hypot(x - col, dy));
-      if (here === id) continue;
-      if (id >= 0) {
-        const { text, loudness, carry, ink = source.ink } = ripples.word(id);
+      const out = Math.sqrt((x - col) ** 2 + dy * dy);
+      const here = x > right ? undefined : rings[Math.max(0, Math.ceil(out - within))];
+      if (here?.id === ring?.id && x <= right) continue;
+      if (ring && ring.id >= 0) {
+        const { text, length, ink } = ring;
         const room = x - from;
-        const copies = Math.max(1, Math.floor((room + 1) / (text.length + 1)));
-        const spare = room - copies * text.length;
+        const copies = Math.max(1, Math.floor((room + 1) / (length + 1)));
+        const spare = Math.max(0, room - copies * length);
         for (let copy = 0; copy < copies; copy++) {
-          const start = from + copy * text.length + Math.floor((spare * (copy + 0.5)) / copies);
-          const centre = Math.hypot(start + text.length / 2 - col, dy) / cellsPerMetre;
-          const db = margin + loudness + carry - 20 * Math.log10(Math.max(NEAREST_METRES, centre));
-          const tone = ((db - lost) / (clear - lost)) * (TONES - 1);
-          if (tone < 0.5 || start < 0 || start + text.length > cols) continue;
-          yield {
-            at: y * cols + start,
-            length: text.length,
-            text,
-            tone: Math.min(TONES - 1, tone),
-            ink,
-          };
+          const start = from + copy * length + Math.floor((spare * (copy + 0.5)) / copies);
+          if (start + length > cols) continue;
+          const middle = Math.sqrt((start + length / 2 - col) ** 2 + dy * dy);
+          const { tone } = rings[Math.round(middle)] ?? ring;
+          queues[Math.round(tone)].push(y * cols + start, text, ink);
         }
       }
       from = x;
-      id = here;
+      ring = here;
     }
   }
 }
@@ -148,8 +176,17 @@ export function setSheet(
   const taken = new Uint8Array(cols * rows);
 
   for (const { text, col, row, ink, tone, reversed: inverse } of tags) {
-    const y = Math.min(rows - 1, Math.max(0, Math.round(row)));
     const start = Math.min(cols - text.length, Math.max(0, Math.round(col - text.length / 2)));
+    const from = Math.max(0, start - 1);
+    const to = Math.min(cols, start + text.length + 1);
+    const vacant = (y: number) =>
+      y >= 0 && y < rows && !taken.subarray(y * cols + from, y * cols + to).includes(1);
+    const here = Math.min(rows - 1, Math.max(0, Math.round(row)));
+    // Somebody whose place is taken stands a row or two away. A label gives up.
+    const side = row < here ? -1 : 1;
+    const steps = inverse ? [0, side, -side, 2 * side, -2 * side] : [0];
+    const y = steps.map((step) => here + step).find(vacant) ?? (inverse ? here : undefined);
+    if (y === undefined) continue;
     for (let i = -1; i <= text.length; i++) {
       const x = start + i;
       if (x < 0 || x >= cols) continue;
@@ -164,33 +201,33 @@ export function setSheet(
   }
 
   // Loudest first, by whole tones: a word is set only where nothing louder is.
-  const byTone: Setting[][] = Array.from({ length: TONES }, () => []);
-  for (const source of sources) {
-    for (const setting of settings(source, sheet, scale)) {
-      byTone[Math.round(setting.tone)].push(setting);
-    }
-  }
-  for (const level of byTone.toReversed()) {
-    for (const { at, length, text, tone, ink } of level) {
+  for (const queue of queues) queue.length = 0;
+  texts.length = 0;
+  for (const source of sources) queueWords(source, sheet, scale);
+  for (let tone = TONES - 1; tone > 0; tone--) {
+    const queue = queues[tone];
+    for (let i = 0; i < queue.length; i += 3) {
+      const at = queue[i];
+      const text = texts[queue[i + 1]];
+      const end = at + text.length;
       let free = true;
-      for (let i = 0; i < length; i++) if (taken[at + i]) free = false;
+      for (let k = at; k < end; k++) if (taken[k]) free = false;
       if (!free) continue;
-      for (let i = 0; i < length; i++) {
-        taken[at + i] = 1;
-        chars[at + i] = text.charCodeAt(i);
-        tones[at + i] = Math.round(tone);
-        inks[at + i] = ink;
+      for (let k = at; k < end; k++) {
+        taken[k] = 1;
+        chars[k] = text.charCodeAt(k - at);
+        tones[k] = tone;
+        inks[k] = queue[i + 2];
       }
       // Keep a space clear on each side, inside the row.
       const x = at % cols;
-      for (const [edge, inside] of [
-        [at - 1, x > 0],
-        [at + length, x + length < cols],
-      ] as const) {
-        if (inside && !taken[edge]) {
-          taken[edge] = 1;
-          chars[edge] = SPACE;
-        }
+      if (x > 0 && !taken[at - 1]) {
+        taken[at - 1] = 1;
+        chars[at - 1] = SPACE;
+      }
+      if (x + text.length < cols && !taken[end]) {
+        taken[end] = 1;
+        chars[end] = SPACE;
       }
     }
   }

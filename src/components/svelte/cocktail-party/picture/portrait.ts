@@ -22,12 +22,12 @@ const cell = ({ x, y }: Place) => ({
 
 export function portray(party: Party, sheet: Sheet, showYou: boolean): void {
   const { people, room } = party.floor;
-  const tags: Tag[] = [
-    { text: "music", ...cell({ x: 0.5, y: 0 }), ink: 0, tone: FURNITURE },
-    { text: "bar", ...cell({ x: room.width - 0.4, y: 0 }), ink: 0, tone: FURNITURE },
-    { text: "door", ...cell({ x: room.width / 2, y: room.depth }), ink: 0, tone: FURNITURE },
-  ];
-  // Later tags go over earlier ones, and nobody stands in front of you.
+  const tags: Tag[] = [];
+  // Whoever's first stays put, and everybody else makes room for them.
+  if (showYou) {
+    const name = printable(party.you.name) || "you";
+    tags.push({ text: ` ${name} `, ...cell(party.you), ink: 0, tone: TALKING, reversed: true });
+  }
   for (const person of people) {
     tags.push({
       text: ` ${person.guest.name} `,
@@ -37,10 +37,11 @@ export function portray(party: Party, sheet: Sheet, showYou: boolean): void {
       reversed: true,
     });
   }
-  if (showYou) {
-    const name = printable(party.you.name) || "you";
-    tags.push({ text: ` ${name} `, ...cell(party.you), ink: 0, tone: TALKING, reversed: true });
-  }
+  tags.push(
+    { text: "music", ...cell({ x: 0.5, y: 0 }), ink: 0, tone: FURNITURE },
+    { text: "bar", ...cell({ x: room.width - 0.4, y: 0 }), ink: 0, tone: FURNITURE },
+    { text: "door", ...cell({ x: room.width / 2, y: room.depth }), ink: 0, tone: FURNITURE },
+  );
   const sources = people.map((person) => ({
     ...cell(person),
     ink: person.ink,

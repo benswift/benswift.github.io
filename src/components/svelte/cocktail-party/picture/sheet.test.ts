@@ -19,6 +19,15 @@ function speaker(words: string, options: Partial<Source> = {}): Source {
 
 const inkUsed = ({ tones }: Sheet) => tones.reduce((sum, tone) => sum + (tone > 1 ? 1 : 0), 0);
 
+const nameTag = (name: string, col: number, y: number) => ({
+  text: ` ${name} `,
+  col,
+  row: y,
+  ink: 1,
+  tone: 15,
+  reversed: true,
+});
+
 describe("Ripples", () => {
   it("keeps the latest word nearest and moves the rest outwards", () => {
     const { ripples } = speaker("one two");
@@ -90,6 +99,26 @@ describe("setSheet", () => {
     expect(row(sheet, 20)).toMatch(/\sHal\s/);
     expect(row(sheet, 0).trimEnd().endsWith("Desmond")).toBe(true);
     expect(sheet.reversed.filter(Boolean)).toHaveLength(" Hal ".length + " Desmond ".length + 3);
+  });
+
+  it("finds room for everybody's name, and leaves out a label that's in the way", () => {
+    const sheet = makeSheet(COLS, ROWS);
+    setSheet(
+      sheet,
+      [],
+      [
+        nameTag("Ben", 60, 20),
+        nameTag("Hal", 62, 20.3),
+        nameTag("Dot", 58, 19.8),
+        { text: "door", col: 60, row: 20, ink: 0, tone: 5 },
+      ],
+    );
+    expect([19, 20, 21].map((y) => /[A-Z][a-z]+/.exec(row(sheet, y))?.[0])).toEqual([
+      "Dot",
+      "Ben",
+      "Hal",
+    ]);
+    expect(Array.from({ length: ROWS }, (_, y) => row(sheet, y)).join("")).not.toContain("door");
   });
 });
 
