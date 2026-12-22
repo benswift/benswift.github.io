@@ -88,6 +88,7 @@ describe("rumours", () => {
     ["Apparently, that the host moved out! No.", "the host moved out"],
     ["Apparently. So.", undefined],
     ["Apparently you and others.", undefined],
+    ["Apparently about it, and I believe it.", undefined],
   ])("hears %j as %j", (line, rumour) => {
     expect(heard(line, "Apparently")).toBe(rumour);
   });

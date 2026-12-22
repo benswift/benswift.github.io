@@ -369,8 +369,9 @@ export function heard(line: string, confidence: string): string | undefined {
     .replace(/^[\s,]*(?:that\b)?[\s,]*/, "")
     .split(/(?<=[.!?])\s/);
   const words = sentence.replace(/[\s.,!?]+$/, "").split(/\s+/);
-  // What "you" did can't be passed on: it was somebody else who was told.
-  if (words.length < 3 || /^(?:you|your|i|my|we|our)\b/i.test(sentence)) return undefined;
+  // What "you" did can't be passed on: it was somebody else who was told. And
+  // "I heard about it" doesn't say what was heard.
+  if (words.length < 3 || /^(?:you|your|i|my|we|our|about)\b/i.test(sentence)) return undefined;
   return words.slice(0, MOST_WORDS).join(" ");
 }
 
