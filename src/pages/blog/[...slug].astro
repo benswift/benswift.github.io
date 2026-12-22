@@ -1,6 +1,6 @@
 ---
 import PostLayout from "../../layouts/PostLayout.astro";
-import { getAtUri } from "../../utils/atproto";
+import { getAtUri, getThreadUrl } from "../../utils/atproto";
 import { extractHeroPhrases } from "../../utils/extract-hero-phrases";
 import { getPosts } from "../../utils/posts";
 import { render } from "astro:content";
@@ -26,6 +26,7 @@ const heroPhrases = extractHeroPhrases(post.body ?? "");
   description={description}
   heroPhrases={heroPhrases}
   atUri={atUri}
+  threadUrl={getThreadUrl(post.id)}
   slug={post.slug}
   relativePath={relativePath}
   heroImage={post.data.image}

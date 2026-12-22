@@ -35,6 +35,7 @@ interface Props {
   artists?: { name: string; role: string; orcid?: string }[];
   description?: string;
   relativePath?: string;
+  atUri?: string;
 }
 
 const {
@@ -55,6 +56,7 @@ const {
   artists,
   description,
   relativePath,
+  atUri,
 } = Astro.props;
 
 // A gig with a YouTube recording uses its thumbnail as the social card.
@@ -101,6 +103,7 @@ const phrases = [
   title={title}
   description={description}
   phrases={phrases}
+  atUri={atUri}
   image={socialImage}
   imageAlt={socialImage ? `Still from the video of ${title}` : undefined}
 >

@@ -1,5 +1,5 @@
 ---
-import { getPublicationAtUri } from "../utils/atproto";
+import { getDid, getPublicationAtUri } from "../utils/atproto";
 import { workJsonLd, blogPostingJsonLd, serialiseJsonLd, websiteJsonLd } from "../utils/json-ld";
 
 interface Props {
@@ -16,8 +16,14 @@ interface Props {
 const { title, description, image, imageAlt, isPost = false, date, atUri } = Astro.props;
 
 // Bluesky's enhanced link cards verify articles against BOTH the document and
-// publication records, so the two rel tags travel together.
-const publicationAtUri = atUri ? getPublicationAtUri() : undefined;
+// publication records, so the two rel tags travel together. The home page gets
+// the publication's tag alone, for the publication's card; on any other page
+// that would replace the page's own card.
+const isHome = Astro.url.pathname === "/";
+const publicationAtUri = atUri || isHome ? getPublicationAtUri() : undefined;
+// The record this page renders (https://tangled.org/chrisshank.com/at-tags).
+const canonicalAtUri = atUri ?? publicationAtUri;
+const did = getDid();
 
 const siteTitle = "benswift.me";
 const hostname = "https://benswift.me";
@@ -65,18 +71,8 @@ const jsonLd = work
 <!-- AT Protocol -->
 {atUri && <link rel="site.standard.document" href={atUri} />}
 {publicationAtUri && <link rel="site.standard.publication" href={publicationAtUri} />}
-
-<!-- Juttu comments (AT Protocol powered) -->
-{atUri && (
-  <script
-    is:inline
-    defer
-    src="https://cdn.jsdelivr.net/npm/juttu@0.3.5/juttu-embed.js"
-    integrity="sha384-5QRt2ZnQcKVdUqttMGfMmfMpcn2BzEI7rqmxoPtY2Z/pqgoUaAwpoBolPJg61EKD"
-    crossorigin="anonymous"
-    data-theme="light"
-  ></script>
-)}
+{canonicalAtUri && <meta name="at:canonical" content={canonicalAtUri} />}
+{did && <meta name="at:me" content={`at://${did}`} />}
 
 <!-- Citation metadata -->
 {work && (

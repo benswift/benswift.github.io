@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import { workFor, papersFor } from "../../utils/works";
+import { getGigAtUri } from "../../utils/atproto";
 import Papers from "../../components/Papers.astro";
 import GigLayout from "../../layouts/GigLayout.astro";
 
@@ -32,6 +33,7 @@ const { Content } = await render(gig);
   artists={gig.data.artists}
   description={gig.data.description}
   relativePath={gig.filePath}
+  atUri={getGigAtUri(gig.id)}
 >
   <Content />
   <Papers papers={papersFor(gig)} />

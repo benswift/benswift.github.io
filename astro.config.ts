@@ -66,7 +66,7 @@ export default defineConfig({
   security: {
     // Emitted as a <meta> tag per page (GitHub Pages can't set headers, so
     // frame-ancestors is out of reach). Astro hashes its own scripts into
-    // script-src; jsDelivr serves the pinned juttu comment embed and
+    // script-src; jsDelivr serves the Gemma demo's MediaPipe wasm loader and
     // cloudflareinsights the Web Analytics beacon Cloudflare injects. style-src
     // keeps 'unsafe-inline' for Shiki's per-token style attributes and the
     // <style> blocks inside hand-written SVGs in posts. The wider connect/

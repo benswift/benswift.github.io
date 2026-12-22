@@ -15,6 +15,8 @@ interface Props {
   description?: string;
   heroPhrases?: string[];
   atUri?: string;
+  /** The Bluesky post announcing this one, where replies go. */
+  threadUrl?: string;
   slug: string;
   relativePath?: string;
   heroImage?: ImageMetadata;
@@ -28,6 +30,7 @@ const {
   description,
   heroPhrases,
   atUri,
+  threadUrl,
   slug,
   relativePath,
   heroImage: heroImageOverride,
@@ -61,32 +64,9 @@ const phrases = [...tags, ...(heroPhrases ?? []), ...SITE_BASELINE_PHRASES];
     </div>
   </Fragment>
   <slot />
-  {atUri && <div id="juttu-comments"></div>}
-  <script>
-    // The juttu embed hard-codes its submit button label and re-sets it after
-    // every "Posting…" cycle, so relabelling needs an observer, not a one-shot
-    // rename.
-    const container = document.getElementById("juttu-comments");
-    // juttu shows its "Link comments" setup to every visitor when a post has no
-    // Bluesky thread yet. global.css hides it unless the URL carries
-    // ?link-comments, which is how Ben opens the setup.
-    if (container && new URLSearchParams(location.search).has("link-comments")) {
-      container.classList.add("show-linking");
-    }
-    if (container) {
-      const relabel = () => {
-        for (const btn of container.querySelectorAll(".juttu-submit-btn")) {
-          if (btn.textContent === "Post comment") btn.textContent = "Post";
-        }
-      };
-      relabel();
-      new MutationObserver(relabel).observe(container, {
-        childList: true,
-        subtree: true,
-        characterData: true,
-      });
-    }
-  </script>
+  {threadUrl && <p class="bluesky-thread">
+    <a href={threadUrl}>Reply on Bluesky</a>
+  </p>}
   <CitePost title={title} date={date} slug={slug} url={postUrl} atUri={atUri} />
   <SiteFooter slot="footer" relativePath={relativePath} />
 </BaseLayout>
@@ -105,5 +85,9 @@ const phrases = [...tags, ...(heroPhrases ?? []), ...SITE_BASELINE_PHRASES];
 
   .post-meta :global(.tag) {
     font-size: inherit;
+  }
+
+  .bluesky-thread {
+    margin-block-start: 2.5rem;
   }
 </style>

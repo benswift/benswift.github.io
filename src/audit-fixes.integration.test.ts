@@ -43,7 +43,7 @@ describe.skipIf(!existsSync(distDir))("Content Security Policy (security guide)"
     // would defeat XSS protection on the highest-value directive).
     expect(csp).toMatch(/script-src[^;]*'self'/);
     expect(csp).not.toMatch(/script-src[^;]*'unsafe-inline'/);
-    // jsDelivr must be allow-listed for the juttu script.
+    // jsDelivr must be allow-listed for the Gemma demo's MediaPipe loader.
     expect(csp).toMatch(/script-src[^;]*https:\/\/cdn\.jsdelivr\.net/);
     // object-src must be 'none' (modern CSP hardening).
     expect(csp).toMatch(/object-src\s+'none'/);
