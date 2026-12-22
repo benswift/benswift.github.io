@@ -67,3 +67,8 @@ export async function outputs() {
     papers: papersFor(e),
   }));
 }
+
+/** Titles of everything the research page lists: papers, gigs and other works. */
+export async function researchTitles(): Promise<string[]> {
+  return [...publications, ...(await outputs())].map((work) => work.title);
+}

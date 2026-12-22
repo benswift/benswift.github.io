@@ -4,6 +4,7 @@ import {
   mulberry32,
   prepPhrases,
   shuffled,
+  titlePhrases,
   tokenise,
   WALL_TONES,
   wallHtml,
@@ -30,6 +31,18 @@ describe("prepPhrases", () => {
   it("drops phrases too long for the wall, or with a word too long for one line", () => {
     expect(prepPhrases(["x".repeat(40), "a supercalifragilistic word", "", "e", "fine"])).toEqual([
       "fine",
+    ]);
+  });
+});
+
+describe("titlePhrases", () => {
+  it("splits a title at its colon only when it's too long for the wall", () => {
+    expect(titlePhrases("Collected Resonances: Session 2")).toEqual([
+      "Collected Resonances: Session 2",
+    ]);
+    expect(titlePhrases("Imaginative Restoration: Rewilding Division")).toEqual([
+      "Imaginative Restoration",
+      "Rewilding Division",
     ]);
   });
 });

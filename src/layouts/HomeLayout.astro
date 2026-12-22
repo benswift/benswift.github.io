@@ -1,5 +1,7 @@
 ---
 import { getPosts } from "../utils/posts";
+import { researchTitles } from "../utils/works";
+import { titlePhrases } from "../components/wall";
 import TextImage from "../components/TextImage.astro";
 import BaseLayout from "./BaseLayout.astro";
 import SiteFooter from "../components/SiteFooter.astro";
@@ -20,7 +22,11 @@ const image = props.image ?? props.frontmatter?.image;
 
 const blogTitles = (await getPosts()).map((post) => post.data.title);
 
-const wallPhrases = [...SITE_BASELINE_PHRASES, ...blogTitles];
+const wallPhrases = [
+  ...SITE_BASELINE_PHRASES,
+  ...blogTitles,
+  ...(await researchTitles()).flatMap(titlePhrases),
+];
 ---
 
 <BaseLayout description={description} image={image} phrases={wallPhrases} home>

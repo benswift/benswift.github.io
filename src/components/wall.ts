@@ -59,6 +59,11 @@ export function prepPhrases(phrases: readonly string[]): string[] {
     });
 }
 
+/** A title, split at its colon when it's too long for the wall whole. */
+export function titlePhrases(title: string): string[] {
+  return title.length > MAX_PHRASE_LEN ? title.split(/:\s+/) : [title];
+}
+
 export function hashString(text: string): number {
   let hash = 2166136261;
   for (let i = 0; i < text.length; i++) {

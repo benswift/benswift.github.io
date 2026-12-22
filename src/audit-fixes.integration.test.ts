@@ -157,6 +157,10 @@ describe.skipIf(!existsSync(distDir))(
         (html.match(/class="wall" data-phrases="([^"]*)"/)?.[1] ?? "[]").replaceAll("&quot;", '"'),
       );
       expect(phrases.length).toBeGreaterThan(10);
+      // One paper, one gig and one other work from the research page.
+      expect(phrases).toEqual(
+        expect.arrayContaining(["Camera Adversaria", "The AP Sessions", "Perceptron Apparatus"]),
+      );
     });
 
     test("no page ships Astro's ClientRouter (navigation is native view transitions)", () => {
