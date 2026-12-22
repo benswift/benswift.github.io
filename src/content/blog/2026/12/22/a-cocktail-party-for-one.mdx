@@ -1,0 +1,76 @@
+---
+title: "A cocktail party for one"
+description:
+  "A cocktail party that runs in your browser: a small language model makes up
+  the conversations, tiny voices say them, and you wander around eavesdropping."
+tags: [ai, web]
+image: ./cocktail-party.webp
+imageAlt:
+  "Name tags on a page of small coloured words, which spread out from each tag in
+  rings. The ones around Edwin say 'but the piano is full of sand', and a tag in
+  the middle says 'you'."
+---
+
+import CocktailParty from "@/components/svelte/CocktailParty.svelte";
+
+A set of very small text-to-speech voices called
+[mesm-tts](https://huggingface.co/mesmertech/mesm-tts) turned up
+[on Hacker News this week](https://news.ycombinator.com/item?id=51000025). The
+ones I'm using are about 6 MB each, and a single CPU core on my desktop can run
+them more than 50 times faster than real time. That's enough for a whole room
+full of people talking at once, so I got Claude (Opus 5.6) to build the room. A
+small language model makes up what the guests[^guests] say as they go, the voices
+say it, and you wander around in the middle listening in on other people's
+conversations. It all runs in your browser. Put some headphones on, fill in your
+name tag and go in.
+
+[^guests]:
+    There are nine voices, distilled from Gradium's
+    [Phonon](https://huggingface.co/gradium/phonon-31m-en). Each one also gets
+    played a bit slower or faster, which makes 36 guests.
+
+<CocktailParty client:visible />
+
+Following one voice in a room full of them has been called
+[the cocktail party problem](https://doi.org/10.1121/1.1907229) since Colin
+Cherry's experiments in 1953. In 1959 Neville Moray
+[played people a different message in each ear](https://doi.org/10.1080/17470215908416289)
+and asked them to follow one of the two, and four out of twelve noticed their own
+name in the one they were ignoring. Your name carries further than anything else
+at this party, so you'll catch it from the other side of the room. Walk over to
+find out what they're saying about you and they'll change the subject, but you do
+get a list when you go home.
+
+The noise builds up the way it does in a real room. People raise their voices by
+[about half a decibel for every extra decibel of background noise](https://doi.org/10.1016/j.apacoust.2010.07.005),
+which makes it noisier for everybody else, and by the time you've dragged the
+slider from two guests up to a full house it's over 70 dB in there. William
+MacLean worked out (also in 1959) that there's
+[a maximum number of well-mannered guests](https://doi.org/10.1121/1.1907616) for
+a quiet party, and that any more than that will turn it into a loud one.
+
+There's usually a rumour going around as well. The language model rewords it
+every time somebody passes it on, starting from whichever version they heard. In
+one test run "the host is three raccoons in a coat" became "Miles once had three
+raccoons in his coat, and he didn't even bathe in the lake before heading", and a
+few tellings later it was "the raccoons were on the roof". You can whisper a
+better one to whoever's nearest.
+
+The picture is the same party as text. Each word spreads out from the person who
+said it, darker where you'd hear it clearly over everybody else and fading out
+where you wouldn't.
+
+The language model is Liquid AI's
+[LFM2.5-350M](https://huggingface.co/LiquidAI/LFM2.5-350M), quantised down to
+269 MB [by borkiss](https://huggingface.co/borkiss/lfm2-350m-webgpu), and it runs
+on a version of
+[borkiss's WebGPU runtime](https://huggingface.co/spaces/borkiss/lfm2-350m-webgpu-demo).
+It writes up to 16 conversations side by side, and the next word in all of them
+takes about 12 ms on my graphics card (an RTX 6000 Ada, so a laptop will take
+longer). 269 MB is still a big download for a joke, so it's optional. Untick the
+box and the guests will read from a script that the same model wrote earlier,
+which is also what happens if your browser can't run it. The models are
+downloaded from Hugging Face, and your name and your rumours stay in the page.
+
+If you put it on full screen and leave it alone it'll wander around the party by
+itself.
