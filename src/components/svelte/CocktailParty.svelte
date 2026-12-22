@@ -952,6 +952,11 @@
     .far {
       margin-inline-start: 0;
     }
+
+    /* There's no room for the start of a rumour as well as its latest. */
+    .fullscreen .tale li:first-child {
+      position: static;
+    }
   }
 
   /* Full screen: the picture is everything, and the rest is laid over the
