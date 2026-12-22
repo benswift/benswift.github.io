@@ -56,8 +56,16 @@ export function pathToRkey(postPath: string): string {
   return deterministicTid(slugKey.slice(0, 10), postPath);
 }
 
+/**
+ * The URL path for a post file. Astro slugifies filenames to make URLs, so a
+ * name that isn't already its own slug would give the record a different path
+ * (and rkey) from the page.
+ */
 export function extractPostPath(relativePath: string): string {
   const withoutExt = relativePath.replace(/\.mdx?$/, "");
+  if (!/^[a-z0-9_/-]+$/.test(withoutExt)) {
+    throw new Error(`Post filename must be a lowercase URL slug: ${relativePath}`);
+  }
   return `/${withoutExt}`;
 }
 
@@ -65,29 +73,56 @@ export function computeHash(content: string): string {
   return createHash("sha256").update(content).digest("hex");
 }
 
+/** Bumped when records are built differently, so every record is written again. */
+export const RECORD_VERSION = 2;
+
+/** The site's oldschool-dash convention: `---` is an em dash, `--` an en dash. */
+export function typographicDashes(text: string): string {
+  return text.replaceAll("---", "—").replaceAll("--", "–");
+}
+
+const ENTITIES: Record<string, string> = {
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": '"',
+  "&nbsp;": " ",
+  "&amp;": "&",
+};
+
 /**
  * Reduce markdown/MDX body text to plain text for the Standard.site
  * `textContent` field, which the lexicon defines as a plaintext representation
  * of the document with no markdown or other formatting. Drops fenced code,
- * JSX/HTML, MDX imports and container directives; unwraps links, images and
- * inline code; and strips heading, list and blockquote markers and emphasis.
+ * JSX/HTML, MDX imports, container directives, thematic breaks and footnote
+ * markers; unwraps links, images, tables and inline code; and strips heading,
+ * list and blockquote markers and emphasis.
  */
 export function toPlainText(markdown: string): string {
-  return markdown
-    .replaceAll(/```[\s\S]*?```/g, " ")
-    .replaceAll(/^(?:import|export)\s.+$/gm, " ")
-    .replaceAll(/<([A-Za-z][\w-]*)\b[^>]*>[\s\S]*?<\/\1>/g, " ")
-    .replaceAll(/<[A-Za-z][^>]*\/?>/g, " ")
-    .replaceAll(/^:::.*$/gm, " ")
-    .replaceAll(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replaceAll(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replaceAll(/`([^`]+)`/g, "$1")
-    .replaceAll(/^\s{0,3}#{1,6}\s+/gm, "")
-    .replaceAll(/^\s{0,3}>\s?/gm, "")
-    .replaceAll(/^\s{0,3}(?:[-*+]|\d+\.)\s+/gm, "")
-    .replaceAll(/(\*\*|__|\*|_|~~)/g, "")
-    .replaceAll(/\s+/g, " ")
-    .trim();
+  return (
+    markdown
+      .replaceAll(/```[\s\S]*?```/g, " ")
+      .replaceAll(/^(?:import|export)\s.+$/gm, " ")
+      .replaceAll(/<([A-Za-z][\w-]*)\b[^>]*>[\s\S]*?<\/\1>/g, " ")
+      .replaceAll(/<[A-Za-z][^>]*\/?>/g, " ")
+      .replaceAll(/^\s*:::.*$/gm, " ")
+      .replaceAll(/^\s{0,3}-{3,}\s*$/gm, " ")
+      .replaceAll(/^\s*\|?(?:\s*:?-{2,}:?\s*\|)+(?:\s*:?-{2,}:?)?\s*$/gm, " ")
+      .replaceAll(/^\s*\|.*\|\s*$/gm, (row) => row.replaceAll("|", " "))
+      .replaceAll(/\[\^[^\]]+\]:?/g, "")
+      .replaceAll(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replaceAll(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      // Dashes are typographic everywhere except inside code (`--force`).
+      .replaceAll(/(`+)([\s\S]*?[^`])\1(?!`)|-{2,3}/g, (match, _ticks, code?: string) =>
+        code === undefined ? typographicDashes(match) : code,
+      )
+      .replaceAll(/^\s{0,3}#{1,6}\s+/gm, "")
+      .replaceAll(/^\s{0,3}>\s?/gm, "")
+      .replaceAll(/^\s{0,3}(?:[-*+]|\d+\.)\s+/gm, "")
+      .replaceAll(/(\*\*|__|\*|_|~~)/g, "")
+      .replaceAll(/&(?:lt|gt|quot|nbsp|amp);/g, (entity) => ENTITIES[entity])
+      .replaceAll(/\s+/g, " ")
+      .trim()
+  );
 }
 
 interface PostFrontmatter {
@@ -130,11 +165,11 @@ export function discoverPosts(blogDir: string): PostData[] {
           tags = fm.tags.split(/\s+/).filter(Boolean);
         }
 
-        const description = fm.description || "";
+        const description = typographicDashes(fm.description || "");
         const textContent = toPlainText(body);
 
         posts.push({
-          title: fm.title || item.replace(/\.mdx?$/, ""),
+          title: typographicDashes(fm.title || "") || item.replace(/\.mdx?$/, ""),
           path: postPath,
           date,
           description,

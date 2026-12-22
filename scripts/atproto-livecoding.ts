@@ -15,14 +15,15 @@
 //   --service <u> PDS service URL (default: https://bsky.social)
 //
 // Idempotent: a gig is (re)published only when its content hash or its DOI has
-// changed since the last run (state in scripts/.atproto-livecoding-state.json,
-// gitignored). createdAt is preserved across runs so records don't churn.
+// changed since the last run (state in atproto-livecoding-state.json, which the
+// deploy workflow runs this with and commits). createdAt is preserved across runs so records don't churn.
 
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { AtpAgent } from "@atproto/api";
 import { PUBLICATION_RKEY } from "./lib/atproto.ts";
+import { RECORD_VERSION } from "./lib/posts.ts";
 import {
   atUri,
   discoverGigs,
@@ -45,15 +46,17 @@ const SERVICE = args.service;
 
 const LIVECODING_DIR = path.resolve(process.cwd(), "src/content/livecoding");
 const ATPROTO_STATE_PATH = path.resolve(process.cwd(), "atproto-state.json");
-const STATE_PATH = path.resolve(process.cwd(), "scripts/.atproto-livecoding-state.json");
+const STATE_PATH = path.resolve(process.cwd(), "atproto-livecoding-state.json");
 const COLLECTION_DATA_PATH = path.resolve(process.cwd(), "src/data/livecoding-collection.ts");
 
 interface GigState {
   documentUri: string;
   documentCid: string;
-  researchOutputUri: string;
-  researchOutputCid: string;
+  /** Absent until the gig has a DOI. */
+  researchOutputUri?: string;
+  researchOutputCid?: string;
   contentHash: string;
+  recordVersion?: number;
   doi?: string;
   createdAt: string;
 }
@@ -82,7 +85,12 @@ function readCollectionDoi(): string | undefined {
 }
 
 function needsPublish(gig: GigData, prev?: GigState): boolean {
-  return !prev || prev.contentHash !== gig.contentHash || prev.doi !== gig.doi;
+  return (
+    !prev ||
+    prev.contentHash !== gig.contentHash ||
+    prev.doi !== gig.doi ||
+    prev.recordVersion !== RECORD_VERSION
+  );
 }
 
 async function main() {
@@ -138,27 +146,25 @@ async function main() {
     }
     const createdAt = prev?.createdAt ?? now;
     if (!gig.doi)
-      console.log(
-        `  ! ${gig.slug}: no DOI yet — research-output record omits doi (re-run after minting)`,
-      );
+      console.log(`  ! ${gig.slug}: no DOI yet — document only, no research-output record`);
     const result = await publishGig(put, gig, pubUri, createdAt, collectionDoi);
     state.gigs[gig.slug] = {
       documentUri: result.document.uri,
       documentCid: result.document.cid,
-      researchOutputUri: result.researchOutput.uri,
-      researchOutputCid: result.researchOutput.cid,
+      researchOutputUri: result.researchOutput?.uri,
+      researchOutputCid: result.researchOutput?.cid,
       contentHash: gig.contentHash,
+      recordVersion: RECORD_VERSION,
       doi: gig.doi,
       createdAt,
     };
+    if (WRITE) saveState(state);
     published++;
     dataciteLinks.push(`${gig.slug}\t${result.dataciteRelatedIdentifier}`);
     console.log(
-      `  ${WRITE ? "✓" : "·"} ${gig.slug}: document + research-output${gig.doi ? ` (doi ${gig.doi})` : ""}`,
+      `  ${WRITE ? "✓" : "·"} ${gig.slug}: document${gig.doi ? ` + research-output (doi ${gig.doi})` : ""}`,
     );
   }
-
-  if (WRITE) saveState(state);
 
   console.log(`
 atproto livecoding: ${published} published, ${skipped} unchanged`);

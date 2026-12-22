@@ -22,6 +22,8 @@ interface MockClient extends AtprotoClient {
   documents: Array<{ rkey: string; doc: DocumentRecord }>;
   skeets: SkeetInput[];
   recommends: RecommendEntry[];
+  deletedDocuments: string[];
+  updatedAts: Record<string, string>;
   deletedRecommends: string[];
   uploads: string[];
   listRecommendCalls: number;
@@ -34,6 +36,8 @@ function makeMockClient(did = "did:plc:test123"): MockClient {
     documents: [],
     skeets: [],
     recommends: [],
+    deletedDocuments: [],
+    updatedAts: {},
     deletedRecommends: [],
     uploads: [],
     listRecommendCalls: 0,
@@ -53,6 +57,12 @@ function makeMockClient(did = "did:plc:test123"): MockClient {
         uri: `at://${did}/site.standard.document/${rkey}`,
         cid: `doccid${client.documents.length}`,
       };
+    },
+    async getUpdatedAt(rkey) {
+      return client.updatedAts[rkey];
+    },
+    async deleteDocument(rkey) {
+      client.deletedDocuments.push(rkey);
     },
     async createSkeet(input) {
       client.skeets.push(input);
@@ -188,6 +198,44 @@ describe("atproto-publish", () => {
     await publish(client2, config);
     const doc = lastDoc(client2, TEST_POST_RKEY);
     expect(doc?.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  });
+
+  it("writes every record again when the record version changes, keeping edit times", async () => {
+    await publish(makeMockClient(), config);
+    const state = JSON.parse(fs.readFileSync(config.statePath, "utf8"));
+    fs.writeFileSync(config.statePath, JSON.stringify({ ...state, recordVersion: 1 }));
+
+    const client = makeMockClient();
+    client.updatedAts[TEST_POST_RKEY] = "2026-03-01T00:00:00.000Z";
+    await publish(client, config);
+    expect(client.documents).toHaveLength(2);
+    expect(lastDoc(client, TEST_POST_RKEY)?.updatedAt).toBe("2026-03-01T00:00:00.000Z");
+    expect(lastDoc(client, ANOTHER_POST_RKEY)?.updatedAt).toBeUndefined();
+  });
+
+  it("deletes the record of a post that's gone, once", async () => {
+    await publish(makeMockClient(), config);
+    fs.rmSync(path.join(config.blogDir, "2026/02/18/test-post.md"));
+
+    const client = makeMockClient();
+    await publish(client, config);
+    expect(client.deletedDocuments).toEqual([TEST_POST_RKEY]);
+    await publish(client, config);
+    expect(client.deletedDocuments).toHaveLength(1);
+  });
+
+  it("refuses to run with no posts rather than deleting every record", async () => {
+    await publish(makeMockClient(), config);
+    fs.rmSync(config.blogDir, { recursive: true });
+    const client = makeMockClient();
+    await expect(publish(client, config)).rejects.toThrow("No posts found");
+    expect(client.deletedDocuments).toEqual([]);
+  });
+
+  it("gives documents the page's path, trailing slash included", async () => {
+    const client = makeMockClient();
+    await publish(client, config);
+    expect(lastDoc(client, TEST_POST_RKEY)?.path).toBe("/blog/2026/02/18/test-post/");
   });
 
   it("attaches the uploaded cover image to the document record", async () => {
@@ -367,6 +415,19 @@ describe("atproto-publish", () => {
 
       expect(client2.skeets).toHaveLength(0);
       expect(lastDoc(client2, TEST_POST_RKEY)?.bskyPostRef).toEqual(originalRef);
+    });
+
+    it("does not announce again after a run that failed partway", async () => {
+      config.crossPost = true;
+      fs.writeFileSync(config.recommendationsPath, JSON.stringify({ documents: [] }));
+      const failing = makeMockClient();
+      failing.listRecommends = () => Promise.reject(new Error("PDS timeout"));
+      await expect(publish(failing, config)).rejects.toThrow("PDS timeout");
+      expect(failing.skeets).toHaveLength(2);
+
+      const client = makeMockClient();
+      await publish(client, config);
+      expect(client.skeets).toHaveLength(0);
     });
 
     it("does not re-cross-post on a subsequent run", async () => {

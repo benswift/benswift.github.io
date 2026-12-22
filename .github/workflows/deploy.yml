@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     permissions:
-      contents: write
+      contents: read
       pages: read
     runs-on: ubuntu-latest
     steps:
@@ -83,29 +83,6 @@ jobs:
           # publication verification. Keep hidden files.
           include-hidden-files: true
 
-      - name: Publish to AT Protocol
-        # Runs only once the build and integration tests have passed, so a
-        # broken post is never published or announced. The build reads only
-        # the tracked atproto-state.json (did, publicationAtUri) and
-        # .well-known publication file, both stable, so it needs nothing from
-        # this step. Syndication failure (PDS/Bluesky outage) shouldn't block
-        # the site deploy: the next run re-syncs from scratch.
-        continue-on-error: true
-        run: pnpm run atproto:publish
-        env:
-          ATP_IDENTIFIER: ${{ secrets.ATP_IDENTIFIER }}
-          ATP_APP_PASSWORD: ${{ secrets.ATP_APP_PASSWORD }}
-          # Announce newly-published posts to Bluesky. The back catalogue is
-          # seeded in atproto-syndication.json, so only new posts are sent.
-          BLUESKY_CROSSPOST: "1"
-
-      - name: Commit state changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add atproto-state.json atproto-syndication.json public/.well-known/site.standard.publication
-          git diff --staged --quiet || (git commit -m "[skip ci] update atproto state" && git push)
-
   deploy:
     permissions:
       pages: write
@@ -119,3 +96,75 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5.0.1
+
+  # Runs only once the site is live, so indexers can verify each record against
+  # its page and an announcement never links to a 404. The build needs nothing
+  # from this job: AT-URIs are computed from paths, and the did, publication URI
+  # and .well-known file are tracked and stable.
+  atproto:
+    permissions:
+      contents: write
+      actions: write
+    needs: deploy
+    runs-on: ubuntu-latest
+    env:
+      STATE_FILES: >-
+        atproto-state.json atproto-syndication.json atproto-livecoding-state.json
+        public/.well-known/site.standard.publication
+      ATP_IDENTIFIER: ${{ secrets.ATP_IDENTIFIER }}
+      ATP_APP_PASSWORD: ${{ secrets.ATP_APP_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      # This run's commit predates the state commit of any run it queued behind,
+      # and a stale ledger would announce the same post twice.
+      - name: Take the latest state from main
+        id: state
+        run: |
+          git fetch --depth=1 origin main
+          git checkout FETCH_HEAD -- $STATE_FILES
+
+      - name: Setup mise (node + pnpm)
+        uses: jdx/mise-action@v5.3.0
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Publish posts
+        run: pnpm run atproto:publish
+        env:
+          # Announce newly-published posts to Bluesky. The back catalogue is
+          # seeded in atproto-syndication.json, so only new posts are sent.
+          BLUESKY_CROSSPOST: "1"
+
+      - name: Publish livecoding gigs
+        run: pnpm run atproto:livecoding --write
+
+      # Also after a failed publish, which may already have announced a post.
+      - name: Commit state changes
+        if: ${{ !cancelled() && steps.state.outcome == 'success' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for _ in 1 2 3; do
+            # Move to the tip of main, keeping the state files just written.
+            git fetch --depth=1 origin main
+            git reset --mixed --quiet FETCH_HEAD
+            git add $STATE_FILES
+            if git diff --staged --quiet; then exit 0; fi
+            if git diff --staged --quiet -- atproto-syndication.json; then announced=; else announced=1; fi
+            git commit -m "[skip ci] update atproto state"
+            if git push origin HEAD:main; then
+              if [ -n "$announced" ]; then echo "ANNOUNCED=1" >> "$GITHUB_ENV"; fi
+              exit 0
+            fi
+          done
+          exit 1
+
+      # A new post's page was built before its Bluesky thread existed.
+      - name: Rebuild to link new posts to their threads
+        if: ${{ !cancelled() && env.ANNOUNCED == '1' }}
+        run: gh workflow run deploy.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

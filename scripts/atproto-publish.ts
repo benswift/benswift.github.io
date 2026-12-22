@@ -1,6 +1,12 @@
 import path from "node:path";
 import fs from "node:fs";
-import { discoverPosts, pathToRkey, pathToSlugKey, type PostData } from "./lib/posts.ts";
+import {
+  discoverPosts,
+  pathToRkey,
+  pathToSlugKey,
+  type PostData,
+  RECORD_VERSION,
+} from "./lib/posts.ts";
 import { type AtprotoState, readState, writeState } from "./lib/state.ts";
 import {
   isSyndicated,
@@ -42,12 +48,12 @@ const defaultConfig: PublishConfig = {
   heroesDir: path.resolve(import.meta.dirname, "..", "src/assets/heroes"),
   defaultOgPath: path.resolve(import.meta.dirname, "..", "src/assets/og-default.avif"),
   iconPath: path.resolve(import.meta.dirname, "..", "src/assets/publication-icon.png"),
-  // Mirrors the site's global.css custom properties (--background-color,
-  // --text-color, --highlight-color); accent text is white on the purple.
+  // sRGB values of global.css's --background-color, --text-color and --accent
+  // under the site's default ink, --ink-plum (also the icon's colour).
   basicTheme: {
-    background: { r: 28, g: 26, b: 29 },
-    foreground: { r: 224, g: 224, b: 224 },
-    accent: { r: 190, g: 46, b: 221 },
+    background: { r: 253, g: 249, b: 253 },
+    foreground: { r: 51, g: 18, b: 53 },
+    accent: { r: 122, g: 20, b: 129 },
     accentForeground: { r: 255, g: 255, b: 255 },
   },
   recommendationsPath: path.resolve(import.meta.dirname, "..", "atproto-recommendations.json"),
@@ -110,6 +116,9 @@ export async function publish(client: AtprotoClient, config: PublishConfig = def
   fs.writeFileSync(path.join(config.wellKnownDir, "site.standard.publication"), pubAtUri + "\n");
 
   const posts = discoverPosts(config.blogDir);
+  // Every record would look like a leftover to delete.
+  if (posts.length === 0) throw new Error(`No posts found in ${config.blogDir}`);
+  const rebuild = state?.recordVersion !== RECORD_VERSION;
   let created = 0;
   let updated = 0;
   let unchanged = 0;
@@ -122,7 +131,7 @@ export async function publish(client: AtprotoClient, config: PublishConfig = def
     const isNew = !(post.path in oldHashes);
     const eligible = config.crossPost && post.crosspost && !isSyndicated(syndication, post.path);
 
-    if (!contentChanged && !eligible) {
+    if (!contentChanged && !eligible && !rebuild) {
       unchanged++;
       continue;
     }
@@ -131,15 +140,17 @@ export async function publish(client: AtprotoClient, config: PublishConfig = def
     const doc = {
       title: post.title,
       site: pubAtUri,
-      path: post.path,
+      // The trailing slash makes site url + path the page's real URL.
+      path: `${post.path}/`,
       textContent: post.textContent,
       publishedAt: `${post.date}T00:00:00.000Z`,
       description: post.description,
       tags: post.tags.length ? post.tags : undefined,
       coverImage,
       // Only stamp an edit time for real content changes to already-published
-      // posts; state resets (record backfills) must not masquerade as edits.
-      updatedAt: contentChanged && !isNew ? new Date().toISOString() : undefined,
+      // posts; backfills keep whatever edit time the record already has.
+      updatedAt:
+        contentChanged && !isNew ? new Date().toISOString() : await client.getUpdatedAt(rkey),
       // Preserve any existing announcement so editing a cross-posted post keeps the link.
       bskyPostRef: syndicationRef(syndication, post.path),
     };
@@ -165,6 +176,9 @@ export async function publish(client: AtprotoClient, config: PublishConfig = def
           cid: skeet.cid,
           syndicatedAt: new Date().toISOString(),
         };
+        // Saved straight away: if a later step fails, an unrecorded
+        // announcement would be sent again on the next run.
+        writeSyndication(config.syndicationPath, syndication);
         // Re-put with the announcement ref so the document links back to the skeet.
         await client.putDocument(rkey, { ...doc, bskyPostRef: { uri: skeet.uri, cid: skeet.cid } });
         crossPosted++;
@@ -186,21 +200,29 @@ export async function publish(client: AtprotoClient, config: PublishConfig = def
     await sleep(100);
   }
 
+  // Posts that were deleted, unpublished or renamed since the last run.
+  const livePaths = new Set(posts.map((p) => p.path));
+  const removed = Object.keys(oldHashes).filter((p) => !livePaths.has(p));
+  for (const postPath of removed) {
+    await client.deleteDocument(pathToRkey(postPath));
+    console.log(`  document: deleted ${postPath}`);
+  }
+
   await syncRecommends(client, config);
 
   const newState: AtprotoState = {
     did: client.did,
     publicationAtUri: pubAtUri,
+    recordVersion: RECORD_VERSION,
     contentHashes: Object.fromEntries(posts.map((p) => [p.path, p.contentHash])),
   };
   writeState(config.statePath, newState);
-  if (config.crossPost) writeSyndication(config.syndicationPath, syndication);
 
   const bluesky = config.crossPost
     ? `; bluesky: ${crossPosted} cross-posted${crossPostFailed ? `, ${crossPostFailed} failed` : ""}`
     : "";
   console.log(
-    `atproto publish: ${created} new, ${updated} updated, ${unchanged} unchanged${bluesky}`,
+    `atproto publish: ${created} new, ${updated} updated, ${unchanged} unchanged, ${removed.length} deleted${bluesky}`,
   );
 }
 

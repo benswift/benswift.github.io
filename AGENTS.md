@@ -218,20 +218,29 @@ Prompting tips:
 ## Publishing and the atproto state file
 
 After any push that adds or edits a published post, the deploy workflow builds
-and tests the site, then (only if those pass) syncs the post to the atproto
-network, announces it on Bluesky, and pushes a follow-up
-`[skip ci] update atproto state` commit, so the remote moves on its own shortly
-after you push.
+tests and deploys the site, then (only once it's live) syncs posts and
+livecoding gigs to the atproto network, announces new posts on Bluesky, and
+pushes a follow-up `[skip ci] update atproto state` commit, so the remote moves
+on its own shortly after you push. An announcement also triggers a second
+deploy, which adds the post's "Reply on Bluesky" link.
 
 - Always `git pull --rebase` before doing more work once you've pushed a post;
   your local `main` will be behind by that bot commit.
 - Never force-push `main`. The bot commits frequently, so even
   `--force-with-lease` can clobber its commit if your local tracking ref is
   stale. If a push is rejected, fetch and rebase rather than forcing.
-- `atproto-state.json` and `atproto-syndication.json` are generated --- don't
-  hand-edit them. Deleting the state file forces a full record backfill on the
+- `atproto-state.json`, `atproto-syndication.json` and
+  `atproto-livecoding-state.json` are generated --- don't hand-edit them, with
+  one exception: when renaming a post, rename its key in
+  `atproto-syndication.json` in the same commit, or it's announced again.
+  Deleting the state file forces a full record backfill on the
   next run (safe: the separate syndication ledger stops posts being re-announced
   to Bluesky).
+- After changing how a record is built, bump `RECORD_VERSION`
+  (`scripts/lib/posts.ts`) so every record is written again. Update
+  `basicTheme` in `scripts/atproto-publish.ts` when the site's palette changes.
+- A post's filename must be its URL slug (lowercase, no dots), so the record's
+  path matches the page. Removing or unpublishing a post deletes its record.
 - `atproto-recommendations.json` IS hand-edited (the exception): it lists the
   documents this publication endorses, and removing a line retracts the
   recommendation (see `scripts/lib/recommendations.ts`).

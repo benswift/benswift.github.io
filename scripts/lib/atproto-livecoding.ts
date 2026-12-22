@@ -7,9 +7,10 @@
 //   1. a standard site.standard.document (the human-facing page), and
 //   2. a companion me.benswift.researchOutput record in our own namespace
 //      holding the DataCite DOI + a strongRef {uri,cid} to the document.
+// A gig without a DOI isn't deposited as a research output, so it only gets (1).
 // The research-output lexicon is ours and takes any key, so it keeps the slug;
-// the document's rkey is a TID (see gigRkey). The document's AT-URI is what gets carried into the gig's DataCite record as
-// a relatedIdentifier (verified: Zenodo accepts a raw at:// identifier).
+// the document's rkey is a TID (see gigRkey). The document's AT-URI is what gets
+// carried into the gig's DataCite record as a relatedIdentifier (verified: Zenodo accepts a raw at:// identifier).
 //
 // The record type names the output for what it IS (a research output, with an
 // outputType discriminator) rather than for what it isn't — see the post for
@@ -18,7 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parseFrontmatter } from "./frontmatter.ts";
-import { computeHash, deterministicTid, toPlainText } from "./posts.ts";
+import { computeHash, deterministicTid, toPlainText, typographicDashes } from "./posts.ts";
 
 export const DOCUMENT_NSID = "site.standard.document";
 export const RESEARCH_OUTPUT_NSID = "me.benswift.researchOutput";
@@ -83,12 +84,14 @@ export function discoverGigs(dir: string, only?: string): GigData[] {
       const raw = fs.readFileSync(path.join(dir, f), "utf8");
       const { data: fm, content: body } = parseFrontmatter<GigFrontmatter>(raw);
       const slug = f.replace(/\.md$/, "");
+      // A record's path has to match the page's, and Astro slugifies filenames.
+      if (!/^[a-z0-9_-]+$/.test(slug)) throw new Error(`Gig filename must be a URL slug: ${f}`);
       const date = (typeof fm.date === "string" && fm.date) || slug.slice(0, 10);
       return {
         slug,
-        title: fm.title ?? slug,
+        title: typographicDashes(fm.title ?? slug),
         date: date.slice(0, 10),
-        description: fm.description ?? "",
+        description: typographicDashes(fm.description ?? ""),
         textContent: toPlainText(body),
         contentHash: computeHash(raw),
         doi: fm.doi,
@@ -107,7 +110,7 @@ export function buildDocumentRecord(gig: GigData, pubUri: string): Record<string
     $type: DOCUMENT_NSID,
     title: gig.title,
     site: pubUri,
-    path: gigDocPath(gig.slug),
+    path: `${gigDocPath(gig.slug)}/`,
     textContent: gig.textContent,
     publishedAt: `${gig.date}T00:00:00.000Z`,
     description: gig.description,
@@ -150,13 +153,13 @@ export type PutFn = (
 export interface GigPublishResult {
   slug: string;
   document: StrongRef;
-  researchOutput: StrongRef;
+  researchOutput?: StrongRef;
   doi?: string;
   /** The document AT-URI, ready to carry as a DataCite relatedIdentifier (AC #4). */
   dataciteRelatedIdentifier: string;
 }
 
-/** Put the document, then the companion research-output record that strongRefs it. */
+/** Put the document, then (once the gig has a DOI) the research-output record that strongRefs it. */
 export async function publishGig(
   put: PutFn,
   gig: GigData,
@@ -165,11 +168,13 @@ export async function publishGig(
   collectionDoi?: string,
 ): Promise<GigPublishResult> {
   const document = await put(DOCUMENT_NSID, gigRkey(gig.slug), buildDocumentRecord(gig, pubUri));
-  const researchOutput = await put(
-    RESEARCH_OUTPUT_NSID,
-    gig.slug,
-    buildResearchOutputRecord(gig, document, createdAt, collectionDoi),
-  );
+  const researchOutput = gig.doi
+    ? await put(
+        RESEARCH_OUTPUT_NSID,
+        gig.slug,
+        buildResearchOutputRecord(gig, document, createdAt, collectionDoi),
+      )
+    : undefined;
   return {
     slug: gig.slug,
     document,

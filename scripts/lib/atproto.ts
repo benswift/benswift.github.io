@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { AtpAgent, RichText } from "@atproto/api";
+import { AtpAgent, ComAtprotoRepoGetRecord, RichText } from "@atproto/api";
 import sharp from "sharp";
 import { deterministicTid } from "./posts.ts";
 
@@ -88,6 +88,10 @@ export interface AtprotoClient {
   uploadImage(sourcePath: string): Promise<unknown>;
   ensurePublication(pub: PublicationRecord): Promise<StrongRef>;
   putDocument(rkey: string, doc: DocumentRecord): Promise<StrongRef>;
+  /** The live record's `updatedAt`, or undefined when it has none or doesn't exist. */
+  getUpdatedAt(rkey: string): Promise<string | undefined>;
+  /** Delete a document record; a no-op when it doesn't exist. */
+  deleteDocument(rkey: string): Promise<void>;
   createSkeet(input: SkeetInput): Promise<SkeetResult>;
   listRecommends(): Promise<RecommendEntry[]>;
   createRecommend(documentUri: string): Promise<void>;
@@ -152,6 +156,7 @@ export function buildDocumentRecord(doc: DocumentRecord): Record<string, unknown
   return record;
 }
 
+const DOCUMENT_COLLECTION = "site.standard.document";
 const RECOMMEND_COLLECTION = "site.standard.graph.recommend";
 
 /**
@@ -202,11 +207,33 @@ export async function createClient(
     async putDocument(rkey: string, doc: DocumentRecord): Promise<StrongRef> {
       const res = await agent.com.atproto.repo.putRecord({
         repo: did,
-        collection: "site.standard.document",
+        collection: DOCUMENT_COLLECTION,
         rkey,
         record: buildDocumentRecord(doc),
       });
       return { uri: res.data.uri, cid: res.data.cid };
+    },
+
+    async getUpdatedAt(rkey: string): Promise<string | undefined> {
+      try {
+        const res = await agent.com.atproto.repo.getRecord({
+          repo: did,
+          collection: DOCUMENT_COLLECTION,
+          rkey,
+        });
+        return (res.data.value as { updatedAt?: string }).updatedAt;
+      } catch (error) {
+        if (error instanceof ComAtprotoRepoGetRecord.RecordNotFoundError) return undefined;
+        throw error;
+      }
+    },
+
+    async deleteDocument(rkey: string): Promise<void> {
+      await agent.com.atproto.repo.deleteRecord({
+        repo: did,
+        collection: DOCUMENT_COLLECTION,
+        rkey,
+      });
     },
 
     async createSkeet(input: SkeetInput): Promise<SkeetResult> {

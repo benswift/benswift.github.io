@@ -4,12 +4,15 @@ import { z } from "astro/zod";
 const atprotoStateSchema = z.object({
   did: z.string(),
   publicationAtUri: z.string(),
+  recordVersion: z.number().optional(),
   contentHashes: z.record(z.string(), z.string()),
 });
 
 export interface AtprotoState {
   did: string;
   publicationAtUri: string;
+  /** The RECORD_VERSION the records were last written with. */
+  recordVersion?: number;
   contentHashes: Record<string, string>;
 }
 

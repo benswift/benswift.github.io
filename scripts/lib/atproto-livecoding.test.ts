@@ -53,7 +53,7 @@ describe("buildDocumentRecord", () => {
   it("emits a site.standard.document with page metadata", () => {
     const rec = buildDocumentRecord(sampleGig, "at://did:plc:abc/site.standard.publication/self");
     expect(rec.$type).toBe(DOCUMENT_NSID);
-    expect(rec.path).toBe("/livecoding/2024-05-31-iclc-24");
+    expect(rec.path).toBe("/livecoding/2024-05-31-iclc-24/");
     expect(rec.site).toBe("at://did:plc:abc/site.standard.publication/self");
     expect(rec.publishedAt).toBe("2024-05-31T00:00:00.000Z");
     expect(rec.tags).toContain("livecoding");
@@ -120,6 +120,19 @@ describe("publishGig", () => {
     expect(result.dataciteRelatedIdentifier).toBe(
       `at://did:plc:abc/site.standard.document/${gigRkey(sampleGig.slug)}`,
     );
+  });
+});
+
+describe("publishGig without a DOI", () => {
+  it("puts only the document", async () => {
+    const collections: string[] = [];
+    const put: PutFn = async (collection, rkey) => {
+      collections.push(collection);
+      return { uri: atUri("did:plc:abc", collection, rkey), cid: "c" };
+    };
+    const result = await publishGig(put, { ...sampleGig, doi: undefined }, "at://p", "now");
+    expect(collections).toEqual([DOCUMENT_NSID]);
+    expect(result.researchOutput).toBeUndefined();
   });
 });
 

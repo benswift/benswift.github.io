@@ -35,6 +35,11 @@ describe("extractPostPath", () => {
     expect(extractPostPath("blog/2026/02/18/my-post.mdx")).toBe("/blog/2026/02/18/my-post");
   });
 
+  it("rejects filenames Astro would slugify into a different URL", () => {
+    expect(() => extractPostPath("blog/2026/02/18/My-post.md")).toThrow("lowercase URL slug");
+    expect(() => extractPostPath("blog/2026/02/18/reveal.js.md")).toThrow("lowercase URL slug");
+  });
+
   it("handles paths without extension", () => {
     expect(extractPostPath("blog/2026/02/18/my-post")).toBe("/blog/2026/02/18/my-post");
   });
@@ -130,6 +135,20 @@ describe("toPlainText", () => {
     expect(toPlainText("See [the docs](https://x.dev) and ![a cat](cat.png).")).toBe(
       "See the docs and a cat.",
     );
+  });
+
+  it("drops footnote markers but keeps the notes", () => {
+    expect(toPlainText("A claim.[^why]\n\n[^why]:\n    The reason.")).toBe("A claim. The reason.");
+  });
+
+  it("sets dashes, except in code and thematic breaks", () => {
+    expect(toPlainText("One---two, 1--2, `pnpm --force`.\n\n---\n\nEnd.")).toBe(
+      "One—two, 1–2, pnpm --force. End.",
+    );
+  });
+
+  it("reduces tables to their cell text and decodes entities", () => {
+    expect(toPlainText("| a | b |\n| :-- | --: |\n| 1 | &lt;2 |")).toBe("a b 1 <2");
   });
 
   it("drops fenced code, JSX components and container directives", () => {
