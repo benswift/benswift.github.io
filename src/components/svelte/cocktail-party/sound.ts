@@ -24,6 +24,7 @@ const IGNORED_DB = -13;
 const ATTENDED_DB = 3;
 const MUFFLED_HZ = 850;
 const OPEN_HZ = 18000;
+const BEHIND_DOOR_HZ = 320;
 // Nobody listens to everything equally, even when they aren't trying.
 const IDLE_ATTENTION = 0.22;
 
@@ -63,9 +64,15 @@ export class PartySound {
   readonly #echoReturn: GainNode;
   readonly #music: GainNode;
   readonly #ear: GainNode;
+  // The front door, for when you're on the wrong side of it.
+  readonly #wall: BiquadFilterNode;
   readonly #circles = new Map<number, CircleBus>();
   readonly #effects: Record<Effect, AudioBuffer[]>;
+  #here: Place = { x: 0, y: 0 };
   #band: AudioBufferSourceNode | undefined;
+  // Goes up when the music is turned on or off, so that a record nobody wants
+  // any more isn't played.
+  #requests = 0;
 
   /** Made in answer to a click, or the browser keeps it silent. */
   constructor() {
@@ -81,8 +88,10 @@ export class PartySound {
     });
     // Whatever gets past the limiter is rounded off, never clipped.
     limiter.connect(new WaveShaperNode(context, { curve: ROUNDED })).connect(context.destination);
+    this.#wall = new BiquadFilterNode(context, { type: "lowpass", frequency: OPEN_HZ });
+    this.#wall.connect(limiter);
     this.#ear = new GainNode(context, { gain: 0 });
-    this.#ear.connect(limiter);
+    this.#ear.connect(this.#wall);
     this.#direct = new GainNode(context);
     this.#direct.connect(this.#ear);
 
@@ -209,6 +218,7 @@ export class PartySound {
 
   listen({ place: here, focus, circle, level }: Ear): void {
     const now = this.now();
+    this.#here = here;
     place(this.context.listener, here, now, 0.08);
     // The ear turns down quickly and takes its time coming back.
     const gain = toGain((COMFORTABLE - level) * EAR_COMPRESSION);
@@ -228,8 +238,9 @@ export class PartySound {
 
   /** Puts a record on, over by `at`. A different one every time. */
   async playMusic(at: Place): Promise<void> {
-    const record = await recordBand(this.context.sampleRate, Math.random);
-    if (this.context.state === "closed") return;
+    const request = ++this.#requests;
+    const record = await recordBand(Math.random);
+    if (request !== this.#requests || this.context.state === "closed") return;
     const source = new AudioBufferSourceNode(this.context, { buffer: record, loop: true });
     const panner = this.#panner(at);
     source.connect(panner).connect(this.#music);
@@ -240,19 +251,23 @@ export class PartySound {
   }
 
   stopMusic(): void {
+    this.#requests++;
     this.#band?.stop();
     this.#band = undefined;
   }
 
-  get musicPlaying(): boolean {
-    return this.#band !== undefined;
-  }
-
+  /** Closes the door on it. The party carries on without you, for as long as you can hear. */
   async leave(): Promise<void> {
-    const now = this.now();
-    this.#ear.gain.cancelScheduledValues(now);
-    this.#ear.gain.setTargetAtTime(0, now, 0.12);
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    if (this.context.state === "running") {
+      const now = this.now();
+      this.effect("door", this.#here, now);
+      // The door shuts partway through its clip.
+      this.#wall.frequency.setTargetAtTime(BEHIND_DOOR_HZ, now + 0.42, 0.05);
+      this.#ear.gain.cancelScheduledValues(now);
+      this.#ear.gain.setTargetAtTime(this.#ear.gain.value * 1.6, now + 0.5, 0.3);
+      this.#ear.gain.setTargetAtTime(0, now + 1.6, 0.5);
+      await new Promise((resolve) => setTimeout(resolve, 3600));
+    }
     await this.context.close();
   }
 }

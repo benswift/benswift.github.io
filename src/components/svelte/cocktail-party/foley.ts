@@ -8,6 +8,13 @@ const between = (low: number, high: number, random: Random) => low + (high - low
 
 const seconds = (rate: number, length: number) => new Float32Array(Math.round(rate * length));
 
+/** Fades out the end of a clip, which could still be ringing. */
+function fadeOut(out: Float32Array, rate: number, length = 0.15): Float32Array {
+  const samples = Math.min(out.length, Math.round(rate * length));
+  for (let i = 0; i < samples; i++) out[out.length - 1 - i] *= i / samples;
+  return out;
+}
+
 /** Adds a sine that starts at once and dies away. */
 function ring(
   out: Float32Array,
@@ -68,10 +75,10 @@ function glass(
 
 /** A spoon against a glass, asking for quiet. */
 export function tap(rate: number, random: Random = Math.random): Float32Array {
-  const out = seconds(rate, 1.4);
+  const out = seconds(rate, 2);
   burst(out, rate, random, { decay: 0.003, level: 0.35, low: 2500, high: 12000 });
-  glass(out, rate, { frequency: 1460, decay: 0.5, level: 0.34 });
-  return out;
+  glass(out, rate, { frequency: 1460, decay: 0.45, level: 0.34 });
+  return fadeOut(out, rate);
 }
 
 /** Two glasses meeting. */
@@ -90,7 +97,7 @@ export function clink(rate: number, random: Random = Math.random): Float32Array 
       });
     }
   }
-  return out;
+  return fadeOut(out, rate);
 }
 
 /** A drink being poured: the note climbs as the glass fills. */

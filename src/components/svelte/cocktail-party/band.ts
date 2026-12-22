@@ -128,8 +128,12 @@ export function melody(key: number, random: Random): Note[] {
 
 const toHertz = (pitch: number) => 440 * 2 ** ((pitch - 69) / 12);
 
+// The needle loses everything this would miss.
+const RATE = 22050;
+
 /** The whole thing as one mono buffer that loops without a join. */
-export async function recordBand(rate: number, random: Random): Promise<AudioBuffer> {
+export async function recordBand(random: Random): Promise<AudioBuffer> {
+  const rate = RATE;
   const key = Math.floor(random() * 12);
   const beat = 60 / (118 + 26 * random());
   const length = BARS * 4 * beat;
@@ -143,7 +147,7 @@ export async function recordBand(rate: number, random: Random): Promise<AudioBuf
     .connect(new BiquadFilterNode(context, { type: "highpass", frequency: 130 }))
     .connect(new BiquadFilterNode(context, { type: "lowpass", frequency: 4200, Q: 0.4 }))
     .connect(new WaveShaperNode(context, { curve }))
-    .connect(new GainNode(context, { gain: 0.16 }))
+    .connect(new GainNode(context, { gain: 0.34 }))
     .connect(context.destination);
 
   /** A gain that jumps to `level` and dies away over `decay` seconds. */
