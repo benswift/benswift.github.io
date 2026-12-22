@@ -531,6 +531,11 @@
       "uri": "at://did:plc:tevykrhi4kibtsipzci76d76/app.bsky.feed.post/3n4jhiszudz2i",
       "cid": "bafyreiccjiecjdh2asloimqma5zjkgvrtfg6pioq4opsda56eunpdsn4pe",
       "syndicatedAt": "2026-12-13T03:17:30.484Z"
+    },
+    "/blog/2026/12/22/a-cocktail-party-for-one": {
+      "uri": "at://did:plc:tevykrhi4kibtsipzci76d76/app.bsky.feed.post/3n5aykkthz22y",
+      "cid": "bafyreid7hws2hdpeh446eui7gwvokkofuygnlkkz4tj654r5mgqoi4bghu",
+      "syndicatedAt": "2026-12-22T11:53:56.606Z"
     }
   }
 }
