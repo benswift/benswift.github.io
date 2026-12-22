@@ -28,7 +28,7 @@ it.each([7, 65536, 1 << 23])("puts each tensor together from chunks of %i bytes"
   const got = segments.map(({ bytes }) => new Uint8Array(bytes));
   let counted = 0;
   await fill(
-    streamOf(file, chunk),
+    { from: 0, stream: streamOf(file, chunk) },
     segments,
     (to, bytes, at) => got[segments.findIndex((s) => s.offset === to.offset)].set(bytes, at),
     (count) => (counted += count),
@@ -38,8 +38,15 @@ it.each([7, 65536, 1 << 23])("puts each tensor together from chunks of %i bytes"
   expect(counted).toBe(file.length);
 });
 
+it("can start partway into the file, but not after something it needs", async () => {
+  const got = new Uint8Array(BIG);
+  const weights = () => ({ from: 10, stream: streamOf(file.slice(10), 4096) });
+  await fill(weights(), segments.slice(1), (_, bytes, at) => got.set(bytes, at));
+  expect(Buffer.compare(got, file.subarray(16))).toBe(0);
+  await expect(fill(weights(), segments, () => {})).rejects.toThrow("starts after");
+});
+
 it("complains if the file stops short", async () => {
-  await expect(fill(streamOf(file.slice(0, 100), 10), segments, () => {})).rejects.toThrow(
-    "cut short",
-  );
+  const weights = { from: 0, stream: streamOf(file.slice(0, 100), 10) };
+  await expect(fill(weights, segments, () => {})).rejects.toThrow("cut short");
 });

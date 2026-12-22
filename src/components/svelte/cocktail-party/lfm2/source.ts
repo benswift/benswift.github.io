@@ -10,7 +10,10 @@ const REVISION = "df7c49629236506dff9d17b2dc3aada2f157afb0";
 const HOME = `https://huggingface.co/borkiss/lfm2-350m-webgpu/resolve/${REVISION}`;
 
 export const WEIGHTS_URL = `${HOME}/web/weights25/lfm2-350m.q4.bin`;
-export const WEIGHTS_BYTES = 268698624;
+// The file starts with an 8-bit copy of the embeddings. They're the same as the
+// output layer's weights, which are further on at 4 bits, and those do for both.
+export const WEIGHTS_FROM = 69206016;
+export const WEIGHTS_BYTES = 268698624 - WEIGHTS_FROM;
 export const MANIFEST_URL = `${HOME}/web/weights25/manifest.q4.json`;
 export const TOKENIZER_URL = `${HOME}/model25/tokenizer.json`;
 

@@ -83,17 +83,24 @@ const QKV_WIDTH = (HEADS + 2 * KV_HEADS) * HEAD_DIM;
 // How much of the weight file to hold before handing it to the GPU.
 const STAGING_BYTES = 4 * 1024 * 1024;
 
-/** Copies a stream of the weight file into the segments, which are in file order. */
+/** The weight file from byte `from` on. */
+export interface Weights {
+  from: number;
+  stream: ReadableStream<Uint8Array>;
+}
+
+/** Copies the weight file into the segments, which are in file order. */
 export async function fill(
-  stream: ReadableStream<Uint8Array>,
+  { from: start, stream }: Weights,
   segments: readonly Segment[],
   write: (segment: Segment, bytes: Uint8Array<ArrayBuffer>, at: number) => void,
   onBytes: (count: number) => void = () => {},
 ): Promise<void> {
+  if (segments[0].offset < start) throw new Error("The download starts after weights it needs");
   const staging = new Uint8Array(STAGING_BYTES);
   let held = 0;
   let index = 0;
-  let position = 0;
+  let position = start;
   let written = 0;
   const reader = stream.getReader();
   for (;;) {
@@ -147,7 +154,7 @@ export class Lfm2 {
   static async load(
     device: GPUDevice,
     manifest: Manifest,
-    weights: ReadableStream<Uint8Array>,
+    weights: Weights,
     shape: ModelShape,
     onBytes?: (count: number) => void,
   ): Promise<Lfm2> {
@@ -224,14 +231,13 @@ export class Lfm2 {
       );
     };
     const linear = (
-      names: string[],
+      { weights: w, scales }: ReturnType<typeof tensors>,
       outs: number,
       ins: number,
       x: GPUBuffer,
       y: GPUBuffer,
       accumulate = false,
     ) => {
-      const { weights: w, scales } = tensors(...names);
       op(
         matmul(options, { outs, ins, accumulate }),
         { 0: w, 1: scales!, 2: x, 3: y, 8: count },
@@ -242,15 +248,16 @@ export class Lfm2 {
       op(norm(options), { 0: h, 1: tensors(name).weights, 2: normed }, perSlot);
     };
 
-    const embedding = tensors("model.embed_tokens.weight");
-    op(embed(options), { 0: embedding.weights, 1: embedding.scales!, 2: h, 9: slots }, perSlot);
+    // The same weights turn tokens into hidden states and back again.
+    const vocabulary = tensors("lm_head.weight");
+    op(embed(options), { 0: vocabulary.weights, 1: vocabulary.scales!, 2: h, 9: slots }, perSlot);
 
     const states: { live: GPUBuffer; saved: GPUBuffer }[] = [];
     for (const [i, type] of manifest.config.layer_types.entries()) {
       const name = (part: string) => `model.layers.${i}.${part}.weight`;
       normalise(name("operator_norm"));
       if (type === "conv") {
-        linear([name("conv.in_proj")], 3 * HIDDEN, HIDDEN, normed, gates);
+        linear(tensors(name("conv.in_proj")), 3 * HIDDEN, HIDDEN, normed, gates);
         // The last row holds the shared prefix while it's being read.
         const live = make(
           (shape.rows + 1) * HIDDEN * 8,
@@ -269,10 +276,10 @@ export class Lfm2 {
           },
           () => [HIDDEN / 256, 1],
         );
-        linear([name("conv.out_proj")], HIDDEN, HIDDEN, mixed, h, true);
+        linear(tensors(name("conv.out_proj")), HIDDEN, HIDDEN, mixed, h, true);
       } else {
         linear(
-          ["q_proj", "k_proj", "v_proj"].map((part) => name(`self_attn.${part}`)),
+          tensors(...["q_proj", "k_proj", "v_proj"].map((part) => name(`self_attn.${part}`))),
           QKV_WIDTH,
           HIDDEN,
           normed,
@@ -298,20 +305,20 @@ export class Lfm2 {
           t * HEADS,
           1,
         ]);
-        linear([name("self_attn.out_proj")], HIDDEN, HIDDEN, mixed, h, true);
+        linear(tensors(name("self_attn.out_proj")), HIDDEN, HIDDEN, mixed, h, true);
       }
       normalise(name("ffn_norm"));
-      linear([name("feed_forward.w1")], FEED_FORWARD, HIDDEN, normed, ffa);
-      linear([name("feed_forward.w3")], FEED_FORWARD, HIDDEN, normed, ffb);
+      linear(tensors(name("feed_forward.w1")), FEED_FORWARD, HIDDEN, normed, ffa);
+      linear(tensors(name("feed_forward.w3")), FEED_FORWARD, HIDDEN, normed, ffb);
       op(swiglu(), { 0: ffa, 1: ffb, 2: ff }, (t) => [Math.ceil((t * FEED_FORWARD) / 256), 1]);
-      linear([name("feed_forward.w2")], HIDDEN, FEED_FORWARD, ff, h, true);
+      linear(tensors(name("feed_forward.w2")), HIDDEN, FEED_FORWARD, ff, h, true);
     }
     op(
       norm(options, true),
       { 0: h, 1: tensors("model.embedding_norm.weight").weights, 2: normed, 9: slots },
       (_, picks) => [picks, 1],
     );
-    linear(["lm_head.weight"], VOCAB, HIDDEN, normed, logits);
+    linear(vocabulary, VOCAB, HIDDEN, normed, logits);
     op(shortlist(), { 0: logits, 1: best }, (_, picks) => [VOCAB / 64, picks]);
 
     // Pipelines compile while the weights arrive.

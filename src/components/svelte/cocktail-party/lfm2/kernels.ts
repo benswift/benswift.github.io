@@ -63,25 +63,30 @@ const reduce = (n: number, op: (a: string, b: string) => string) => /* wgsl */ `
 const add = (a: string, b: string) => `${a} + ${b}`;
 const greatest = (a: string, b: string) => `max(${a}, ${b})`;
 
-/** 8-bit embeddings, one scale per 64 columns. Dispatch: slots. */
+// 4-bit weights are packed eight to a word, low nibbles of the four bytes
+// first, biased by 8. Shift a word right by 4 for the other nibbles.
+const LOW_NIBBLES = /* wgsl */ `
+fn low(w: u32) -> vec4<f32> {
+  return vec4<f32>(f32(w & 15u), f32((w >> 8u) & 15u), f32((w >> 16u) & 15u), f32((w >> 24u) & 15u)) - 8.0;
+}`;
+
+/** Each slot's token, looked up in 4-bit weights of shape [VOCAB, HIDDEN]. Dispatch: slots. */
 export const embed = (o: KernelOptions) => /* wgsl */ `
 ${enable(o)}
 ${SLOTS}
+${LOW_NIBBLES}
 @group(0) @binding(0) var<storage, read> weights: array<u32>;
 @group(0) @binding(1) var<storage, read> scales: array<Half>;
 @group(0) @binding(2) var<storage, read_write> h: array<vec4<f32>>;
 
-fn unpack(w: u32) -> vec4<f32> {
-  return vec4<f32>(
-    f32(i32(w << 24u) >> 24u), f32(i32(w << 16u) >> 24u),
-    f32(i32(w << 8u) >> 24u), f32(i32(w) >> 24u));
-}
-
-@compute @workgroup_size(${HIDDEN / 4})
+@compute @workgroup_size(${HIDDEN / 8})
 fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) li: u32) {
   let token = slots[wg.x].token;
-  h[wg.x * ${HIDDEN / 4}u + li] =
-    f32(scales[token * ${HIDDEN / 64}u + li / 16u]) * unpack(weights[token * ${HIDDEN / 4}u + li]);
+  let word = weights[token * ${HIDDEN / 8}u + li];
+  let scale = f32(scales[token * ${HIDDEN / 32}u + li / 4u]);
+  let at = wg.x * ${HIDDEN / 4}u + 2u * li;
+  h[at] = low(word) * scale;
+  h[at + 1u] = low(word >> 4u) * scale;
 }`;
 
 /**
@@ -110,9 +115,8 @@ fn main(@builtin(workgroup_id) wg: vec3<u32>, @builtin(local_invocation_index) l
 
 /**
  * Y = X · Wᵀ for 4-bit weights of shape [outs, ins], one scale per 32 inputs.
- * The weights are packed eight to a word, low nibbles of the four bytes first,
- * biased by 8. Each workgroup unpacks a tile of weights once and uses it for
- * TILE_SLOTS slots. `accumulate` adds to Y, for the residual connections.
+ * Each workgroup unpacks a tile of weights once and uses it for TILE_SLOTS
+ * slots. `accumulate` adds to Y, for the residual connections.
  * Dispatch: (outs / 64, ⌈rows / TILE_SLOTS⌉).
  */
 export const matmul = (
@@ -128,10 +132,7 @@ ${COUNT}
 
 var<workgroup> xs: array<array<f32, 32>, ${TILE_SLOTS}>;  // [slot][in]
 var<workgroup> ws: array<array<f32, 65>, 32>;             // [in][out], padded
-
-fn low(w: u32) -> vec4<f32> {
-  return vec4<f32>(f32(w & 15u), f32((w >> 8u) & 15u), f32((w >> 16u) & 15u), f32((w >> 24u) & 15u)) - 8.0;
-}
+${LOW_NIBBLES}
 
 @compute @workgroup_size(16, ${TILE_SLOTS / 4})
 fn main(

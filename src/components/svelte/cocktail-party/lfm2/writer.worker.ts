@@ -5,7 +5,14 @@ import { download } from "../download";
 import { BLAND, OFF_LIMITS, PREFIX } from "../talk";
 import { requestDevice } from "./device";
 import { Lfm2, type Manifest } from "./model";
-import { type FromWriter, MANIFEST_URL, TOKENIZER_URL, type ToWriter, WEIGHTS_URL } from "./source";
+import {
+  type FromWriter,
+  MANIFEST_URL,
+  TOKENIZER_URL,
+  type ToWriter,
+  WEIGHTS_FROM,
+  WEIGHTS_URL,
+} from "./source";
 import { makeTokenizer, type TokenizerJson } from "./tokenizer";
 import { Writer } from "./writer";
 
@@ -41,7 +48,7 @@ async function open(rows: number): Promise<void> {
   const [manifest, vocabulary, weights] = await Promise.all([
     readJson<Manifest>(MANIFEST_URL),
     readJson<TokenizerJson>(TOKENIZER_URL),
-    download(WEIGHTS_URL),
+    download(WEIGHTS_URL, WEIGHTS_FROM),
   ]);
   const tokenizer = makeTokenizer(vocabulary);
   const prefix = tokenizer.encode(PREFIX);
@@ -49,7 +56,7 @@ async function open(rows: number): Promise<void> {
   const model = await Lfm2.load(
     device,
     manifest,
-    weights,
+    { from: WEIGHTS_FROM, stream: weights },
     { rows, prefix: prefix.length, own: ROW_TOKENS },
     (count) => {
       unreported += count;
