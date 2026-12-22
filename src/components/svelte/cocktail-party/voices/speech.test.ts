@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FRAME, SAMPLE_RATE } from "./engine";
-import { join, type Sentence, SPEECH_RMS, splitSentences, timeWords } from "./speech";
+import { join, plainLetters, type Sentence, SPEECH_RMS, splitSentences, timeWords } from "./speech";
 
 describe("splitSentences", () => {
   it.each([
@@ -11,6 +11,14 @@ describe("splitSentences", () => {
   ])("%j", (text, sentences) => {
     expect(splitSentences(text)).toEqual(sentences);
   });
+});
+
+it.each([
+  ["Šimić", "Simic"],
+  ["Søren Łuk", "Soren Luk"],
+  ["Nguyễn at the café", "Nguyen at the cafe"],
+])("%j is said as %j", (name, letters) => {
+  expect(plainLetters(name)).toBe(letters);
 });
 
 // "hi you": silence, two phonemes, a space, two phonemes, a stop, silence.

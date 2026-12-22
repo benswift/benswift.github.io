@@ -32,6 +32,34 @@ const LEAD_FRAMES = 2;
 const TAIL_FRAMES = 5;
 const FADE_SAMPLES = 240;
 
+// Letters that are not just a plain one with a mark on it.
+const LETTERS: Record<string, string> = {
+  ß: "ss",
+  Æ: "Ae",
+  æ: "ae",
+  Œ: "Oe",
+  œ: "oe",
+  Ø: "O",
+  ø: "o",
+  Ł: "L",
+  ł: "l",
+  Đ: "D",
+  đ: "d",
+  Ð: "D",
+  ð: "d",
+  Þ: "Th",
+  þ: "th",
+  ı: "i",
+};
+
+/** The text in the letters the voices know, which are English ones. */
+export function plainLetters(text: string): string {
+  return text
+    .normalize("NFD")
+    .replaceAll(/\p{M}/gu, "")
+    .replaceAll(/[ßÆæŒœØøŁłĐđÐðÞþı]/g, (letter) => LETTERS[letter]);
+}
+
 const ABBREVIATION = /(?:^|\s)(?:Mr|Mrs|Ms|Dr|St|Prof|[A-Z])\.$/;
 
 export function splitSentences(text: string): string[] {

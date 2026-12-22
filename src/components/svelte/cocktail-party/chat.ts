@@ -95,9 +95,9 @@ export function turnGap(text: string, random: () => number): number {
   return Math.max(-0.3, base + spread);
 }
 
-const plain = (text: string) => text.toLowerCase().replaceAll(/[^\p{L}\p{N}]/gu, "");
+const plain = (text: string) => text.replaceAll(/[^\p{L}\p{N}]/gu, "");
 
-/** The words that carry: a name, wherever it's said. */
+/** Whether a word is somebody's name. Will isn't mentioned by "will". */
 export function mentions(word: string, name: string): boolean {
   if (!name) return false;
   return name.split(" ").some((part) => {

@@ -10,7 +10,7 @@ import vocabulary from "./mesm-tts/tokenizer.json";
 import { setEspeak } from "./mesm-tts/espeak_chain.mjs";
 import { g2p, useFullLexicon } from "./mesm-tts/misaki_lite.mjs";
 import { parsePlx2 } from "./mesm-tts/plx2.mjs";
-import { join, type Sentence, splitSentences } from "./speech";
+import { join, plainLetters, type Sentence, splitSentences } from "./speech";
 import { type FromVoices, type SayRequest, type ToVoices, VOICES, voiceUrl } from "./voices";
 
 const post = (message: FromVoices, transfer: Transferable[] = []) =>
@@ -60,7 +60,7 @@ async function say({ id, voice: name, text, speed, liveliness }: SayRequest): Pr
   const started = performance.now();
   const sentences: Sentence[] = [];
   for (const sentence of voice ? splitSentences(text) : []) {
-    const spoken: string = await g2p(sentence);
+    const spoken: string = await g2p(plainLetters(sentence));
     const phonemes = spoken
       .split("")
       .filter((char) => char in phonemeIds)

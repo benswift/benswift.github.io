@@ -1,9 +1,9 @@
 // The party. Everybody's conversations, the noise they make between them, the
 // rumour going round, and what reaches the visitor's ears.
 //
-// It knows nothing about the browser: a Crew does the talking, writing and
-// playing, on whatever clock it keeps. `tick` is called about ten times a
-// second and `frame` for every picture.
+// There's nothing here that needs a browser: a Crew does the talking, writing
+// and playing, on its own clock. `tick` is called about ten times a second and
+// `frame` for every picture.
 
 import {
   absorption,
@@ -48,7 +48,16 @@ import {
 import { capacity, circleRadius, doorway, inside, walk } from "./room";
 import { embroider, type Rumour } from "./rumours";
 import script from "./script.json";
-import { fillIn, gossipAbout, heard, passItOn, proposeToast, type Script, smallTalk } from "./talk";
+import {
+  calledOutLoud,
+  fillIn,
+  gossipAbout,
+  heard,
+  passItOn,
+  proposeToast,
+  type Script,
+  smallTalk,
+} from "./talk";
 import type { Speech } from "./voices/speech";
 
 export interface SayOptions {
@@ -101,6 +110,12 @@ export interface Caption {
   words: CaptionWord[];
 }
 
+/** Something said about the visitor when they weren't supposed to hear it. */
+export interface Remark {
+  by: string;
+  text: string;
+}
+
 /** A scene on order from the language model. */
 interface Commission {
   circle: Circle | undefined;
@@ -119,7 +134,7 @@ const QUIET_ROOM = 44;
 const LINES_PER_SCENE = 6;
 // How long a circle waits for the language model before talking anyway.
 const PATIENCE = 4;
-const CAPTIONS = 4;
+const CAPTIONS = 5;
 /** Walking up to people talking about you makes them stop. */
 const CAUGHT_METRES = 1.1;
 const LISTENING_PACE = 1.5;
@@ -135,11 +150,12 @@ const appeal = ({ chat }: Circle) => (chat.topic === "rumour" ? 4 : 0);
 
 export class Party {
   readonly floor: Floor;
-  /** The visitor. */
-  readonly you: Place & { name: string; goal: Place } = {
+  /** The visitor, what's on their name tag, and what people call them. */
+  readonly you: Place & { name: string; called: string; goal: Place } = {
     x: 0,
     y: 0,
     name: "",
+    called: "",
     goal: { x: 0, y: 0 },
   };
   /** Whether the visitor drifts about by themselves. */
@@ -151,6 +167,8 @@ export class Party {
   hushed = false;
   rumour: Rumour = { id: 0, tellings: [] };
   captions: Caption[] = [];
+  /** What's been said about them. They'll have caught their name, if that. */
+  remarks: Remark[] = [];
 
   readonly #crew: Crew;
   readonly #random: () => number;
@@ -194,7 +212,7 @@ export class Party {
     return this.#crowd;
   }
 
-  /** The most people the room and the guest list allow. */
+  /** The most people the room has space for. */
   get fullHouse(): number {
     return capacity(this.floor.room) * 3;
   }
@@ -205,6 +223,7 @@ export class Party {
 
   setName(name: string): void {
     this.you.name = name;
+    this.you.called = name && calledOutLoud(name);
     this.#nextGossip = name ? this.#crew.now() + 6 : Infinity;
   }
 
@@ -383,13 +402,16 @@ export class Party {
     chat.free = talk.end + turnGap(clip.line.text, this.#random);
     if (chat.lines.length + chat.clips.length + chat.voicing === 0) chat.free += 0.5;
     if (clip.line.passesOn) this.#passOn(circle, clip.line, at);
+    if (clip.speech.words.some(({ text }) => mentions(text, this.you.called))) {
+      this.remarks.push({ by: clip.line.speaker.guest.name, text: clip.line.text });
+    }
     this.#react(circle, talk);
   }
 
   #utter(clip: Clip, at: number, level: number, circle?: Circle): Talk {
     const { speaker } = clip.line;
     const { rate } = speaker.guest;
-    const lifts = clip.speech.words.filter((word) => mentions(word.text, this.you.name));
+    const lifts = clip.speech.words.filter((word) => mentions(word.text, this.you.called));
     const playing = this.#crew.say(clip.speech, {
       at,
       rate,
@@ -452,7 +474,7 @@ export class Party {
     dropSubject(chat);
     const speaker = this.#pick(circle.people.filter((person) => person.here));
     chat.free = now + 1.1;
-    chat.lines.push({ speaker, text: fillIn(this.#pick(AWKWARD), { you: this.you.name }) });
+    chat.lines.push({ speaker, text: fillIn(this.#pick(AWKWARD), { you: this.you.called }) });
   }
 
   // ---- What they talk about ----
@@ -467,8 +489,7 @@ export class Party {
 
     const teller = cast.find((person) => this.#hasNewsFor(person, cast));
     if (teller) return this.#planRumour(circle, teller, cast, now);
-    const { name } = this.you;
-    if (name && now >= this.#nextGossip && circle !== this.floor.nearest(this.you)) {
+    if (this.you.called && now >= this.#nextGossip && circle !== this.floor.nearest(this.you)) {
       this.#nextGossip = now + 16 + 22 * this.#random();
       return this.#planGossip(circle, cast, now);
     }
@@ -520,12 +541,11 @@ export class Party {
   }
 
   #planGossip(circle: Circle, cast: readonly Person[], now: number) {
-    const { name } = this.you;
     circle.chat.topic = "gossip";
     if (!this.#crew.writer) return this.#readFromScript(circle);
     const names = cast.map((person) => person.guest.name);
     this.#commission(
-      gossipAbout(name, names, this.#pick(GOSSIP), LINES_PER_SCENE, this.#random),
+      gossipAbout(this.you.called, names, this.#pick(GOSSIP), LINES_PER_SCENE, this.#random),
       { circle, cast, topic: "gossip" },
       now,
     );
@@ -594,7 +614,7 @@ export class Party {
     for (const [i, text] of scene.said.entries()) {
       const speaker = cast["abc".indexOf(scene.who[i])];
       if (speaker)
-        chat.lines.push({ speaker, text: fillIn(text, { a, b, c, you: this.you.name }) });
+        chat.lines.push({ speaker, text: fillIn(text, { a, b, c, you: this.you.called }) });
     }
   }
 
@@ -635,7 +655,7 @@ export class Party {
     const byDistance = here.toSorted((a, b) => distance(a, this.you) - distance(b, this.you));
     const speaker = byDistance[0];
     const straggler = byDistance.at(-1)!;
-    const guestOfHonour = this.you.name || "the host";
+    const guestOfHonour = this.you.called || "the host";
     const latecomer = this.#clip(straggler, this.#pick(STRAGGLERS));
     const toast = this.#writeToast(speaker, guestOfHonour).then((text) =>
       this.#clip(speaker, `${text} To ${guestOfHonour}!`),
@@ -805,7 +825,7 @@ export class Party {
       const time = (Math.min(now, talk.end) - talk.at) * talk.rate;
       while (words[talk.begun]?.start <= time) {
         const word = words[talk.begun];
-        const named = mentions(word.text, this.you.name);
+        const named = mentions(word.text, this.you.called);
         ripples.begin({ text: word.text, loudness: word.loudness, ...this.#mark(talk, named) });
         this.#caption(person, talk, named, now);
         talk.begun++;

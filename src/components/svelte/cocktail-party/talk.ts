@@ -1,9 +1,10 @@
 // The prompts that get party talk out of a small language model. It was tuned
-// to be a helpful assistant, so it needs showing what people are like: the
-// examples do most of the work. Pure functions only.
+// to be a helpful assistant, so the prompts are mostly examples of people who
+// aren't. Pure functions only.
 
 import type { Turn } from "./lfm2/writer";
 import type { Premise } from "./premises";
+import { plainLetters } from "./voices/speech";
 
 export interface Script {
   prompt: string;
@@ -368,19 +369,32 @@ export function heard(line: string, confidence: string): string | undefined {
     .replace(/^[\s,]*(?:that\b)?[\s,]*/, "")
     .split(/(?<=[.!?])\s/);
   const words = sentence.replace(/[\s.,!?]+$/, "").split(/\s+/);
-  if (words.length < 3) return undefined;
+  // What "you" did can't be passed on: it was somebody else who was told.
+  if (words.length < 3 || /^(?:you|your|i|my|we|our)\b/i.test(sentence)) return undefined;
   return words.slice(0, MOST_WORDS).join(" ");
 }
 
 /** A name fit to go in a prompt and on a name tag. */
 export function cleanName(name: string): string {
-  return name
+  const plain = name
     .normalize("NFKC")
     .replaceAll(/[^\p{L}\p{M}' -]/gu, "")
     .replaceAll(/\s+/g, " ")
     .trim()
     .slice(0, 20)
     .trim();
+  // Typed in a hurry: "ben" is Ben to everybody else.
+  return plain === plain.toLowerCase()
+    ? plain.replaceAll(
+        /(^|[ -])(\p{L})/gu,
+        (_, gap: string, letter: string) => gap + letter.toUpperCase(),
+      )
+    : plain;
+}
+
+/** What to call somebody out loud. The voices can only manage English letters. */
+export function calledOutLoud(name: string): string {
+  return /[a-z]/i.test(plainLetters(name)) ? name : "you know who";
 }
 
 /** Something the visitor typed, as the end of "I've heard that…". */

@@ -145,6 +145,7 @@ describe("the visitor", () => {
     await wait(40);
     const named = crew.said.filter(({ text }) => /\bSam\b/.test(text));
     expect(named.length).toBeGreaterThan(1);
+    expect(party.remarks.map(({ text }) => text)).toEqual(named.map(({ text }) => text));
     expect(named[0].lifts.length).toBeGreaterThan(0);
     expect(party.captions.length).toBeGreaterThan(0);
   });

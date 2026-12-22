@@ -31,12 +31,11 @@ const EMBROIDERY: readonly string[] = [
 ];
 
 const AMOUNTS: readonly [RegExp, string][] = [
-  [/\b(?:a|one)\b/, "three"],
   [/\bthree\b/, "eleven"],
   [/\beleven\b/, "a hundred"],
   [/\bmostly\b/, "entirely"],
   [/\bsecretly\b/, "openly"],
-  [/\bsomebody|someone\b/i, "everybody"],
+  [/\b(?:somebody|someone)\b/i, "everybody"],
 ];
 
 /** The rumour with one more thing wrong with it. */

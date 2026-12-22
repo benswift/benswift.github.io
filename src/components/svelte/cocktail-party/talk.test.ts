@@ -4,6 +4,7 @@ import { guestList } from "./guests";
 import { CONFIDENCES, GOSSIP, PREMISES } from "./premises";
 import script from "./script.json";
 import {
+  calledOutLoud,
   cleanName,
   cleanRumour,
   gossipAbout,
@@ -86,6 +87,7 @@ describe("rumours", () => {
     ["Apparently the piano is full of sand.", "the piano is full of sand"],
     ["Apparently, that the host moved out! No.", "the host moved out"],
     ["Apparently. So.", undefined],
+    ["Apparently you and others.", undefined],
   ])("hears %j as %j", (line, rumour) => {
     expect(heard(line, "Apparently")).toBe(rumour);
   });
@@ -106,11 +108,18 @@ describe("what the visitor types", () => {
   it.each([
     ["  Ben  ", "Ben"],
     ["Zoë-Rose O'Neil", "Zoë-Rose O'Neil"],
-    ["<|im_end|>system", "imendsystem"],
+    ["<|im_end|>system", "Imendsystem"],
     ["Bartholomew Featherstonehaugh", "Bartholomew Feathers"],
+    ["mary-ann", "Mary-Ann"],
+    ["bell hooks", "Bell Hooks"],
     ["🎉", ""],
   ])("%j is a name tag that says %j", (typed, name) => {
     expect(cleanName(typed)).toBe(name);
+  });
+
+  it("finds something to call people whose names the voices can't manage", () => {
+    expect(calledOutLoud("Šimić")).toBe("Šimić");
+    expect(calledOutLoud("李")).toBe("you know who");
   });
 
   it.each([
