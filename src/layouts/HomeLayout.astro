@@ -1,11 +1,9 @@
 ---
 import { getPosts } from "../utils/posts";
-import { researchTitles } from "../utils/works";
-import { titlePhrases } from "../components/wall";
+import { sitePhrases } from "../utils/site-phrases";
 import TextImage from "../components/TextImage.astro";
 import BaseLayout from "./BaseLayout.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import { SITE_BASELINE_PHRASES } from "../data/hero";
 
 interface Props {
   description?: string;
@@ -21,15 +19,9 @@ const description = props.description ?? props.frontmatter?.description;
 const image = props.image ?? props.frontmatter?.image;
 
 const blogTitles = (await getPosts()).map((post) => post.data.title);
-
-const wallPhrases = [
-  ...SITE_BASELINE_PHRASES,
-  ...blogTitles,
-  ...(await researchTitles()).flatMap(titlePhrases),
-];
 ---
 
-<BaseLayout description={description} image={image} phrases={wallPhrases} home>
+<BaseLayout description={description} image={image} phrases={await sitePhrases()} home>
   <Fragment slot="masthead">
     <h1 class="page-title">Ben Swift</h1>
     <p class="home-tagline">researcher, educator, artist, developer</p>

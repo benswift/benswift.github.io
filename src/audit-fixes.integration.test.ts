@@ -157,9 +157,16 @@ describe.skipIf(!existsSync(distDir))(
         (html.match(/class="wall" data-phrases="([^"]*)"/)?.[1] ?? "[]").replaceAll("&quot;", '"'),
       );
       expect(phrases.length).toBeGreaterThan(10);
-      // One paper, one gig and one other work from the research page.
+      // A paper, a gig, another work, a tag, a venue and a collaborator.
       expect(phrases).toEqual(
-        expect.arrayContaining(["Camera Adversaria", "The AP Sessions", "Perceptron Apparatus"]),
+        expect.arrayContaining([
+          "Camera Adversaria",
+          "The AP Sessions",
+          "Perceptron Apparatus",
+          "typst",
+          "Ainslie Arts Centre",
+          "Charlotte Bradley",
+        ]),
       );
     });
 
