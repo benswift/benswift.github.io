@@ -35,6 +35,23 @@ const ROUNDED = Float32Array.from({ length: 1025 }, (_, i) => {
   return Math.sign(x) * (Math.min(0.7, Math.abs(x)) + 0.28 * Math.tanh(over / 0.28));
 });
 
+declare global {
+  interface Navigator {
+    // Only Safari has this.
+    readonly audioSession?: { type: string };
+  }
+}
+
+// Parties that can still be heard: one can be fading out as the next begins.
+let playing = 0;
+
+/** An iPhone with its ringer off is silent unless the page is for playing sound. */
+function countPlaying(change: 1 | -1): void {
+  playing += change;
+  const { audioSession } = navigator;
+  if (audioSession) audioSession.type = playing > 0 ? "playback" : "auto";
+}
+
 interface CircleBus {
   input: GainNode;
   filter: BiquadFilterNode;
@@ -76,6 +93,7 @@ export class PartySound {
 
   /** Made in answer to a click, or the browser keeps it silent. */
   constructor() {
+    countPlaying(1);
     const context = new AudioContext({ latencyHint: "playback" });
     this.context = context;
 
@@ -269,5 +287,6 @@ export class PartySound {
       await new Promise((resolve) => setTimeout(resolve, 3600));
     }
     await this.context.close();
+    countPlaying(-1);
   }
 }

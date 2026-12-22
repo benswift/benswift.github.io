@@ -641,7 +641,7 @@ export class Party {
   // ---- A toast ----
 
   /**
-   * Three taps on a glass. The room goes quiet a circle at a time, somebody is
+   * A few taps on a glass. The room goes quiet a circle at a time, somebody is
    * caught finishing a sentence, and somebody else has to say something.
    */
   async tapGlass(): Promise<void> {
