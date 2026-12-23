@@ -26,7 +26,7 @@ describe("resolveHeroImage", () => {
 describe("heroImageAlt", () => {
   it("names the post whose phrases a generated hero types", () => {
     expect(heroImageAlt(fakeImage, "Fifty-five billion tokens")).toBe(
-      "Phrases from “Fifty-five billion tokens” typed in fragments across a dark screen",
+      "Phrases from “Fifty-five billion tokens” typed in fragments across the screen",
     );
   });
 

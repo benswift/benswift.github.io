@@ -28,5 +28,5 @@ export function getHeroImage(slug: string): ImageMetadata {
 export function heroImageAlt(image: ImageMetadata, title: string): string {
   return image === defaultHero
     ? DEFAULT_HERO_ALT
-    : `Phrases from “${title}” typed in fragments across a dark screen`;
+    : `Phrases from “${title}” typed in fragments across the screen`;
 }

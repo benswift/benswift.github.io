@@ -25,4 +25,4 @@ export const SITE_BASELINE_PHRASES = [
 
 // What the site-wide social card shows: a screenshot of the wall typing these
 // phrases (scripts/generate-hero-images.ts --default).
-export const DEFAULT_HERO_ALT = "Phrases from benswift.me typed in fragments across a dark screen";
+export const DEFAULT_HERO_ALT = "Phrases from benswift.me typed in fragments across the screen";

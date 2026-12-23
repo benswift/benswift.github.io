@@ -111,7 +111,7 @@ describe.skipIf(!existsSync(distDir))("social card alt text", () => {
   test("the home page's card describes the site-wide hero", () => {
     const html = readPage("/");
     expect(html).toContain(
-      '<meta property="og:image:alt" content="Phrases from benswift.me typed in fragments across a dark screen"',
+      '<meta property="og:image:alt" content="Phrases from benswift.me typed in fragments across the screen"',
     );
   });
 });
