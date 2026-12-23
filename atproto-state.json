@@ -3,6 +3,7 @@
   "publicationAtUri": "at://did:plc:tevykrhi4kibtsipzci76d76/site.standard.publication/3mf7cvo7whp3t",
   "recordVersion": 2,
   "contentHashes": {
+    "/blog/2026/12/23/podunk-a-work-in-progress-pds-in-cinch": "ba02d3b4bc54a874900c508124ab496332861313b2d01621d9a205b55fda2057",
     "/blog/2026/12/22/a-cocktail-party-for-one": "80353208809356bca3d306cf0f3b3eb9245ea65afc144919de4099c9eb044636",
     "/blog/2026/12/13/livecoding-o-holy-night-with-claude": "14846c4d3046fbd94a04aebe5a5a9e2668b3f48a342edd8a74cc812e30a9dcfe",
     "/blog/2026/11/25/even-faster-xtlang-compile-times": "f1b43c4f76e7a784753e65055f2174c4b2b235a908304810940a672ffcfde72b",
