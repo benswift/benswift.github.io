@@ -17,6 +17,9 @@ overrides:
   # (GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff, GHSA-4x64-245j-54h4, fixed in
   # 8.1.0). 8.x is 7.x made ESM-only. Drop once svgo allows >=8.1.0.
   css-what: ^8.1.0
+  # css-select 5 and 6 (via svgo and others) pin domutils ^3, whose fixes are
+  # in 4.1.0. Drop once nothing installed needs 3.
+  domutils: ^4.1.0
   zod: ^4.6.6
   # eslint (via @e18e/eslint-plugin, eslint-plugin-perfectionist) and
   # @eslint/config-array pin minimatch ^10; GHSA minimatch globparts DoS.
