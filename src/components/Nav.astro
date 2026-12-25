@@ -40,9 +40,13 @@ if (markLetters.length !== MARK_TINTS.length) {
     </a>
 
     <ul class="nav-links">
-      {navLinks.map((link) => <li>
-        <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>{link.text}</a>
-      </li>)}
+      {navLinks.map((link) => (
+        <li>
+          <a href={link.href} aria-current={isCurrent(link.href) ? "page" : undefined}>{
+            link.text
+          }</a>
+        </li>
+      ))}
     </ul>
 
     <div class="nav-tools">

@@ -6,9 +6,13 @@ interface Props {
 const { tags } = Astro.props;
 ---
 
-{tags.length > 0 && <p class="tag-container">
-  {tags.map((tag) => <a href={`/blog/tag/${tag}/`} class="tag">{tag}</a>)}
-</p>}
+{tags.length > 0 && (
+  <p class="tag-container">
+    {tags.map((tag) => (
+      <a href={`/blog/tag/${tag}/`} class="tag">{tag}</a>
+    ))}
+  </p>
+)}
 
 <style>
   .tag-container {

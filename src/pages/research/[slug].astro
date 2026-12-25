@@ -33,14 +33,16 @@ const work = workFor(entry)!;
   </p>
   <p>{page.summary}</p>
   <ul>
-    {page.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}
+    {page.links.map((l) => (
+      <li><a href={l.url}>{l.label}</a></li>
+    ))}
   </ul>
   <dl>
     <dt>First published or exhibited</dt>
     <dd>
-      <time datetime={publication_date}
-        >{formatDate(new Date(publication_date + "T00:00:00"))}</time
-      >
+      <time datetime={publication_date}>{
+        formatDate(new Date(publication_date + "T00:00:00"))
+      }</time>
     </dd>
     <dt>DOI</dt>
     <dd><a href={"https://doi.org/" + doi}>{doi}</a></dd>

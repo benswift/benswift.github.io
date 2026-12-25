@@ -500,17 +500,15 @@
             />
             <span>
               {#if canImprovise}
-                Let them make it up as they go. Needs a language model, a {megabytes(WEIGHTS_BYTES)} MB
-                download.
+                Let them make it up as they go. Needs a language model, a
+                {megabytes(WEIGHTS_BYTES)} MB download.
               {:else}
                 This browser can't run a language model, so they'll stick to a script.
               {/if}
             </span>
           </label>
           <button type="submit" class="go" bind:this={wayIn}>Go in</button>
-          <p class="cost">
-            {megabytes(voicesTotal)} MB of voices to begin with. Headphones help.
-          </p>
+          <p class="cost">{megabytes(voicesTotal)} MB of voices to begin with. Headphones help.</p>
           {#if failure}<p class="failure" role="alert">{failure}</p>{/if}
         </form>
       </div>
@@ -527,11 +525,15 @@
             {#each captions as { id, name: speaker, words } (id)}
               <p>
                 <b>{speaker}</b>
-                {#each words as { text, clear, marked }, i (i)}{" "}{#if clear}<span class:marked
-                      >{text}</span
-                    >{:else}<span class="lost" aria-label="inaudible"
-                      >{"·".repeat(Math.max(2, text.length))}</span
-                    >{/if}{/each}
+                {#each words as { text, clear, marked }, i (i)}
+                  {" "}{#if clear}
+                    <span class:marked>{text}</span>
+                  {:else}
+                    <span class="lost" aria-label="inaudible">
+                      {"·".repeat(Math.max(2, text.length))}
+                    </span>
+                  {/if}
+                {/each}
               </p>
             {:else}
               <p class="quiet">
@@ -597,8 +599,8 @@
             (100 * writer.bytes) / WEIGHTS_BYTES,
           )}%).
         {:else if writer.kind === "here"}
-          They're making it up as they go: every {figures.pass.toFixed(0)} ms, the next word in all of
-          their conversations at once.
+          They're making it up as they go: every {figures.pass.toFixed(0)} ms, the next word in all
+          of their conversations at once.
         {:else if writer.kind === "lost"}
           The language model couldn't stay ({writer.message}), so they're reading from a script.
         {:else}

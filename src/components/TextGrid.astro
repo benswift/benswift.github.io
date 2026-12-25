@@ -21,8 +21,7 @@ const { lines, cols, alt, lens = true } = Astro.props;
     style={`--cols:${cols}`}
     role={alt ? "img" : undefined}
     aria-label={alt}
-    aria-hidden={alt ? undefined : "true"}
-  >{
+    aria-hidden={alt ? undefined : "true"}>{
     lines.map((line) => <span class="text-image-row" set:html={line} />)
   }</pre>
   <slot />

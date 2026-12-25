@@ -6,9 +6,13 @@ interface Props {
 const { papers } = Astro.props;
 ---
 
-{papers.length > 0 && <section>
-  <h2>Related publications</h2>
-  <ul>
-    {papers.map((p) => <li><a href={"/research/#" + p.key}>{p.title}</a> ({p.year})</li>)}
-  </ul>
-</section>}
+{papers.length > 0 && (
+  <section>
+    <h2>Related publications</h2>
+    <ul>
+      {papers.map((p) => (
+        <li><a href={"/research/#" + p.key}>{p.title}</a> ({p.year})</li>
+      ))}
+    </ul>
+  </section>
+)}

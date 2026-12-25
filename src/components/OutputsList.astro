@@ -7,9 +7,11 @@ const works = (await getCollection("ntro")).toSorted((a, b) =>
 
 <div class="bibliography">
   <ul class="pub-list">
-    {works.map(({ id, data }) => <li class="pub-item">
-      <p class="pub-title"><a href={"/research/" + id + "/"}>{data.title}</a> ({data.year})</p>
-      <p class="pub-authors">{data.authors.map((a) => a.name).join(", ")}</p>
-    </li>)}
+    {works.map(({ id, data }) => (
+      <li class="pub-item">
+        <p class="pub-title"><a href={"/research/" + id + "/"}>{data.title}</a> ({data.year})</p>
+        <p class="pub-authors">{data.authors.map((a) => a.name).join(", ")}</p>
+      </li>
+    ))}
   </ul>
 </div>

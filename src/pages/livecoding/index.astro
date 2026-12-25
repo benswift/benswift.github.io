@@ -60,12 +60,14 @@ const lastYear = gigs.at(0)?.dateStr.slice(0, 4);
     the body of work, with notes on a handful of the anchor gigs, if that's your sort of thing.
   </p>
 
-  {livecodingCollection && <p class="collection-cite">
-    Cite the body of work:{" "}
-    <a href={livecodingCollection.doiUrl}>{livecodingCollection.conceptDoi}</a>
-    {" · "}
-    <a href={livecodingCollection.community.url}>Zenodo community</a>
-  </p>}
+  {livecodingCollection && (
+    <p class="collection-cite">
+      Cite the body of work:{" "}
+      <a href={livecodingCollection.doiUrl}>{livecodingCollection.conceptDoi}</a>
+      {" · "}
+      <a href={livecodingCollection.community.url}>Zenodo community</a>
+    </p>
+  )}
 
   {work && (
     <CiteWidget label="Cite the body of work" bibtex={workBibtex(work)} citeKey={work.key} />
@@ -73,12 +75,14 @@ const lastYear = gigs.at(0)?.dateStr.slice(0, 4);
   <hr />
 
   <ul class="post-list">
-    {gigs.map((gig) => <li class="post-item">
-      <time class="post-item-date" datetime={gig.dateStr}>{gig.dateFormatted}</time>
-      <div class="post-item-content">
-        <a href={gig.url} class="post-item-title">{gig.title}</a>
-        {gig.venue && <p class="post-item-meta post-item-venue">{gig.venue}</p>}
-      </div>
-    </li>)}
+    {gigs.map((gig) => (
+      <li class="post-item">
+        <time class="post-item-date" datetime={gig.dateStr}>{gig.dateFormatted}</time>
+        <div class="post-item-content">
+          <a href={gig.url} class="post-item-title">{gig.title}</a>
+          {gig.venue && <p class="post-item-meta post-item-venue">{gig.venue}</p>}
+        </div>
+      </li>
+    ))}
   </ul>
 </PageLayout>

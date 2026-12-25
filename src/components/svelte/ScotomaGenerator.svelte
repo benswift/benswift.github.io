@@ -84,7 +84,11 @@
   <div class="streams">
     <label class="stream">
       <span class="stream-label">Blurred stream <em>— what you read</em></span>
-      <textarea bind:value={humanText} rows="2" spellcheck="false" autocapitalize="characters"
+      <textarea
+        bind:value={humanText}
+        rows="2"
+        spellcheck="false"
+        autocapitalize="characters"
       ></textarea>
     </label>
 
@@ -95,7 +99,11 @@
 
     <label class="stream">
       <span class="stream-label">Crisp stream <em>— what the model reads</em></span>
-      <textarea bind:value={machineText} rows="2" spellcheck="false" autocapitalize="characters"
+      <textarea
+        bind:value={machineText}
+        rows="2"
+        spellcheck="false"
+        autocapitalize="characters"
       ></textarea>
     </label>
   </div>
@@ -142,10 +150,10 @@
     <label class="toggle">
       <input type="checkbox" bind:checked={blurredOnTop} />
       <span>Blurred stream in front</span>
-      <small
-        >Unticked is the congruent control: the crisp stream really is in front, and everyone reads
-        it.</small
-      >
+      <small>
+        Unticked is the congruent control: the crisp stream really is in front, and everyone reads
+        it.
+      </small>
     </label>
   </div>
 

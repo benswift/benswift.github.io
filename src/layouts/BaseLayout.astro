@@ -77,9 +77,11 @@ const ogImage = await getImage({ src: heroImage, format: "webp", width: 1200, qu
     </div>
     <Nav />
     <main id="main-content" tabindex="-1" data-pagefind-body>
-      {Astro.slots.has("masthead") && <header class="masthead">
-        <slot name="masthead" />
-      </header>}
+      {Astro.slots.has("masthead") && (
+        <header class="masthead">
+          <slot name="masthead" />
+        </header>
+      )}
       <div class="prose">
         <slot />
       </div>

@@ -28,19 +28,19 @@ const headshots = images.map(({ file, alt }) => {
 ---
 
 <ul class="headshots" role="list">
-  {headshots.map(({ alt, image, href }) => <li
-    style={`--ratio:${(image.width / image.height).toFixed(3)}`}
-  >
-    <a href={href}>
-      <Picture
-        src={image}
-        alt={alt}
-        formats={["avif", "webp"]}
-        widths={[320, 640, 960]}
-        sizes="(width >= 48rem) 24rem, 50vw"
-      />
-    </a>
-  </li>)}
+  {headshots.map(({ alt, image, href }) => (
+    <li style={`--ratio:${(image.width / image.height).toFixed(3)}`}>
+      <a href={href}>
+        <Picture
+          src={image}
+          alt={alt}
+          formats={["avif", "webp"]}
+          widths={[320, 640, 960]}
+          sizes="(width >= 48rem) 24rem, 50vw"
+        />
+      </a>
+    </li>
+  ))}
 </ul>
 
 <style>

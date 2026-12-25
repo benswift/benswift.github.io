@@ -63,12 +63,14 @@ const anchors: { slug: string; label: string; note: string }[] = [
 
   <ResearchStatement />
 
-  {livecodingCollection && <p class="collection-cite">
-    Cite the body of work:
-    <a href={livecodingCollection.doiUrl}>{livecodingCollection.conceptDoi}</a>
-    {" · "}
-    <a href={livecodingCollection.community.url}>Zenodo community</a>
-  </p>}
+  {livecodingCollection && (
+    <p class="collection-cite">
+      Cite the body of work:
+      <a href={livecodingCollection.doiUrl}>{livecodingCollection.conceptDoi}</a>
+      {" · "}
+      <a href={livecodingCollection.community.url}>Zenodo community</a>
+    </p>
+  )}
 
   <hr />
 
@@ -79,10 +81,12 @@ const anchors: { slug: string; label: string; note: string }[] = [
       (ICLC, ISEA) and regional (ACMC) venues. Each note records the venue's standing, the basis on
       which the set was chosen, what made it distinctive, and how it is documented.
     </p>
-    {anchors.map((a) => <article class="anchor-note">
-      <h3><a href={`/livecoding/${a.slug}/`}>{a.label}</a></h3>
-      <p set:html={a.note} />
-    </article>)}
+    {anchors.map((a) => (
+      <article class="anchor-note">
+        <h3><a href={`/livecoding/${a.slug}/`}>{a.label}</a></h3>
+        <p set:html={a.note} />
+      </article>
+    ))}
   </section>
 </PageLayout>
 

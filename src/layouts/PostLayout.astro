@@ -64,9 +64,11 @@ const phrases = [...tags, ...(heroPhrases ?? []), ...SITE_BASELINE_PHRASES];
     </div>
   </Fragment>
   <slot />
-  {threadUrl && <p class="bluesky-thread">
-    <a href={threadUrl}>Reply on Bluesky</a>
-  </p>}
+  {threadUrl && (
+    <p class="bluesky-thread">
+      <a href={threadUrl}>Reply on Bluesky</a>
+    </p>
+  )}
   <CitePost title={title} date={date} slug={slug} url={postUrl} atUri={atUri} />
   <SiteFooter slot="footer" relativePath={relativePath} />
 </BaseLayout>

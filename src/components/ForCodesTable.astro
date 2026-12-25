@@ -19,10 +19,12 @@ const codes = loadForCodes();
       </tr>
     </thead>
     <tbody>
-      {codes.map((code) => <tr data-search={`${code.division} ${code.group}`}>
-        <td class="for-code">{code.field}</td>
-        <td class="for-description">{code.description}</td>
-      </tr>)}
+      {codes.map((code) => (
+        <tr data-search={`${code.division} ${code.group}`}>
+          <td class="for-code">{code.field}</td>
+          <td class="for-description">{code.description}</td>
+        </tr>
+      ))}
     </tbody>
   </table>
 </div>

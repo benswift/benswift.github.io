@@ -40,17 +40,21 @@ const clouds = LAYOUTS.map((layout) => {
 ---
 
 <nav class="picture-container tag-cloud" aria-label="Tags" data-pagefind-ignore>
-  {clouds.map((cloud) => <div class={`tag-cloud-${cloud.name}`}>
-    <TextGrid lines={cloud.lines} cols={cloud.cols} lens={false}>
-      <ul class="tag-cloud-tags" style={`--cols:${cloud.cols}`}>
-        {cloud.tags.map((tag) => <li style={tag.place}>
-          <a href={tag.href} title={tag.posts} data-tag={tag.tag} data-typed={tag.typed}
-            >{tag.tag}</a
-          >
-        </li>)}
-      </ul>
-    </TextGrid>
-  </div>)}
+  {clouds.map((cloud) => (
+    <div class={`tag-cloud-${cloud.name}`}>
+      <TextGrid lines={cloud.lines} cols={cloud.cols} lens={false}>
+        <ul class="tag-cloud-tags" style={`--cols:${cloud.cols}`}>
+          {cloud.tags.map((tag) => (
+            <li style={tag.place}>
+              <a href={tag.href} title={tag.posts} data-tag={tag.tag} data-typed={tag.typed}>{
+                tag.tag
+              }</a>
+            </li>
+          ))}
+        </ul>
+      </TextGrid>
+    </div>
+  ))}
 </nav>
 
 <script>

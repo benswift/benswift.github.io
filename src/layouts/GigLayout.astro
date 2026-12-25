@@ -183,18 +183,19 @@ const phrases = [
     Part of <a href="/livecoding/research-statement/">a two-decade live-coding body of work</a>.
   </p>
 
-  {related_works && related_works.length > 0 && <section
-    class="related-works"
-    aria-labelledby="related-works-heading"
-  >
-    <h2 id="related-works-heading">Related works</h2>
-    <ul>
-      {related_works.map((w) => <li>
-        <span class="relation">{RELATION_LABELS[w.relation] ?? w.relation}:</span>{" "}
-        <a href={relatedHref(w)}>{relatedText(w)}</a>
-      </li>)}
-    </ul>
-  </section>}
+  {related_works && related_works.length > 0 && (
+    <section class="related-works" aria-labelledby="related-works-heading">
+      <h2 id="related-works-heading">Related works</h2>
+      <ul>
+        {related_works.map((w) => (
+          <li>
+            <span class="relation">{RELATION_LABELS[w.relation] ?? w.relation}:</span>{" "}
+            <a href={relatedHref(w)}>{relatedText(w)}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   {Astro.props.work && (
     <CiteWidget

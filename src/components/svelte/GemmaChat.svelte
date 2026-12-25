@@ -195,9 +195,9 @@ ${siteContent}`;
   {:else if modelState.kind === "ready"}
     <div class="notice">
       <p>
-        This loads Google's <strong>Gemma 4 E2B</strong> language model (~2 GB) directly into your browser
-        via WebGPU. It's primed with the content of this site so you can ask it questions about me and
-        my work.
+        This loads Google's <strong>Gemma 4 E2B</strong> language model (~2 GB) directly into your
+        browser via WebGPU. It's primed with the content of this site so you can ask it questions
+        about me and my work.
       </p>
       {#if allowMobile}
         <p class="fine-print">
@@ -250,10 +250,11 @@ ${siteContent}`;
           <div class="message {msg.role}">
             <span class="message-role">{msg.role === "user" ? "You" : "Ben (LLM)"}</span>
             <div class="message-content">
-              {msg.content}{#if msg.role === "assistant" && generating && msg === messages[messages.length - 1]}<span
-                  class="cursor"
-                  aria-hidden="true">▊</span
-                >{/if}
+              {msg.content}{#if
+                msg.role === "assistant" && generating && msg === messages[messages.length - 1]
+              }
+                <span class="cursor" aria-hidden="true">▊</span>
+              {/if}
             </div>
           </div>
         {/each}
@@ -268,7 +269,8 @@ ${siteContent}`;
           onkeydown={handleKeydown}
           placeholder="Ask Ben something..."
           rows="2"
-          disabled={generating}></textarea>
+          disabled={generating}
+        ></textarea>
         <button onclick={send} disabled={generating || !input.trim()}>Send</button>
       </div>
     </div>

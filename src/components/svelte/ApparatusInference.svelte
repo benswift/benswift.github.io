@@ -225,9 +225,11 @@
                   y={Math.floor(pi / 6)}
                   width="1"
                   height="1"
-                  fill={digit.pixels[pi] > 0.15
-                    ? `rgba(190, 46, 221, ${0.3 + digit.pixels[pi] * 0.7})`
-                    : "transparent"}
+                  fill={
+                    digit.pixels[pi] > 0.15
+                      ? `rgba(190, 46, 221, ${0.3 + digit.pixels[pi] * 0.7})`
+                      : "transparent"
+                  }
                 />
               {/each}
             </svg>
@@ -252,8 +254,8 @@
     </div>
 
     <div class="playback">
-      <button onclick={() => run("step")} disabled={isRunning}> ▶ Step through </button>
-      <button onclick={() => run("fast")} disabled={isRunning}> ⏩ Instant </button>
+      <button onclick={() => run("step")} disabled={isRunning}>▶ Step through</button>
+      <button onclick={() => run("fast")} disabled={isRunning}>⏩ Instant</button>
       <button
         onclick={reset}
         disabled={!isRunning && prediction === null && inputPixels.every((v) => v === 0)}
@@ -285,9 +287,7 @@
             =
             <span class="hud-value">{currentMac.product.toFixed(3)}</span>
           </span>
-          <span class="hud-acc">
-            {currentMac.target} = {currentMac.accumulator.toFixed(3)}
-          </span>
+          <span class="hud-acc">{currentMac.target} = {currentMac.accumulator.toFixed(3)}</span>
         </div>
       {/if}
       <div class="prediction">

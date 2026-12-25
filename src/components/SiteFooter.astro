@@ -17,8 +17,9 @@ const elsewhere = [
 <footer class="site-footer frame" data-pagefind-ignore>
   <p>
     designed &amp; built with{" "}
-    <a href="https://astro.build" aria-label="Built with Astro" title="Astro website">&#9889;</a
-    >,{" "}
+    <a href="https://astro.build" aria-label="Built with Astro" title="Astro website">&#9889;</a>,{
+      " "
+    }
     <a
       href="https://tilleys.com.au"
       class="random-cafe"
@@ -37,22 +38,26 @@ const elsewhere = [
   </p>
 
   <ul class="footer-links">
-    {elsewhere.map((link) => <li><a href={link.href}>{link.text}</a></li>)}
+    {elsewhere.map((link) => (
+      <li><a href={link.href}>{link.text}</a></li>
+    ))}
   </ul>
 
-  {relativePath && <ul class="footer-links">
-    <li>
-      <a
-        rel="license"
-        href="https://creativecommons.org/licenses/by-sa/4.0/"
-        class="licence"
-        aria-label="Creative Commons Attribution-ShareAlike 4.0 licence"
-        >cc by-sa</a
-      >
-    </li>
-    <li><a href={`${repoBase}/blob/main/${relativePath}`}>source</a></li>
-    <li><a href={`${repoBase}/commits/main/${relativePath}`}>history</a></li>
-  </ul>}
+  {relativePath && (
+    <ul class="footer-links">
+      <li>
+        <a
+          rel="license"
+          href="https://creativecommons.org/licenses/by-sa/4.0/"
+          class="licence"
+          aria-label="Creative Commons Attribution-ShareAlike 4.0 licence"
+          >cc by-sa</a
+        >
+      </li>
+      <li><a href={`${repoBase}/blob/main/${relativePath}`}>source</a></li>
+      <li><a href={`${repoBase}/commits/main/${relativePath}`}>history</a></li>
+    </ul>
+  )}
 </footer>
 
 <style>
