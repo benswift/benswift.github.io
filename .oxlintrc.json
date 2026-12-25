@@ -8,7 +8,7 @@
     "suspicious": "error",
     "perf": "error"
   },
-  "plugins": ["typescript", "import", "unicorn"],
+  "plugins": ["typescript", "import", "unicorn", "oxc"],
   "env": {
     "builtin": true,
     "browser": true,
@@ -28,6 +28,7 @@
     "eqeqeq": ["error", "always", { "null": "ignore" }],
     "no-warning-comments": ["error", { "terms": ["@nocommit"] }],
     "import/no-self-import": "error",
+    "oxc/no-map-spread": "off",
     "no-only-tests/no-only-tests": "error",
     "unused-imports/no-unused-imports": "error",
     "perfectionist/sort-named-imports": "error",

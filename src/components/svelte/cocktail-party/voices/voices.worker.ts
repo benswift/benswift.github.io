@@ -69,7 +69,10 @@ async function say({ id, voice: name, text, speed, liveliness }: SayRequest): Pr
     const ids = Int32Array.from([0, ...Array.from(phonemes, (char) => phonemeIds[char]), 0]);
     sentences.push({ text: sentence, phonemes, ...voice!.speak(ids, speed, liveliness) });
   }
-  if (sentences.length === 0) return post({ type: "unsaid", id });
+  if (sentences.length === 0) {
+    post({ type: "unsaid", id });
+    return;
+  }
   const speech = join(sentences);
   post({ type: "said", id, speech, took: performance.now() - started }, [speech.samples.buffer]);
 }

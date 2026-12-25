@@ -488,13 +488,20 @@ export class Party {
     chat.opener = undefined;
 
     const teller = cast.find((person) => this.#hasNewsFor(person, cast));
-    if (teller) return this.#planRumour(circle, teller, cast, now);
+    if (teller) {
+      this.#planRumour(circle, teller, cast, now);
+      return;
+    }
     if (this.you.called && now >= this.#nextGossip && circle !== this.floor.nearest(this.you)) {
       this.#nextGossip = now + 16 + 22 * this.#random();
-      return this.#planGossip(circle, cast, now);
+      this.#planGossip(circle, cast, now);
+      return;
     }
     chat.topic = "small talk";
-    if (!this.#crew.writer) return this.#readFromScript(circle);
+    if (!this.#crew.writer) {
+      this.#readFromScript(circle);
+      return;
+    }
     if (this.#premises.length === 0) this.#premises = this.#shuffled(PREMISES);
     const names = cast.map((person) => person.guest.name);
     this.#commission(
@@ -542,7 +549,10 @@ export class Party {
 
   #planGossip(circle: Circle, cast: readonly Person[], now: number) {
     circle.chat.topic = "gossip";
-    if (!this.#crew.writer) return this.#readFromScript(circle);
+    if (!this.#crew.writer) {
+      this.#readFromScript(circle);
+      return;
+    }
     const names = cast.map((person) => person.guest.name);
     this.#commission(
       gossipAbout(this.you.called, names, this.#pick(GOSSIP), LINES_PER_SCENE, this.#random),

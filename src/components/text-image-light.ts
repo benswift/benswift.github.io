@@ -47,11 +47,17 @@ export function mountLight(grid: HTMLElement) {
   // image as the image passes under it.
   function hang() {
     if (pointer) return;
-    if (!onScreen || still()) return lamps.dim();
+    if (!onScreen || still()) {
+      lamps.dim();
+      return;
+    }
     const bounds = grid.getBoundingClientRect();
     const passed = (innerHeight * HANG - bounds.top) / bounds.height;
     const past = Math.max(-passed, passed - 1, 0);
-    if (past >= 0.5) return lamps.dim();
+    if (past >= 0.5) {
+      lamps.dim();
+      return;
+    }
     const y = Math.min(1, Math.max(0, passed));
     lamps.shine({ x: 0.2 + 0.6 * y, y }, LIT * (1 - 2 * past));
   }
