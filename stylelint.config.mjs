@@ -1,8 +1,7 @@
 // Semantic CSS linting — oxfmt owns formatting, so the standard rules that
 // contest it (comment/custom-property spacing, keyword case, import notation)
 // are off, along with the naming patterns the theme's --at-* tokens and
-// BEM-ish class names don't follow. Scoped <style> blocks in .astro/.svelte
-// components are out of scope (no customSyntax parser). Shared baseline
+// BEM-ish class names don't follow. Shared baseline
 // across the theme-family repos — repo-specific deltas below the marked line.
 export default {
   extends: ["stylelint-config-standard"],
@@ -19,4 +18,17 @@ export default {
     "hue-degree-notation": null, // oklch hues are written unitless throughout
     "property-no-vendor-prefix": null, // -webkit-text-size-adjust / line-clamp need the prefix
   },
+  overrides: [
+    // Scoped <style> blocks in components, via postcss-html. :global() is not a
+    // pseudo-class stylelint knows, and oxfmt owns the blank lines here.
+    {
+      files: ["**/*.astro", "**/*.svelte"],
+      customSyntax: "postcss-html",
+      rules: {
+        "selector-pseudo-class-no-unknown": [true, { ignorePseudoClasses: ["global"] }],
+        "rule-empty-line-before": null,
+        "at-rule-empty-line-before": null,
+      },
+    },
+  ],
 };
