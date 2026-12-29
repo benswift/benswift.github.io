@@ -19,6 +19,7 @@ import {
   remarkCallout,
 } from "astro-theme-university/markdown";
 import { type HastNode, rehypeSidenotes } from "./src/utils/rehype-sidenotes";
+import { remarkYearApostrophes } from "./src/utils/remark-year-apostrophes";
 import { DEFAULT_HERO_ALT } from "./src/data/hero";
 import plausible from "./src/plausible";
 import { remarkDeckTextBg } from "./src/decks/ink/remark-text-bg";
@@ -51,6 +52,7 @@ const a11yCodeBlock = {
 const siteRemarkPlugins: RemarkPlugins = [
   // `## A heading {#its-id}`, for a heading that other text links to.
   remarkCustomHeadingId,
+  remarkYearApostrophes,
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- remark-smartypants types its Plugin with no tree type, which Astro's mdast-typed RemarkPlugin rejects
   [remarkSmartypants as RemarkPlugin, { dashes: "oldschool" }],
   remarkDirective,
