@@ -10,7 +10,6 @@ event: SOCY PhD Offsite
 
 import SocyLogo from "astro-theme-anu/components/SocyLogo.astro";
 import OffsiteTimer from "./OffsiteTimer.astro";
-import IframeFocusGuard from "./IframeFocusGuard.astro";
 import suiIntro from "./assets/sui-suiintro.mp4";
 
 {/* _class: hero seg seg-intro */}
@@ -849,7 +848,7 @@ _5-minute slots: 4 min + 1 for questions_
 ## 12:15
 
 ```notes
-Sui asked for 7 fullscreen items in this exact order: intro video, stall photo, the live homeostat visualiser, then paste / tb1 / tb2 / tb3. The visualiser is a live external page (needs internet + frame-src allowed); if it's flaky on the day, screenshot it beforehand and drop the image in.
+Sui asked for these fullscreen items in this exact order: intro video, stall photo, then paste / tb1 / tb2 / tb3.
 ```
 
 ---
@@ -861,17 +860,6 @@ Sui asked for 7 fullscreen items in this exact order: intro video, stall photo, 
 ---
 
 ![bg contain](./assets/sui-stall.avif)
-
----
-
-{/* _class: media */}
-
-<iframe
-  src="https://sui001.github.io/homeostat/visualiser/"
-  title="Homeostat visualiser"
-></iframe>
-
-<IframeFocusGuard />
 
 ---
 

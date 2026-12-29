@@ -85,8 +85,7 @@ export default defineConfig({
     // Shiki's per-token style attributes and the <style> blocks inside
     // hand-written SVGs in posts. The wider connect/worker/frame sources are for
     // the on-device Gemma demo (Hugging Face model fetch, MediaPipe wasm
-    // worker), YouTube/Vimeo embeds and the homeostat in the phd-offsite-2026
-    // deck (sui001.github.io).
+    // worker) and YouTube/Vimeo embeds.
     csp: {
       scriptDirective: {
         resources: [
@@ -102,7 +101,7 @@ export default defineConfig({
         "img-src 'self' data: https:",
         "font-src 'self' data:",
         "connect-src 'self' https:",
-        "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://sui001.github.io",
+        "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com",
         "worker-src 'self' blob:",
         "child-src 'self' blob:",
         "base-uri 'self'",
