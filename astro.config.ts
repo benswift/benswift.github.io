@@ -9,7 +9,7 @@ import {
 import svelte from "@astrojs/svelte";
 import sitemap from "@astrojs/sitemap";
 import brokenLinksChecker from "astro-broken-links-checker";
-import { astromotion, deckRemarkPlugins } from "astromotion";
+import { astromotion, deckRemarkPlugins, deckTextEntries } from "astromotion";
 import remarkCustomHeadingId from "remark-custom-heading-id";
 import remarkSmartypants from "remark-smartypants";
 import remarkDirective from "remark-directive";
@@ -58,6 +58,14 @@ const siteRemarkPlugins: RemarkPlugins = [
   remarkDirective,
   remarkCallout,
 ];
+
+// An unlisted deck stays out of every index, and so out of the sitemap.
+const decks = await deckTextEntries({
+  root: import.meta.dirname,
+  routePrefix: "/decks",
+  includeUnlisted: true,
+});
+const unlistedPaths = new Set(decks.filter((deck) => deck.unlisted).map((deck) => deck.url));
 
 export default defineConfig({
   // Astro 7's default ("jsx") drops the line break between wrapped prose and
@@ -194,7 +202,7 @@ export default defineConfig({
     // so .md and .mdx share one chain. Deck plugins self-gate on .deck.mdx.
     mdx({ smartypants: false }),
     svelte({ configFile: false }),
-    sitemap(),
+    sitemap({ filter: (page) => !unlistedPaths.has(new URL(page).pathname) }),
     plausible("benswift.me"),
     brokenLinksChecker({ checkExternalLinks: false }),
     astromotion({
