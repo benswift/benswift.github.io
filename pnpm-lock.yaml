@@ -38,6 +38,9 @@ importers:
       perceptron-apparatus:
         specifier: github:ANUcybernetics/perceptron-apparatus#b0050a0dcfa9cfadff0011c1a7827408575a25b4
         version: https://codeload.github.com/ANUcybernetics/perceptron-apparatus/tar.gz/b0050a0dcfa9cfadff0011c1a7827408575a25b4
+      remark-custom-heading-id:
+        specifier: ^2.0.0
+        version: 2.0.0
       remark-smartypants:
         specifier: ^3.0.3
         version: 3.0.3

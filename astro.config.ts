@@ -10,6 +10,7 @@ import svelte from "@astrojs/svelte";
 import sitemap from "@astrojs/sitemap";
 import brokenLinksChecker from "astro-broken-links-checker";
 import { astromotion, deckRemarkPlugins } from "astromotion";
+import remarkCustomHeadingId from "remark-custom-heading-id";
 import remarkSmartypants from "remark-smartypants";
 import remarkDirective from "remark-directive";
 import {
@@ -48,6 +49,8 @@ const a11yCodeBlock = {
 // (and because @astrojs/mdx ignores the smartypants config object anyway —
 // it always calls the plugin with defaults).
 const siteRemarkPlugins: RemarkPlugins = [
+  // `## A heading {#its-id}`, for a heading that other text links to.
+  remarkCustomHeadingId,
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- remark-smartypants types its Plugin with no tree type, which Astro's mdast-typed RemarkPlugin rejects
   [remarkSmartypants as RemarkPlugin, { dashes: "oldschool" }],
   remarkDirective,
