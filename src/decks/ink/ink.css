@@ -42,6 +42,9 @@ html:root {
   --at-deck-hero-scrim: none;
   --at-deck-hero-scrim-print: none;
 
+  /* The ANU theme's whiteboard is `--at-white`, which is the text's colour here. */
+  --astromotion-wb-bg: var(--paper);
+
   --r-background-color: var(--paper);
   --r-main-color: var(--text);
   --r-main-font: var(--font-deck);
@@ -354,7 +357,7 @@ html .reveal .slides section.logo {
 
 /* astromotion draws a QR code for a dark slide, in white with gold corners
    that pulse between two shades: here it is ink, with the corners in the
-   deck's accent, and only the modules' shape moves. */
+   deck's accent, and only the shape of the modules between them moves. */
 html .reveal .slides .qr-code rect {
   fill: var(--text);
   animation-name: qr-morph, none !important;
@@ -362,6 +365,7 @@ html .reveal .slides .qr-code rect {
 
 html .reveal .slides .qr-code rect[fill="#be830e"] {
   fill: var(--accent);
+  animation-name: none !important;
 }
 
 @media print {
