@@ -71,15 +71,22 @@ export default defineConfig({
   security: {
     // Emitted as a <meta> tag per page (GitHub Pages can't set headers, so
     // frame-ancestors is out of reach). Astro hashes its own scripts into
-    // script-src; jsDelivr serves the Gemma demo's MediaPipe wasm loader and
-    // cloudflareinsights the Web Analytics beacon Cloudflare injects. style-src
-    // keeps 'unsafe-inline' for Shiki's per-token style attributes and the
-    // <style> blocks inside hand-written SVGs in posts. The wider connect/
-    // worker/frame sources are for the on-device Gemma demo (Hugging Face
-    // model fetch, MediaPipe wasm worker) and YouTube/Vimeo embeds.
+    // script-src; jsDelivr serves the Gemma demo's MediaPipe wasm loader, which
+    // needs 'wasm-unsafe-eval' to compile it, and cloudflareinsights the Web
+    // Analytics beacon Cloudflare injects. style-src keeps 'unsafe-inline' for
+    // Shiki's per-token style attributes and the <style> blocks inside
+    // hand-written SVGs in posts. The wider connect/worker/frame sources are for
+    // the on-device Gemma demo (Hugging Face model fetch, MediaPipe wasm
+    // worker), YouTube/Vimeo embeds and the homeostat in the phd-offsite-2026
+    // deck (sui001.github.io).
     csp: {
       scriptDirective: {
-        resources: ["'self'", "https://cdn.jsdelivr.net", "https://static.cloudflareinsights.com"],
+        resources: [
+          "'self'",
+          "'wasm-unsafe-eval'",
+          "https://cdn.jsdelivr.net",
+          "https://static.cloudflareinsights.com",
+        ],
       },
       styleDirective: { resources: ["'self'", "'unsafe-inline'"] },
       directives: [
@@ -87,7 +94,7 @@ export default defineConfig({
         "img-src 'self' data: https:",
         "font-src 'self' data:",
         "connect-src 'self' https:",
-        "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com",
+        "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://sui001.github.io",
         "worker-src 'self' blob:",
         "child-src 'self' blob:",
         "base-uri 'self'",
